@@ -1,5 +1,7 @@
 # Implementation roadmap
 
+Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/AEGIS/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
+
 All stages are proposed. Start with one authorized service and a named owner.
 
 | Stage | Deliverable | Exit test |
