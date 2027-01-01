@@ -165,6 +165,30 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
                 result={"secret": "x"},
             )
 
+    async def test_signin_diagnostic_and_credentials(self):
+        ctl = self.app.plugins[0].controls
+        message = "Invalid password: user alice"
+        await ctl.check(self.ctx, "input", {"reason": message})
+        await ctl.check(
+            self.ctx, "input", {"text": '{"reason":"Invalid password: user alice"}'}
+        )
+        await ctl.check(self.ctx, "event", {"parts": [{"text": message}]})
+        for payload in (
+            {"password": "canary"},
+            {"text": '{"reason":"password=canary","reason":"ok"}'},
+            {"text": '{"reason":"Invalid password: user alice","password":"canary"}'},
+            {"reason": message, "nested": [{"apiKey": "canary"}]},
+            {"reason": message + " password=canary"},
+            {"text": "password: canary"},
+            {"text": "Invalid password: user alice Bearer canary"},
+            {"authorization": "Basic canary"},
+            {"nested": {"access_token": "canary"}},
+            {"text": "-----BEGIN PRIVATE KEY-----"},
+        ):
+            with self.subTest(payload=payload), self.assertRaises(Blocked):
+                await ctl.check(self.ctx, "input", payload)
+        self.assertNotIn("canary", str(self.auth.log))
+
     async def test_secret_and_audit(self):
         ctl = self.app.plugins[0].controls
         with self.assertRaises(Blocked):

@@ -10,13 +10,16 @@ Use A2A 1.0 over HTTPS with the HTTP+JSON binding. Require the A2A-Version heade
 
 Authenticate with mutual TLS and short-lived audience-bound service tokens. Check sender identity against the reverse of the registry delegate list on every operation. Only the case service starts C0 and only the isolated lab broker starts R0. The case service issues narrower grants for downstream work. The lab uses its own issuer. Never forward the original token. Bind task reads, cancellation and follow-ups to the initiating principal and scope.
 
-A2A carries all agent requests and replies. MCP and typed functions access tools only. The work queue delivers durable jobs to an A2A client. It never replaces the agent protocol.
+Under [D10](decisions.md), all 17 Google ADK roles use A2A for every request and reply, including same-host handoffs. MCP and typed functions access tools only. The work queue delivers durable jobs to an A2A client. It never replaces the agent protocol.
 
 ## Call graph
 
+The case service enters through C0. The lab broker enters through R0. These are the only roots. Each edge below requires an authenticated A2A task.
+
+
 ```mermaid
 flowchart TD
-    C0[Commander C0] --> B0[Blue B0]
+    C0[Commander C0] --> B0[Blue triage B0]
     C0 --> P0[Purple P0]
     B0 --> B1[Identity B1]
     B0 --> B2[Workloads B2]
@@ -28,6 +31,9 @@ flowchart TD
     P0 --> P3[Verify P3]
     P0 --> P4[Curate P4]
     P0 --> P5[Regression P5]
+    R0[Lab coordinator R0] --> R1[Fixture runner R1]
+    R0 --> R2[Policy evaluator R2]
+    R0 --> R3[Task quality reviewer R3]
 ```
 
 ```mermaid

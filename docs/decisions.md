@@ -12,7 +12,7 @@ These are proposed engineering defaults. They do not authorize production access
 | D02 | Keep immediate protection local and use Google ADK for asynchronous investigation | Local enforcement survives model outages. Agent-assisted decisions may arrive later. |
 | D03 | Share a case service across incidents and vulnerability remediation | Both need evidence and ownership. Each retains independent closure criteria. |
 | D04 | Separate proposal, authorization, execution and verification | An agent cannot approve its own request. Additional checks introduce latency for consequential changes. |
-| D05 | Begin with PostgreSQL and a modular control plane | Reduces operating complexity. Revisit queue design when measured throughput or recovery needs exceed capacity. |
+| D05 | Begin with PostgreSQL and a modular control plane. D10 supersedes D05 for agent deployment and delegation. | Reduces operating complexity. Revisit queue design when measured throughput or recovery needs exceed capacity. |
 | D06 | Isolate agent security evaluation from live response | Repeatable tests can use sanitized evidence without granting production privileges. |
 | D07 | Preserve Apache 2.0 and keep operational safeguards in deployment policy | The repository license and an operator’s authorization to change infrastructure serve different purposes. |
 
@@ -26,7 +26,7 @@ Keep detection evidence, model assessment, change execution and verification sep
 
 ## 2027-01-01 · D10 · Required ADK and A2A architecture
 
-Use Google ADK strictly above 2.0 and A2A for all agent handoffs. This supersedes optional A2A adoption. The [role design](low-level-design.md) proposes Python ADK 2.17.1 and the [transport profile](a2a.md) proposes A2A 1.0 with SDK 1.x. Explicit task boundaries add latency and require durable task storage. Confirm interoperability before locking dependencies.
+Use Google ADK strictly above 2.0 and A2A for all agent handoffs. D10 explicitly supersedes D05 wherever the modular application could imply local delegation. Each of the 17 roles must expose its own authenticated A2A skill, including C0 → B0 → B1. A uniform boundary preserves caller identity, task cancellation, audit and lease checks even when roles share a host. D05 still applies to shared control-plane modules and PostgreSQL. The [role design](low-level-design.md) proposes Python ADK 2.17.1 and the [transport profile](a2a.md) proposes A2A 1.0 with SDK 1.x. Explicit task boundaries add latency and require durable task storage. Confirm interoperability before locking dependencies.
 
 ## 2027-01-01 · D11 · Separate PostgreSQL deployments
 

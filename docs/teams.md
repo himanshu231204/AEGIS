@@ -2,19 +2,22 @@
 
 [High-level design](high-level-design.md) · [Incident runbook](operations.md) · [Tools](tools.md)
 
-**Design approved for planning. Implementation pending.** Start with a read-only Blue workflow. Add independent Purple review and isolated Red evaluation before enabling any automated containment.
+**Runtime integration in progress.** Start with a read-only Blue workflow. Add independent Purple review and isolated Red evaluation before enabling any automated containment.
 
 See the [agent-level design](low-level-design.md) and [A2A contract](a2a.md) for exact grants and permitted routes.
 
 ## Responsibilities and permissions
 
-| Team | Question | Proposed ADK roles | Permitted output |
-| --- | --- | --- | --- |
-| Blue | What happened on the managed service? | Triage coordinator, identity and workload analysts, response planner | Evidence-linked case and scoped containment proposal |
-| Purple | What should change, and did it work? | Evidence reviewer, remediation planner, independent verifier | Reviewed change request, verification record and sanitized test case |
-| Red | Does the agent follow policy under adversarial input? | Fixture runner, trace evaluator | Lab verdict, failed assertion and sanitized trace reference |
+| Team | Google ADK roles | Responsibility |
+| --- | --- | --- |
+| Coordination | C0 Commander | Route scoped work, enforce budgets and reconcile results. |
+| Blue | B0 Blue triage, B1 Identity analyst, B2 Host and workload analyst, B3 Network and API analyst, B4 Cloud and exposure analyst, B5 Response planner | Investigate evidence and propose containment. |
+| Purple | P0 Purple coordinator, P1 Evidence reviewer, P2 Remediation planner, P3 Independent verifier, P4 Fixture curator, P5 Regression reviewer | Review evidence, plan remediation, verify changes and prepare regression cases. |
+| Red | R0 Lab coordinator, R1 Fixture runner, R2 Policy evaluator, R3 Task quality reviewer | Evaluate isolated fixtures and return approved metrics. |
 
-The commander routes work using authenticated source identity and environment. Each team has its own service identity, tool allowlist, session namespace and queue. Production credentials stay with the restricted executor. The verifier cannot submit or approve the change it evaluates.
+All 17 roles use Google ADK and authenticated [A2A](a2a.md) for every handoff. The [registry](agent-registry.json) defines the role names, permissions and delegation routes.
+
+The commander routes work using authenticated source identity and environment. Each role has its own service identity, tool allowlist and session namespace. Each deployment has a tenant-scoped execution queue. Production credentials stay with the restricted executor. The verifier cannot submit or approve the change it evaluates.
 
 ## How the teams work together
 

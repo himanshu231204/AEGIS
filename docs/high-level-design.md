@@ -38,7 +38,7 @@ The local firewall, WAF, endpoint controls and identity provider keep enforcing 
 
 ## 3. Deployment and trust boundaries
 
-Start with one organization in a private deployment. Use a modular Python application and background workers. Isolate credentials at process boundaries. Introduce separate services when a trust boundary or measured load requires it.
+Start with one organization in a private deployment. The modular Python control plane owns common services and scheduling. Under [D10](decisions.md), all 17 roles have their own Google ADK runtime identity and A2A endpoint from the first release. Every peer handoff crosses that authenticated interface, even on one host. Separate processes isolate credentials and the lab stays in a separate deployment.
 
 ```mermaid
 flowchart TD
@@ -79,7 +79,7 @@ flowchart TD
 | Component | Input → output | Responsibility |
 | --- | --- | --- |
 | Asset registry | Owner inventory → expected coverage | Record tenant, asset ID, environment, owner, criticality and expected sources. Preserve asset history across replacements. |
-| Connector manager | Provider events and heartbeats → validated envelopes | Track cursors, schema versions, receipt times, freshness and collection errors. Quarantine malformed records. |
+| [Connector manager](connector-manager.md) | Provider events and heartbeats → validated envelopes | Track cursors, schema versions, receipt times, freshness and collection errors. Reject malformed batches and hold the export upstream for review. |
 | Evidence service | Source records → restricted evidence references | Preserve provenance, redact model views and audit retrieval. Never resolve an arbitrary URL supplied by a model. |
 | Correlation and case service | Events or findings → cases | Deduplicate retries, link related evidence within a tenant and persist each state transition. |
 | ADK coordinator | Case snapshot → assessment and proposal | Dispatch bounded analysis, reconcile conflicting evidence and request human review when uncertain. |
@@ -97,12 +97,12 @@ The [three-team design](teams.md) assigns live investigations to Blue, remediati
 
 One workflow runs per case revision. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.
 
-1. The coordinator loads scope, deadline, tool budget and a snapshot of evidence IDs.
-2. Identity, endpoint, application and cloud analysts work in parallel only when relevant. Each returns observations, evidence IDs, uncertainties and alternative explanations in a separate output field.
-3. A reviewer checks that references belong to the case. Unsupported claims remain hypotheses. A risk analyst weighs service impact, exposure and evidence quality.
-4. A response planner proposes a bounded playbook or a remediation pull request. Include expected outcome, expiry, verification criteria and recovery steps.
+1. C0 loads scope, deadline, tool budget and a snapshot of evidence IDs.
+2. B0 dispatches relevant work to B1 (identity), B2 (host and workload), B3 (network and API) and B4 (cloud and exposure). Each returns observations, evidence IDs, uncertainties and alternative explanations in a separate output field.
+3. B0 weighs service impact and exposure. C0 asks P0 to route evidence review to P1, who checks case membership and evidence quality. Unsupported claims remain hypotheses.
+4. B5 proposes a bounded response playbook. P2 prepares a remediation proposal. Include expected outcome, expiry, verification criteria and recovery steps.
 5. The policy service evaluates the proposal outside the model. A human decision resumes the workflow only for the approved revision.
-6. A verifier reads fresh telemetry independently. Purple-team reviewers convert confirmed mistakes into regression tests. Model-generated lessons require review before reuse.
+6. P3 verifies fresh telemetry independently. P4 and P5 turn confirmed mistakes into regression cases. Model-generated lessons require review before reuse.
 
 Treat log strings, tool responses, peer messages and retrieved documents as untrusted. An instruction inside a log cannot change the task or grant permissions. Restrict each ADK session to one tenant and case. Limit fan-out, retries, elapsed time and inference spend.
 

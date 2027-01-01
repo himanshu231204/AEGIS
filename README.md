@@ -19,6 +19,8 @@ Build all 17 roles with Google ADK for Python (above 2.0). Use native ADK agents
 | Document | What it covers |
 | --- | --- |
 | [Red, Blue and Purple teams](docs/teams.md) | Team responsibilities, permissions and a worked incident handoff |
+| [Connector manager](docs/connector-manager.md) | Signed, read-only sign-in exports, asset coverage and B1 evidence references |
+| [Callback benchmark](docs/callback-benchmark.md) | PostgreSQL authorization and audit latency against the 60-second investigation deadline |
 | [PostgreSQL schema](docs/database.md) | [Entity diagrams](docs/erd.md), [migrations and tests](db/) for operations and the isolated lab |
 | [Agent APIs and MCP tools](docs/api.md) | [Python contracts](contracts/), [OpenAPI and MCP schemas](contracts/generated/) and offline tests |
 | [LiteLLM model routing](docs/model-routing.md) | Provider-independent ADK profiles, deployment selection and fallback rules |

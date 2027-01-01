@@ -39,9 +39,48 @@ class Blocked(RuntimeError):
     """Only fixed reason codes may leave a guard."""
 
 
-SECRET = re.compile(
-    r"(?i)\bbearer\s+[a-z0-9._~+/=-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:password|api[_-]?key|access[_-]?token)\b[\x22']?\s*[:=]"
+# Only exempt a complete diagnostic. Never strip assignments or bearer tokens
+# from the middle of a string before deciding whether to block it.
+SIGNIN_DIAGNOSTIC = re.compile(
+    r"invalid password: user [A-Za-z0-9_.@-]{1,128}", re.IGNORECASE
 )
+CREDENTIAL_KEY = re.compile(
+    r"(?:password|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|authorization)",
+    re.IGNORECASE,
+)
+SECRET = re.compile(
+    r"(?i)\bbearer\s+[a-z0-9._~+/=-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|\b(?:password|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret)\b[\x22']?\s*[:=]"
+)
+
+
+def _unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("ambiguous fields")
+    return result
+
+
+def contains_secret(value, *, embedded=True):
+    if isinstance(value, dict):
+        return any(
+            CREDENTIAL_KEY.fullmatch(str(k).strip())
+            or contains_secret(str(k), embedded=False)
+            or contains_secret(v, embedded=embedded)
+            for k, v in value.items()
+        )
+    if isinstance(value, (list, tuple)):
+        return any(contains_secret(v, embedded=embedded) for v in value)
+    if isinstance(value, str):
+        if embedded and value.lstrip().startswith(("{", "[")):
+            try:
+                parsed = json.loads(value, object_pairs_hook=_unique_fields)
+            except json.JSONDecodeError:
+                pass
+            else:
+                return contains_secret(parsed, embedded=False)
+        return not SIGNIN_DIAGNOSTIC.fullmatch(value) and bool(SECRET.search(value))
+    return False
 
 
 async def confirmed(fn, *args):
@@ -77,7 +116,9 @@ class Controls:
             payload = data if data is not None else {}
             encoded = json.dumps(payload, allow_nan=False, ensure_ascii=False)
             valid = (
-                valid and len(encoded.encode()) <= 65536 and not SECRET.search(encoded)
+                valid
+                and len(encoded.encode()) <= 65536
+                and not contains_secret(payload)
             )
         except (ValueError, TypeError, RecursionError):
             valid = False

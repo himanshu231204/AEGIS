@@ -2,7 +2,7 @@
 
 Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/AEGIS/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
 
-All stages are proposed. Start with one authorized service and a named owner.
+Stage 1 has a [read-only connector and coverage manager](connector-manager.md). Live source qualification remains open. Start with one authorized service and a named owner.
 
 | Stage | Deliverable | Exit test |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
-The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. The [remote cancellation and effect tests](distributed-execution.md) cover local HTTPS, stale credentials and crash recovery. Before deployment, verify two-host failover, live identity binding, downstream providers and throughput under representative load.
+The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. The [remote cancellation and effect tests](distributed-execution.md) cover local HTTPS, stale credentials and crash recovery. Worker takeover passed across a VM and its host. Verify independent physical hosts, live identity binding, downstream providers and representative throughput before deployment. See the [callback benchmark](callback-benchmark.md).
 
 Run the [plugin probe and safety acceptance checks](agent-safety.md#example-and-release-checks) before granting access to a live source.
 

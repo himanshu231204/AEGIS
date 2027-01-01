@@ -2,11 +2,11 @@
 
 [System design](high-level-design.md) · [Agent registry](agent-registry.json) · [Communication contract](a2a.md) · [Operations](operations.md)
 
-**Design baseline, 1 January 2027.** No runtime, provider connection or credentials are included. The registry describes 17 logical agents. Each has separate permissions. Model endpoints may be shared.
+**Design baseline, 1 January 2027.** The guarded factory and cancellation adapters are implemented. Production provider connections and end-to-end A2A SendMessage qualification remain open. The registry describes 17 logical agents. Each has separate permissions. Model endpoints may be shared.
 
 ## 1. Runtime composition
 
-Use native Google ADK components across all 17 roles. Start with [DatabaseSessionService on PostgreSQL](database.md#built-in-adk-persistence) and ADK state and memory interfaces. Preserve independent authorization and retention checks.
+Use native Google ADK components across all 17 roles. [D10](decisions.md) requires an authenticated A2A endpoint per role. Sharing a host never permits direct invocation. Start with [DatabaseSessionService on PostgreSQL](database.md#built-in-adk-persistence) and ADK state and memory interfaces. Preserve independent authorization and retention checks.
 
 Resolve model-backed agents through [LiteLLM profiles](model-routing.md). ADK remains the runtime. No provider is mandatory.
 

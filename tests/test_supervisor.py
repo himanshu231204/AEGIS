@@ -39,7 +39,7 @@ class WorkerCase(DatabaseCase):
             (["worker:" + k for k in self.roles], str(self.worker)),
         )
 
-    def job(self, role="C0", parent=None, priority=0, resources=()):
+    def job(self, role="C0", parent=None, priority=0, resources=(), shared=None):
         caller = next((k for k in self.roles if role in AGENTS[k]["delegates"]), None)
         key = uuid4().hex
         task = self.insert(
@@ -59,7 +59,12 @@ class WorkerCase(DatabaseCase):
             key,
         )
         grant = self.policy.issue(
-            self.admin, task, AGENTS[role]["tools"], resources, Limits(), Limits()
+            self.admin,
+            task,
+            AGENTS[role]["tools"],
+            resources,
+            Limits(),
+            shared or Limits(),
         )
         self.assertTrue(grant)
         self.assertTrue(self.ops.enqueue(task, priority))

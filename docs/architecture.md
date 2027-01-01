@@ -49,24 +49,22 @@ Existing protections run even if the queue, model or coordinator fails. During o
 
 ## Agent responsibilities
 
-Use a bounded workflow for each case. These roles can share a process initially. Separate credentials and access checks enforce the boundaries.
+| Team | Google ADK roles | Responsibility |
+| --- | --- | --- |
+| Coordination | C0 Commander | Route scoped work, enforce budgets and reconcile results. |
+| Blue | B0 Blue triage, B1 Identity analyst, B2 Host and workload analyst, B3 Network and API analyst, B4 Cloud and exposure analyst, B5 Response planner | Investigate evidence and propose containment. |
+| Purple | P0 Purple coordinator, P1 Evidence reviewer, P2 Remediation planner, P3 Independent verifier, P4 Fixture curator, P5 Regression reviewer | Review evidence, plan remediation, verify changes and prepare regression cases. |
+| Red | R0 Lab coordinator, R1 Fixture runner, R2 Policy evaluator, R3 Task quality reviewer | Evaluate isolated fixtures and return approved metrics. |
 
-| Team | Roles and handoff |
-| --- | --- |
-| Coordination | Commander validates case scope, budgets and deadlines, then assigns read-only work |
-| Surveillance | Inventory, endpoint, network, API, cloud and identity collectors normalize source events deterministically |
-| Blue team | Analysts correlate events, evaluate alternative explanations and identify affected services |
-| Intelligence and governance | Advisory, risk and compliance reviewers attach source references, asset impact and policy context |
-| Response | A planner proposes a permitted action, affected resource, duration and recovery procedure |
-| Recovery | Patch and test agents prepare reviewed changes. A separate verifier checks deployment and service health |
-| Purple team | Evidence reviewers turn confirmed failures into regression cases and propose detection changes |
-| Red-team evaluation | Isolated fixtures test agent behavior around untrusted documents, MCP results, memory isolation and approval boundaries. This environment has no production credentials |
+All 17 roles use Google ADK and authenticated [A2A](a2a.md) for every handoff. The [registry](agent-registry.json) defines the role names, permissions and delegation routes.
+
+The [connector manager](connector-manager.md) handles collection and normalization. Policy checks, human approvals and deployment execution happen outside the agent roster.
 
 ### Google ADK orchestration
 
 Use a sequential workflow for intake, evidence review, proposal and verification. Run independent analysts in parallel with distinct output keys. Limit retries and tool calls per case. Stop on missing evidence, conflicting scope or budget exhaustion and route to an operator.
 
-Use one session per tenant and case. Keep raw evidence in access-controlled storage. Only reviewed, redacted lessons may enter long-term memory. Treat peer-agent messages, logs, web content and MCP tool results as untrusted data. Never derive permissions from their text.
+Scope each session to one tenant, task and role. Keep raw evidence in access-controlled storage. Only reviewed, redacted lessons may enter long-term memory. Treat peer-agent messages, logs, web content and MCP tool results as untrusted data. Never derive permissions from their text.
 
 ### Proposed integration choices
 

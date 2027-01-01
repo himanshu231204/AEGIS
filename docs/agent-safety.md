@@ -22,7 +22,7 @@ Use the [PostgreSQL policy service](policy.md) to supply the Authority protocol.
 - authorize(subject, stage, payload) must bind authenticated principal and session to the correct tenant, current task, revision, zone and grant. Check revocation, deadline and resource scope, enforce provider and output restrictions, and atomically reserve applicable budgets. Treat payloads as sensitive in-process data. Never export them to telemetry.
 - audit(subject, stage, outcome) must acknowledge durable recording. The subject carries role, app, zone, user, session and invocation identifiers. Store protected references only. Correlate actual tool names, calls and effects at the independent gateway. An allow decision alone does not mean a tool executed.
 
-Authority calls require explicit True within two seconds. A guard raises a fixed error on denial and does not retry. The tool guard checks input and result schemas. The local content filter rejects serialized payloads over 64 KiB and some common credential patterns. It is a backstop, not comprehensive redaction. The event guard checks state delta keys. The recovery plugin records errors and stops. The metrics plugin records completion markers via the audit port. Derive durations from timestamps in the sink.
+Authority calls require explicit True within two seconds. A guard raises a fixed error on denial and does not retry. The tool guard checks input and result schemas. The local content filter rejects serialized payloads over 64 KiB and some common credential patterns. It examines nested values and credential keys, including JSON in text, and allows a complete sign-in diagnostic such as “Invalid password: user alice”. The [sign-in connector](connector-manager.md) discards free text before storage. Apply source-specific redaction before each additional provider enters ADK. The event guard checks state delta keys. The recovery plugin records errors and stops. The metrics plugin records completion markers via the audit port. Derive durations from timestamps in the sink.
 
 ### Verification and deployment gaps
 
@@ -34,7 +34,7 @@ python -m unittest discover -s tests -p '*.py'
 python -m unittest contracts.test_contracts
 ```
 
-Offline plugin tests use synthetic builders and a fake authority. The PostgreSQL integration suite tests the policy adapter separately. Cross-worker leases, live credentials, external provider bindings, comprehensive redaction and active cancellation remain deployment work. Do not serve traffic until these dependencies and the acceptance checks below are verified. Sanitize at ingress before ADK, including any supplied state deltas. Review upstream SDK logs for sensitive exception data. Independently enforce policy at every provider and tool boundary.
+Offline plugin tests use synthetic builders and a fake authority. The PostgreSQL integration suite tests the policy adapter separately. The [callback benchmark](callback-benchmark.md) measures policy overhead. Live credentials, provider bindings and source-specific redaction still require deployment qualification. Do not serve traffic until these dependencies and the acceptance checks below are verified. Sanitize at ingress before ADK, including any supplied state deltas. Review upstream SDK logs for sensitive exception data. Independently enforce policy at every provider and tool boundary.
 
 ## Trust boundaries
 
