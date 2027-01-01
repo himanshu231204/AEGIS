@@ -60,9 +60,9 @@ Google ADK for Python is the framework for all 17 roles. Use its workflows, Runn
 
 Use [task-scoped context](context-memory.md) with native ADK sessions. Start with explicit evidence and authorized playbook reads. Defer cross-case semantic recall until scoped retrieval, revocation and privacy tests pass. Keep agent handoffs limited to typed A2A artifacts.
 
-## 2027-01-02 · D19 · Proposed dynamic graph routing
+## 2027-01-02 · D19 · Accepted · ADK Graph Workflows
 
-Use [ADK coordinator graphs](graph-workflows.md) with registered A2A delegates. Select branches per task. Local gates distinguish skipped work from missing evidence and keep join behavior explicit. This design changes no grants.
+Use [ADK Graph Workflows](graph-workflows.md) as the central orchestration mechanism. C0, B0, P0 and R0 are the four coordinators for 13 specialist roles. R0 remains isolated behind the lab broker. All peer calls use A2A. Select branches per task. Local gates distinguish skipped work from missing evidence and keep join behavior explicit. This design changes no grants.
 
 ## Unresolved before deployment
 
