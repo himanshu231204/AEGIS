@@ -32,6 +32,10 @@ Use Google ADK strictly above 2.0 and A2A for all agent handoffs. This supersede
 
 Use the [PostgreSQL baseline](database.md) with common task and session tables and mutually exclusive operations and lab migrations. Composite tenant keys protect references. Shared identifiers across the broker are limited to opaque transfer tokens. Separate deployments require independent recovery and migration testing.
 
+## 2027-01-01 · D12 · Private FastAPI and MCP contract adapters
+
+Keep A2A as the peer protocol. Private FastAPI operations validate the data inside a received task. MCP uses the same registry for tool visibility and invocation checks. Generate separate [operations and lab schemas](api.md) from Pydantic. Agent and tool tokens have separate audiences. Service-owned policy, execution and transport adapters remain deployment work.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

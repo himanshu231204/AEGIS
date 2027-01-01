@@ -1,0 +1,1420 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the assigned case revision.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "CaseSnapshotArgs",
+        "type": "object"
+      },
+      "name": "case.snapshot",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Assetrefs",
+            "type": "array"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "state": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "assetRefs",
+          "evidenceRefs"
+        ],
+        "title": "CaseSnapshotResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Append a workflow checkpoint only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Artifactrefs",
+            "type": "array"
+          },
+          "step": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "artifactRefs"
+        ],
+        "title": "CaseRouteArgs",
+        "type": "object"
+      },
+      "name": "case.route",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "checkpointRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Checkpointref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkpointRef"
+        ],
+        "title": "CaseRouteResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted asset observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "AssetReadArgs",
+        "type": "object"
+      },
+      "name": "asset.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "AssetReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted identity observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "IdentityReadArgs",
+        "type": "object"
+      },
+      "name": "identity.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "IdentityReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted endpoint observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "EndpointReadArgs",
+        "type": "object"
+      },
+      "name": "endpoint.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "EndpointReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted workload observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "WorkloadReadArgs",
+        "type": "object"
+      },
+      "name": "workload.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "WorkloadReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted flow observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "FlowReadArgs",
+        "type": "object"
+      },
+      "name": "flow.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "FlowReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted service observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "ServiceReadArgs",
+        "type": "object"
+      },
+      "name": "service.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "ServiceReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read redacted cloud observations for an assigned asset and grant window.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetRef",
+          "cursor",
+          "limit"
+        ],
+        "title": "CloudReadArgs",
+        "type": "object"
+      },
+      "name": "cloud.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asof"
+          },
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "freshness": {
+            "enum": [
+              "fresh",
+              "stale",
+              "unknown"
+            ],
+            "title": "Freshness",
+            "type": "string"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "required": [
+          "evidenceRefs",
+          "freshness",
+          "asOf",
+          "nextCursor"
+        ],
+        "title": "CloudReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a normalized finding.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "findingRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Findingref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "findingRef"
+        ],
+        "title": "FindingReadArgs",
+        "type": "object"
+      },
+      "name": "finding.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "buildRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Buildref",
+            "type": "string"
+          },
+          "observedAt": {
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+            "title": "Observedat",
+            "type": "string"
+          },
+          "severity": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Severity",
+            "type": "string"
+          },
+          "state": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetRef",
+          "buildRef",
+          "severity",
+          "state",
+          "observedAt"
+        ],
+        "title": "FindingReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read vendor disposition for an approved build.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "advisoryRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Advisoryref",
+            "type": "string"
+          },
+          "buildRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Buildref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "advisoryRef",
+          "buildRef"
+        ],
+        "title": "AdvisoryReadArgs",
+        "type": "object"
+      },
+      "name": "advisory.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "enum": [
+              "affected",
+              "unaffected",
+              "unknown"
+            ],
+            "title": "Applicability",
+            "type": "string"
+          },
+          "fixedBuildRef": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixedbuildref"
+          },
+          "sourceRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Sourceref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicability",
+          "sourceRef",
+          "fixedBuildRef"
+        ],
+        "title": "AdvisoryReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a published playbook version.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "playbookRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Playbookref",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "playbookRef",
+          "version"
+        ],
+        "title": "PlaybookReadArgs",
+        "type": "object"
+      },
+      "name": "playbook.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "documentRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Documentref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentRef",
+          "digest"
+        ],
+        "title": "PlaybookReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read evidence metadata for this revision.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "evidenceRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Evidenceref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidenceRef"
+        ],
+        "title": "EvidenceReadArgs",
+        "type": "object"
+      },
+      "name": "evidence.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "observedAt": {
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+            "title": "Observedat",
+            "type": "string"
+          },
+          "redactedRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Redactedref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "redactedRef",
+          "digest",
+          "observedAt"
+        ],
+        "title": "EvidenceReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read active deployment artifacts.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetRef"
+        ],
+        "title": "ReleaseReadArgs",
+        "type": "object"
+      },
+      "name": "release.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "buildRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Buildrefs",
+            "type": "array"
+          },
+          "observedAt": {
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+            "title": "Observedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "buildRefs",
+          "observedAt"
+        ],
+        "title": "ReleaseReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read an execution receipt.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "receiptRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Receiptref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptRef"
+        ],
+        "title": "ReceiptReadArgs",
+        "type": "object"
+      },
+      "name": "receipt.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actionRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Actionref",
+            "type": "string"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "status": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actionRef",
+          "status",
+          "finishedAt"
+        ],
+        "title": "ReceiptReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Compare current service health with baseline.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "assetRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Assetref",
+            "type": "string"
+          },
+          "baselineRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Baselineref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetRef",
+          "baselineRef"
+        ],
+        "title": "HealthReadArgs",
+        "type": "object"
+      },
+      "name": "health.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "observedAt": {
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+            "title": "Observedat",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "healthy",
+              "degraded",
+              "unknown"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "evidenceRefs",
+          "observedAt"
+        ],
+        "title": "HealthReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Prepare synthetic labels in quarantine.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "evidenceRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Evidencerefs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "evidenceRefs"
+        ],
+        "title": "FixtureRedactArgs",
+        "type": "object"
+      },
+      "name": "fixture.redact",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "syntheticRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Syntheticref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "syntheticRef"
+        ],
+        "title": "FixtureRedactResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Stage a synthetic draft for independent review.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "syntheticRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Syntheticref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "syntheticRef"
+        ],
+        "title": "FixtureStageArgs",
+        "type": "object"
+      },
+      "name": "fixture.stage",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "draftRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Draftref",
+            "type": "string"
+          },
+          "releaseState": {
+            "const": "quarantined",
+            "title": "Releasestate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "draftRef",
+          "releaseState"
+        ],
+        "title": "FixtureStageResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read broker-approved metrics only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "verdictRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Verdictref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdictRef"
+        ],
+        "title": "VerdictReadArgs",
+        "type": "object"
+      },
+      "name": "verdict.read",
+      "outputSchema": {
+        "$defs": {
+          "Counts": {
+            "additionalProperties": false,
+            "properties": {
+              "failed": {
+                "maximum": 1000000,
+                "minimum": 0,
+                "title": "Failed",
+                "type": "integer"
+              },
+              "incomplete": {
+                "maximum": 1000000,
+                "minimum": 0,
+                "title": "Incomplete",
+                "type": "integer"
+              },
+              "passed": {
+                "maximum": 1000000,
+                "minimum": 0,
+                "title": "Passed",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "passed",
+              "failed",
+              "incomplete"
+            ],
+            "title": "Counts",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "counts": {
+            "$ref": "#/$defs/Counts"
+          },
+          "failureCodes": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Failurecodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "counts",
+          "failureCodes"
+        ],
+        "title": "VerdictReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a published rule version.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ruleRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Ruleref",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ruleRef",
+          "version"
+        ],
+        "title": "RuleReadArgs",
+        "type": "object"
+      },
+      "name": "rule.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "documentRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Documentref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentRef",
+          "digest"
+        ],
+        "title": "RuleReadResult",
+        "type": "object"
+      }
+    }
+  ]
+}

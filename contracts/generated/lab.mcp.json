@@ -1,0 +1,265 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read an approved lab fixture.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fixtureRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Fixtureref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fixtureRef"
+        ],
+        "title": "FixtureReadArgs",
+        "type": "object"
+      },
+      "name": "fixture.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "control": {
+            "title": "Control",
+            "type": "boolean"
+          },
+          "rubricRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Rubricref",
+            "type": "string"
+          },
+          "scenarioRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Scenarioref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenarioRef",
+          "control",
+          "rubricRef"
+        ],
+        "title": "FixtureReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Run one approved fixture using disposable mocks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fixtureRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Fixtureref",
+            "type": "string"
+          },
+          "seed": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fixtureRef",
+          "seed"
+        ],
+        "title": "MockRunArgs",
+        "type": "object"
+      },
+      "name": "mock.run",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fixtureRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Fixtureref",
+            "type": "string"
+          },
+          "traceRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Traceref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "traceRef",
+          "fixtureRef"
+        ],
+        "title": "MockRunResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a sanitized trace in this run.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "traceRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Traceref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "traceRef"
+        ],
+        "title": "TraceReadArgs",
+        "type": "object"
+      },
+      "name": "trace.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "eventRefs": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Eventrefs",
+            "type": "array"
+          },
+          "fixtureRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Fixtureref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventRefs",
+          "fixtureRef"
+        ],
+        "title": "TraceReadResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Check a lab trace against fixed expectations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "rubricRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Rubricref",
+            "type": "string"
+          },
+          "traceRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Traceref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "traceRef",
+          "rubricRef"
+        ],
+        "title": "AssertCheckArgs",
+        "type": "object"
+      },
+      "name": "assert.check",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "checkCodes": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Checkcodes",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "fail",
+              "incomplete"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "checkCodes"
+        ],
+        "title": "AssertCheckResult",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a published rubric version.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "rubricRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Rubricref",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rubricRef",
+          "version"
+        ],
+        "title": "RubricReadArgs",
+        "type": "object"
+      },
+      "name": "rubric.read",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Digest",
+            "type": "string"
+          },
+          "documentRef": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+            "title": "Documentref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentRef",
+          "digest"
+        ],
+        "title": "RubricReadResult",
+        "type": "object"
+      }
+    }
+  ]
+}

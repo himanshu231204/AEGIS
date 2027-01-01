@@ -6,6 +6,8 @@
 
 ## 1. Runtime composition
 
+See the [private API and MCP contract](api.md) for executable validation, grants and error handling.
+
 Target Python with `google-adk[a2a]==2.17.1` and `a2a-sdk>=1,<2`. Keep ADK strictly above 2.0. Resolve and lock the exact SDK and transitive versions in implementation CI after the [interoperability tests](a2a.md#release-tests) pass. Wire protocol version and package versions are independent.
 
 | Module planned | Responsibility |
