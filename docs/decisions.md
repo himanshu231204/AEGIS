@@ -16,6 +16,10 @@ These are proposed engineering defaults. They do not authorize production access
 | D06 | Isolate agent security evaluation from live response | Repeatable tests can use sanitized evidence without granting production privileges. |
 | D07 | Preserve Apache 2.0 and keep operational safeguards in deployment policy | The repository license and an operator’s authorization to change infrastructure serve different purposes. |
 
+## 2027-01-01 · D08 · Proposed tool responsibilities
+
+Keep detection evidence, model assessment, change execution and verification separate. Reuse the organization's provider and release pipeline before adding another service. The [tool guide](tools.md) illustrates host and repository workflows. The first connector still depends on available coverage. No integration is enabled by this decision.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |
