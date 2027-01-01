@@ -1,0 +1,32 @@
+minimum_pre_commit_version: '4.0.0'
+repos:
+  - repo: local
+    hooks:
+      - id: lock
+        name: Check uv dependency lock
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock|\.python-version)$
+        pass_filenames: false
+      - id: ruff
+        name: Ruff lint
+        entry: uv run --locked ruff check
+        language: system
+        types: [python]
+      - id: format
+        name: Ruff formatting
+        entry: uv run --locked ruff format --check
+        language: system
+        types: [python]
+      - id: registry
+        name: Check all 17 ADK roles and A2A routes
+        entry: uv run --locked python -m unittest discover -s tests -p test_registry_docs.py
+        language: system
+        files: ^(docs/|contracts/|agents/|tests/test_registry_docs)
+        pass_filenames: false
+      - id: private-files
+        name: Reject private configuration and key files
+        entry: Local credentials must stay out of Git
+        language: fail
+        files: '(^|/)(\.env(\..*)?|\.aegis/.*|.*\.(pem|key|p12|password))$'
+        exclude: ^\.env\.example$

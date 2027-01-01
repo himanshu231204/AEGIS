@@ -75,7 +75,7 @@ class Supervisor:
         record(c, self.tid, self.actor, task, "supervisor", reason)
 
     def enqueue(self, task, priority=0):
-        if type(priority) != int or not 0 <= priority <= 9:
+        if type(priority) is not int or not 0 <= priority <= 9:
             raise ValueError("priority")
         task = UUID(str(task))
         with self.policy.tx() as c:

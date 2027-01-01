@@ -1,0 +1,9 @@
+.git
+.env*
+.aegis
+.venv*
+__pycache__
+*.pem
+*.key
+*.dump
+*.log

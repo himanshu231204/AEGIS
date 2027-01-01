@@ -65,6 +65,8 @@ Before executing, lock the work row and recheck the current revision, latest app
 
 ## Deployment and tests
 
+Start a new development workspace with [make dev](development.md). The ledger applies 001–005 and records checksums in each database. The commands below exercise the original baseline directly in separate throwaway databases. Do not mix them with the ledger-managed databases.
+
 From the repository root, run the following only against **two new disposable databases**. Set OPS_TEST_URL and LAB_TEST_URL to separate administrator connections. These are one-time baselines. Do not run both zone migrations in one database. Use a migration ledger for subsequent versions.
 
 ```bash

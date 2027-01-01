@@ -1,0 +1,48 @@
+name: aegis-dev
+
+x-db: &db
+  image: postgres:17.12
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U aegis_owner -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+  environment: &env
+    POSTGRES_USER: aegis_owner
+    POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+
+services:
+  operations:
+    <<: *db
+    environment:
+      <<: *env
+      POSTGRES_DB: aegis_operations
+    secrets:
+      - source: operations_password
+        target: db_password
+    ports: ["127.0.0.1:55431:5432"]
+    volumes: ["operations_data:/var/lib/postgresql/data"]
+    networks: [operations]
+  lab:
+    <<: *db
+    environment:
+      <<: *env
+      POSTGRES_DB: aegis_lab
+    secrets:
+      - source: lab_password
+        target: db_password
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["lab_data:/var/lib/postgresql/data"]
+    networks: [lab]
+
+networks:
+  operations: {}
+  lab: {}
+volumes:
+  operations_data: {}
+  lab_data: {}
+secrets:
+  operations_password:
+    file: ./.aegis/operations.password
+  lab_password:
+    file: ./.aegis/lab.password

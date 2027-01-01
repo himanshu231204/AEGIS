@@ -30,7 +30,7 @@ def utc(value: str) -> str:
     try:
         parsed = datetime.fromisoformat(value)
     except (ValueError, OverflowError):
-        raise ValueError("timestamp")
+        raise ValueError("timestamp") from None
     if parsed.tzinfo != UTC:
         raise ValueError("UTC required")
     return value

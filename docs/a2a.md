@@ -4,6 +4,10 @@
 
 [CancelTask and GetTask implementation](distributed-execution.md) · [HTTP handlers](../aegis_runtime/cancellation.py)
 
+## SDK compatibility
+
+[The offline probe](../tests/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for AEGIS. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
+
 ## Transport profile
 
 Use A2A 1.0 over HTTPS with the HTTP+JSON binding. Require the A2A-Version header set to 1.0. Advertise one versioned skill per Agent Card with a private interface, JSON input and output, supported protocol and authentication requirements. Use a reviewed internal directory keyed by registry ID, endpoint, card digest and expected service identity. Reject redirects, unapproved endpoints, changed cards and incompatible versions. No fallback to an older protocol.

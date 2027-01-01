@@ -84,6 +84,12 @@ Use the [PostgreSQL supervisor](supervisor.md) for all 17 roles. A separate mess
 
 Use [A2A cancellation and fenced PostgreSQL publication](distributed-execution.md). A cancellation request can race a commit. Serialize both through the same tenant transaction. Publishing the result, receipt and domain change together avoids a gap between an independent reservation and confirmation. Separate systems still need their own deduplication and reconciliation.
 
+## 2027-01-02 · D25 · Reproducible local runtime
+
+Use [uv and a checked-in lockfile](development.md) for Python 3.12. Independently installed direct requirements allowed transitive drift. Pin Google ADK 2.17.1 with its A2A extra and A2A SDK 1.4.1. The offline interoperability test connects ADK's A2aAgentExecutor to SDK REST routes because the default to_a2a helper exposes JSON-RPC. D10 still governs every production handoff. This probe grants no production permissions.
+
+Use two local PostgreSQL clusters to exercise isolation. Record SQL checksums transactionally and reject unmanaged schemas. Provider credentials and telemetry exporters remain disabled by default.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

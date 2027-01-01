@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible defect with synthetic data only.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: For sensitive findings follow SECURITY.md. Never paste credentials, private logs or customer data.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps with synthetic input
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Commit, OS, Python and uv versions
+    validations:
+      required: true

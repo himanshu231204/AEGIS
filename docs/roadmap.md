@@ -2,6 +2,19 @@
 
 Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/AEGIS/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
 
+## Phase 0 · Repository engineering
+
+The [development foundation](development.md) includes a locked Python 3.12 workspace, local profiles, structured trace-correlated logs, Docker Compose, forward-only migrations, CI and contributor tooling. The SDK compatibility test runs a synthetic Google ADK workflow over A2A 1.0 HTTP+JSON. Keep production identity, provider credentials and test data separate.
+
+| Check | Evidence or remaining gate |
+| --- | --- |
+| Fresh setup | `make setup` verifies dependencies and the protocol without a cloud account |
+| Database lifecycle | `make dev` provisions both databases. Repeating migration and seed must leave both unchanged |
+| Pull requests | CI checks the lock, formatting, scoped type safety, generated contracts, all PostgreSQL tests, SQL isolation and the callback benchmark |
+| Next runtime work | Build authenticated C0 → B0 → B1 handoffs with durable ADK sessions, bound Agent Cards, deadlines and restart recovery |
+
+## Product milestones
+
 Stage 1 has a [read-only connector and coverage manager](connector-manager.md). Live source qualification remains open. Start with one authorized service and a named owner.
 
 | Stage | Deliverable | Exit test |

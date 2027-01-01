@@ -1,4 +1,5 @@
 """Offline ADK 2.17.1 contract probe. No external tools, accounts or model calls."""
+
 import asyncio
 import unittest
 
@@ -84,7 +85,9 @@ class PluginOrderTest(unittest.TestCase):
         self.assertEqual(asyncio.run(run_probe(True)), ["guard"])
 
     def test_allowed(self):
-        self.assertEqual(asyncio.run(run_probe(False)), ["guard", "observer", "executed"])
+        self.assertEqual(
+            asyncio.run(run_probe(False)), ["guard", "observer", "executed"]
+        )
 
 
 if __name__ == "__main__":

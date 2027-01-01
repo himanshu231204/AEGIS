@@ -8,7 +8,13 @@ AEGIS is a proposed cybersecurity platform built around Google ADK. It will help
 - When an alert fires, what happened and what can we safely contain?
 - After a patch, what evidence shows the problem is resolved?
 
-**Status — executable contracts, database migrations and guarded ADK factory.** The repository includes [six mandatory ADK plugins](docs/agent-safety.md) and offline ADK, FastAPI and MCP tests. Live agents and provider integrations are pending.
+**Phase 0 development foundation available.** The repository includes [six mandatory ADK plugins](docs/agent-safety.md) and offline ADK, FastAPI and MCP tests. Live agents and provider integrations are pending.
+
+## Run locally
+
+From a trusted checkout with Git, Make and uv, run `make setup`. It installs the locked Python 3.12 environment and Git hooks, then runs an offline Google ADK workflow through A2A HTTP+JSON. No cloud key is needed. Use `make dev` to also start and migrate separate operations and lab databases with Docker Compose.
+
+[Developer setup](docs/development.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 
 ## Development standard
 

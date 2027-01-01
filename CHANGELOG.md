@@ -1,0 +1,9 @@
+# Changelog
+
+## Unreleased
+
+- Added a locked Python 3.12 workspace, offline ADK and A2A interoperability probe, isolated development databases and a migration ledger.
+- Added configuration checks, structured CLI logs with OpenTelemetry IDs, CI and contribution templates.
+- Existing experimental features include the guarded agent factory, authorization, execution supervisor, remote cancellation and signed sign-in connector.
+
+There is no supported production release yet.

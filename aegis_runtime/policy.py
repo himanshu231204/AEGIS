@@ -182,7 +182,7 @@ class Policy:
         if not isinstance(limits, Limits) or not isinstance(shared, Limits):
             raise TypeError("limits")
         tools, resources = sorted(set(tools)), sorted(set(resources))
-        if type(ttl) != int or not 1 <= ttl <= 300:
+        if type(ttl) is not int or not 1 <= ttl <= 300:
             raise ValueError("ttl")
         with self.tx() as c:
             switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")

@@ -84,7 +84,7 @@ class ConnectorManager:
         self.actor = UUID(str(actor))
 
     def enroll(self, asset_key, owner, criticality, source_key, interval=60):
-        if type(interval) != int or not 1 <= interval <= 86400:
+        if type(interval) is not int or not 1 <= interval <= 86400:
             raise ValueError("interval")
         with self.policy.tx() as c:
             if not permitted(c, self.actor, "connector.enroll"):
