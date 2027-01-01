@@ -1,0 +1,30 @@
+# Architecture decision log
+
+[High-level design](high-level-design.md) · [Roadmap](roadmap.md)
+
+## 2027-01-01 · Initial design baseline
+
+These are proposed engineering defaults. They do not authorize production access or indicate that software is running.
+
+| ID | Decision | Rationale and trade-off |
+| --- | --- | --- |
+| D01 | Start with real, read-only telemetry and an expected asset list | No historical report is needed. Enrollment gaps remain visible and limit coverage. |
+| D02 | Keep immediate protection local and use Google ADK for asynchronous investigation | Local enforcement survives model outages. Agent-assisted decisions may arrive later. |
+| D03 | Share a case service across incidents and vulnerability remediation | Both need evidence and ownership. Each retains independent closure criteria. |
+| D04 | Separate proposal, authorization, execution and verification | An agent cannot approve its own request. Additional checks introduce latency for consequential changes. |
+| D05 | Begin with PostgreSQL and a modular control plane | Reduces operating complexity. Revisit queue design when measured throughput or recovery needs exceed capacity. |
+| D06 | Isolate agent security evaluation from live response | Repeatable tests can use sanitized evidence without granting production privileges. |
+| D07 | Preserve Apache 2.0 and keep operational safeguards in deployment policy | The repository license and an operator’s authorization to change infrastructure serve different purposes. |
+
+## Unresolved before deployment
+
+| Decision | Owner role | Needed by |
+| --- | --- | --- |
+| Asset register, initial provider, tenant boundary and freshness thresholds | Service owner | First connection |
+| Model endpoint, redaction rules, residency and retention | Security and privacy leads | First inference |
+| On-call routing, availability objectives and restore targets | Operations lead | Live monitoring |
+| Approval matrix, permitted playbooks and rollback authority | Change owner | First production write |
+
+## Maintaining this record
+
+For each material design change, add a dated entry with the decision, alternatives considered, trade-offs and affected documents. Mark superseded decisions by ID. Update the [design](high-level-design.md), [runbooks](operations.md) and [delivery plan](roadmap.md) in the same change when they are affected. Keep credentials, private incident data and raw conversation transcripts out of the public repository.

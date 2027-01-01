@@ -1,5 +1,7 @@
 # Architecture
 
+Start with the [high-level design](high-level-design.md) for the end-to-end system and the [decision log](decisions.md) for trade-offs.
+
 [Overview](../README.md) · [Operations](operations.md) · [Roadmap](roadmap.md)
 
 ## Starting without reports
