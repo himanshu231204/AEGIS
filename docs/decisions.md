@@ -64,6 +64,10 @@ Use [task-scoped context](context-memory.md) with native ADK sessions. Start wit
 
 Use [ADK Graph Workflows](graph-workflows.md) as the central orchestration mechanism. C0, B0, P0 and R0 are the four coordinators for 13 specialist roles. R0 remains isolated behind the lab broker. All peer calls use A2A. Select branches per task. Local gates distinguish skipped work from missing evidence and keep join behavior explicit. This design changes no grants.
 
+## 2027-01-02 · D20 · Accepted configuration-driven agent factory
+
+Use the [ADK package layout](agent-layout.md) with separate discovery roots, one instruction file per role and a shared factory outside both roots. The registry owns grants. Workflow instructions describe deterministic requirements. Only LLM roles receive model prompts.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

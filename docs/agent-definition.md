@@ -4,6 +4,8 @@
 
 The registry grants permissions. The factory turns reviewed configuration into ADK objects. The Runner executes them with an authorized session. This design example targets Python ADK 2.17.1. It is not a deployed agent.
 
+See the [ADK package layout](agent-layout.md) for per-role instructions and discovery roots.
+
 ## Choose the right object
 
 - **llm** — B1, B2, B3, B4, B5, P1, P2, P5, R3.
