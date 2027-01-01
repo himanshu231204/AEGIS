@@ -44,6 +44,10 @@ Use a deterministic advisory decision for the first read-only workflow. Compare 
 
 Replace the prior RAG evaluation candidate in D13’s [harness](decision-harness.md) with a proposed Google ADK Eval and self-hosted Langfuse pilot. Deterministic assertions own release gates. Model advisory outcomes as distinct validated types. Defer learned ranking until independent labels are available. The pilot requires integration testing and separate telemetry approval.
 
+## 2027-01-02 · D15 · TypeSafe AI Jev clarification
+
+The requested decision model is TypeSafe AI’s Jev. D14’s Pydantic validation and evaluation stack remain separate responsibilities. [Pilot Jev Choice](decision-harness.md) in shadow mode against the existing rules. External inference is disabled pending approval. This proposal grants no execution authority.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

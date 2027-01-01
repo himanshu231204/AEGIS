@@ -14,6 +14,8 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
+Compare TypeSafe AI Jev Choice against the [triage baseline](decision-harness.md) on paired synthetic cases after provider approval. Keep the offline workflow independent of vendor availability.
+
 Start with the [decision harness proposal](decision-harness.md) for the first read-only identity workflow. Collect reviewed outcomes before considering a learned ranker.
 
 Run the [contract tests and schema export](api.md#reproduce) before connecting the A2A receiver, trusted issuer and MCP server.

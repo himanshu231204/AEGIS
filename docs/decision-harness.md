@@ -18,7 +18,19 @@ Use existing ADK analysts to explain evidence. B0 aggregates observations and ga
 
 A model's confidence never substitutes for a trusted signal. The service derives freshness, provenance and confirmation from authenticated records. A partial assessment cannot propose containment. The policy service alone controls authorization.
 
-## Type-safe decision boundary
+## TypeSafe AI Jev · Proposed triage experiment
+
+[TypeSafe AI](https://docs.typesafe.ai/introduction) supplies the Jev model. Pydantic validates the interface. The existing decision rules remain the baseline and the only source of live dispositions during the pilot.
+
+After B0 assembles observations, an optional case-service adapter can evaluate a sanitized copy independently of the live workflow. Use [Choice](https://docs.typesafe.ai/primitives/choice) to ask which review disposition best fits the supplied evidence. Offer exactly escalate, needs_evidence and monitor with the definitions above. Supply only approved facts available at decision time, such as freshness, corroboration and whether a reviewed benign explanation exists. Exclude labels, later outcomes, identifiers, secrets and raw logs.
+
+Validate the chosen label, exact probability keys, finite values in [0,1], probability sum within rounding tolerance and confidence in [0,1]. Confidence describes how concentrated the distribution is. It is not proof of correctness or the probability that an incident is malicious. Preserve the model identifier, question version and scores in an evaluation record. No new agent grants, MCP tools or A2A fields are needed.
+
+Example: if session telemetry is missing and there is no confirmed urgent signal, the baseline requests evidence. A confident monitor prediction is a disagreement to investigate. It cannot close the case. Skip the adapter on timeout, malformed output or denied egress and count the missing prediction.
+
+Start with synthetic paired fixtures. Keep the offline smoke test network-free. Any external inference requires separate approval and data-handling review. Compare rules alone with Jev predictions and a rules-plus-Jev candidate on the same held-out cases. Measure urgent misses, unnecessary escalations, correct abstentions, per-class calibration, latency, cost and prediction coverage. Keep mandatory escalations fixed. Review disagreements before expanding the pilot. Replaying examples improves the harness and question design. It does not retrain Jev.
+
+## Local type validation
 
 Keep the three dispositions in the existing C0 summary. Validate a richer, private decision record before mapping it to summary.disposition. Store reason and provenance in the case service. No change to the A2A wire contract is required. Use strict Pydantic models with extra fields forbidden and a discriminated union keyed by disposition.
 
