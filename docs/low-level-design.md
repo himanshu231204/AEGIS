@@ -62,6 +62,8 @@ Every tool receives a server-injected identity, zone, tenant, allowed resource s
 
 ## 3. Workflows and stopping rules
 
+See [dynamic delegation with ADK graphs](graph-workflows.md) for conditional paths, join behavior and recovery.
+
 ### Blue · Live investigation
 
 C0 accepts only authenticated case-service work. Load an immutable revision, reject stale grants and call B0. B0 checks source freshness and selects B1 for sign-ins, B2 for host or container events, B3 for traffic or API symptoms and B4 for cloud findings or vendor advisories. Fan out relevant slices in parallel. Analysts return observations with evidence, alternatives and gaps. Affected resources must belong to the snapshot.

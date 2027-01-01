@@ -60,6 +60,10 @@ Google ADK for Python is the framework for all 17 roles. Use its workflows, Runn
 
 Use [task-scoped context](context-memory.md) with native ADK sessions. Start with explicit evidence and authorized playbook reads. Defer cross-case semantic recall until scoped retrieval, revocation and privacy tests pass. Keep agent handoffs limited to typed A2A artifacts.
 
+## 2027-01-02 · D19 · Proposed dynamic graph routing
+
+Use [ADK coordinator graphs](graph-workflows.md) with registered A2A delegates. Select branches per task. Local gates distinguish skipped work from missing evidence and keep join behavior explicit. This design changes no grants.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |
