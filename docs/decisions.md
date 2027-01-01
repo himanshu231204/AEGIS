@@ -28,6 +28,10 @@ Keep detection evidence, model assessment, change execution and verification sep
 
 Use Google ADK strictly above 2.0 and A2A for all agent handoffs. This supersedes optional A2A adoption. The [role design](low-level-design.md) proposes Python ADK 2.17.1 and the [transport profile](a2a.md) proposes A2A 1.0 with SDK 1.x. Explicit task boundaries add latency and require durable task storage. Confirm interoperability before locking dependencies.
 
+## 2027-01-01 · D11 · Separate PostgreSQL deployments
+
+Use the [PostgreSQL baseline](database.md) with common task and session tables and mutually exclusive operations and lab migrations. Composite tenant keys protect references. Shared identifiers across the broker are limited to opaque transfer tokens. Separate deployments require independent recovery and migration testing.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

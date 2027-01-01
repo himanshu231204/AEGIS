@@ -76,6 +76,8 @@ The lab broker starts R0 with a reviewed suite and no production identifiers. R0
 
 ## 4. Memory and isolation
 
+See the [PostgreSQL storage contract](database.md) and [relationship diagrams](erd.md) for session ownership and retention.
+
 | Store | Key and contents | Lifetime and access |
 | --- | --- | --- |
 | Invocation state | ADK temp: fields for redacted intermediate values | One invocation. Never use these for durable approvals or send them to peers. |
