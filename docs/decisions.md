@@ -20,6 +20,10 @@ These are proposed engineering defaults. They do not authorize production access
 
 Keep detection evidence, model assessment, change execution and verification separate. Reuse the organization's provider and release pipeline before adding another service. The [tool guide](tools.md) illustrates host and repository workflows. The first connector still depends on available coverage. No integration is enabled by this decision.
 
+## 2027-01-01 · D09 · Accepted three-team design
+
+[Blue investigates live incidents, Purple coordinates remediation and Red evaluates controls in isolation](teams.md). Separate identities and queues prevent a test result from triggering a production action. The extra handoff requires explicit evidence links and independent verification. This decision defines responsibilities and grants no infrastructure access.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

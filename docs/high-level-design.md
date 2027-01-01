@@ -91,6 +91,8 @@ For connector choices and the normalized JSON envelope see [component notes](arc
 
 ## 5. Agent coordination
 
+The [three-team design](teams.md) assigns live investigations to Blue, remediation and verification to Purple, and isolated evaluation to Red. Only the policy-controlled executor can apply an approved change.
+
 One workflow runs per case revision. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.
 
 1. The coordinator loads scope, deadline, tool budget and a snapshot of evidence IDs.

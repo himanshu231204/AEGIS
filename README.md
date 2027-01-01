@@ -14,6 +14,7 @@ AEGIS is a proposed cybersecurity platform built around Google ADK. It will help
 
 | Document | What it covers |
 | --- | --- |
+| [Red, Blue and Purple teams](docs/teams.md) | Team responsibilities, permissions and a worked incident handoff |
 | [High-level design](docs/high-level-design.md) | System boundaries, deployment, workflows, data ownership and recovery |
 | [Decision log](docs/decisions.md) | Design rationale and choices still open |
 | [Tools and patch verification](docs/tools.md) | Who diagnoses an issue, who changes the system and what proves the fix |
