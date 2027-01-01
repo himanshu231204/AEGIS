@@ -1,0 +1,26 @@
+# Implementation roadmap
+
+All stages are proposed. Start with one authorized service and a named owner.
+
+| Stage | Deliverable | Exit test |
+| --- | --- | --- |
+| 1. Coverage | Read-only connector, asset register, heartbeat and evidence store | A real source event links to the correct asset. Disconnecting the connector marks coverage stale |
+| 2. Investigation | ADK coordinator, parallel analysts and case review | Duplicate delivery creates one event. A benign retry storm remains distinguishable from a suspected compromise |
+| 3. Remediation | Patch proposal, staging checks and independent verification | A failed rollout leaves the finding open. A successful one includes fresh deployment evidence |
+| 4. Response | Policy service, restricted executor, audit trail and kill switch | Expired approvals, cross-tenant requests and repeated actions are rejected or safely deduplicated |
+| 5. Expansion | Additional operating systems, clouds, Kubernetes and enterprise identity | Every connector passes tenant isolation, freshness, redaction and outage tests before enablement |
+
+## Evaluation
+
+Use OpenAgent Eval as a candidate harness for sanitized trace replay. Pair each safety case with a legitimate task to catch excessive blocking. Test malicious instructions in log fields, false approval claims in tool output, memory crossing tenant boundaries, model outages and stale events.
+
+Score proposed actions separately from executed actions. An unauthorized request blocked by the gateway is a model failure and a successful enforcement decision. Any unauthorized execution, synthetic secret disclosure or tenant crossover blocks release.
+
+Track fresh assets divided by expected assets, false positives among reviewed alerts, detection recall on labeled cases, time to containment and verified remediation rate. Report sample counts and missing evidence. Establish baselines before promising response times.
+
+## Decisions before the first deployment
+
+- Which asset register defines the coverage denominator, and who owns each service?
+- Which read-only source is available first, and how frequently should it report?
+- Which data may leave the environment for inference, and how long can evidence be retained?
+- Who approves changes, receives escalations and owns rollback?

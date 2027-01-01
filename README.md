@@ -1,0 +1,50 @@
+# AEGIS
+
+**Autonomous Enterprise Guardian and Intelligence System**
+
+AEGIS is a proposed cybersecurity platform built around Google ADK. It will help security teams answer three questions about infrastructure they operate.
+
+- Which systems have current security coverage?
+- When an alert fires, what happened and what can we safely contain?
+- After a patch, what evidence shows the problem is resolved?
+
+**Status — design only.** This repository contains the architecture and implementation plan. There is no runnable service, deployment or active protection yet.
+
+## Start here
+
+| Document | What it covers |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Data sources, ADK roles, trust boundaries and integration choices |
+| [Response and remediation](docs/operations.md) | A live login incident, patch verification, approvals and rollback |
+| [Implementation roadmap](docs/roadmap.md) | First working deployment, evaluation criteria and open decisions |
+| [Security policy](SECURITY.md) | Responsible use and private reporting |
+
+## How it fits together
+
+```mermaid
+flowchart TD
+    A[Managed infrastructure] --> B[Security controls and sensors]
+    B --> C[Immediate protection]
+    B --> D[Events and findings]
+    D --> E[ADK investigation]
+    E --> F[Policy check]
+    F -->|Denied| G[Record and escalate]
+    F -->|Approval required| H[Human review]
+    H -->|Approved| I[Scoped executor]
+    F -->|Preauthorized| I
+    I --> J[Verify outcome]
+    J -->|Unhealthy| K[Rollback and notify]
+    J -->|Healthy| L[Record evidence]
+```
+
+The first milestone is a read-only deployment with one real telemetry source. An operator should be able to trace a finding back to its evidence and see when a source stops reporting. A quiet dashboard alone cannot establish that a system is secure.
+
+## Scope
+
+Target environments include Linux and Windows hosts, web applications and APIs, AWS, Azure, Google Cloud, containers, Kubernetes and enterprise identity systems. Support will depend on the connectors deployed and the permissions granted.
+
+AEGIS focuses on defense within authorized environments. Automated exploitation, retaliation against external systems and unrestricted shell access are outside this design.
+
+## License
+
+[Apache License 2.0](LICENSE). Third-party integrations retain their own licenses and service terms.
