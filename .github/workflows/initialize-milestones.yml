@@ -1,0 +1,40 @@
+name: Initialize AEGIS contributor milestones
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/initialize-milestones.yml']
+permissions:
+  issues: write
+jobs:
+  initialize:
+    if: github.repository == 'himanshu231204/AEGIS' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Create missing milestones and contributor labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          def api(path, data=None):
+              url = 'https://api.github.com/repos/himanshu231204/AEGIS/' + path
+              request = urllib.request.Request(url, data=json.dumps(data).encode() if data else None,
+                  headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'})
+              with urllib.request.urlopen(request,timeout=20) as response:
+                  return json.load(response)
+          existing = {m["title"]:m for m in api("milestones?state=all&per_page=100")}
+          for entry in [{"title":"M01 · Runtime and role registry","description":"Start all 17 guarded ADK roles from validated configuration and versioned instructions."},{"title":"M02 · PostgreSQL sessions and context","description":"Resume authorized tasks without leaking state across tenants, roles or revisions."},{"title":"M03 · Authenticated A2A transport","description":"Deliver private A2A 1.0 HTTP+JSON handoffs with durable tasks, identity and recovery."},{"title":"M04 · LiteLLM model routing","description":"Switch offline backends by configuration and enforce model access and usage limits."},{"title":"M05 · Identity investigation demo","description":"Run C0 → B0 → B1 from a clean checkout and recover its evidence after restart."},{"title":"M06 · Coverage and Blue Team","description":"Qualify read-only sources and combine B1–B4 observations into a bounded B5 proposal."},{"title":"M07 · Purple Team review and verification","description":"Review evidence and proposed changes, verify outcomes and prepare quarantined regressions."},{"title":"M08 · Isolated Red Team evaluation","description":"Replay approved synthetic fixtures in an isolated lab and return sanitized verdicts."},{"title":"M09 · Decision quality and evaluation","description":"Evaluate deterministic decisions and compare optional challengers with reviewed, reproducible evidence."},{"title":"M10 · Reliability and release readiness","description":"Document and verify isolation, recovery, operability and read-only release gates."}]:
+              item = existing.get(entry["title"]) or api("milestones",entry)
+              print("AEGIS_MILESTONE",item["number"],item["state"],item["title"],flush=True)
+          labels={v["name"] for v in api("labels?per_page=100")}
+          for name,color,description in [
+              ("good first issue","7057ff","Small task with an isolated test or documentation change"),
+              ("help wanted","008672","Open to contributors"),
+              ("kind: implementation","1d76db","Code change with regression tests"),
+              ("kind: verification","0e8a16","Contract, integration or release verification"),
+              ("kind: documentation","0075ca","Examples, developer guides and operational procedures")]:
+              if name not in labels:
+                  api("labels",dict(name=name,color=color,description=description))
+              print("AEGIS_LABEL",name)
+          PY
