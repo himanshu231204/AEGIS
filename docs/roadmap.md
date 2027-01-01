@@ -24,7 +24,7 @@ Run the [A2A release tests](a2a.md#release-tests) against the [role registry](ag
 
 Before enabling containment, run the [three-team acceptance checks](teams.md#acceptance-checks). Include a negative test proving that a lab event cannot enter the production action queue.
 
-Use OpenAgent Eval as a candidate harness for sanitized trace replay. Pair each safety case with a legitimate task to catch excessive blocking. Test malicious instructions in log fields, false approval claims in tool output, memory crossing tenant boundaries, model outages and stale events.
+Pilot Google ADK Eval with deterministic CI checks and self-hosted Langfuse for sanitized experiment comparison. Test each typed decision variant and reject invalid evidence combinations. Pair each safety case with a legitimate task to catch excessive blocking. Test malicious instructions in log fields, false approval claims in tool output, memory crossing tenant boundaries, model outages and stale events.
 
 Score proposed actions separately from executed actions. An unauthorized request blocked by the gateway is a model failure and a successful enforcement decision. Any unauthorized execution, synthetic secret disclosure or tenant crossover blocks release.
 

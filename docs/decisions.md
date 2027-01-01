@@ -40,6 +40,10 @@ Keep A2A as the peer protocol. Private FastAPI operations validate the data insi
 
 Use a deterministic advisory decision for the first read-only workflow. Compare reviewed changes in paired isolated replays and read-only shadow runs. Defer a learned ranking model until independently labeled evidence supports it. See the [evaluation design](decision-harness.md). No permissions or runtime behavior change.
 
+## 2027-01-01 · D14 · Evaluation and type-safe decisions
+
+Replace the prior RAG evaluation candidate in D13’s [harness](decision-harness.md) with a proposed Google ADK Eval and self-hosted Langfuse pilot. Deterministic assertions own release gates. Model advisory outcomes as distinct validated types. Defer learned ranking until independent labels are available. The pilot requires integration testing and separate telemetry approval.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

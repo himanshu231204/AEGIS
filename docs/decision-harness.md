@@ -18,6 +18,31 @@ Use existing ADK analysts to explain evidence. B0 aggregates observations and ga
 
 A model's confidence never substitutes for a trusted signal. The service derives freshness, provenance and confirmation from authenticated records. A partial assessment cannot propose containment. The policy service alone controls authorization.
 
+## Type-safe decision boundary
+
+Keep the three dispositions in the existing C0 summary. Validate a richer, private decision record before mapping it to summary.disposition. Store reason and provenance in the case service. No change to the A2A wire contract is required. Use strict Pydantic models with extra fields forbidden and a discriminated union keyed by disposition.
+
+| Variant | Required fields in addition to case revision and rule version | Invalid combination |
+| --- | --- | --- |
+| escalate | Trusted signal references and an urgency reason | Empty evidence or an unverified model claim |
+| needs_evidence | Nonempty list of gaps, review owner and deadline | Missing owner or no gap |
+| monitor | Fresh evidence references and a reviewed benign explanation | Stale coverage, unresolved gaps or urgent signals |
+
+The reducer consumes trusted facts from the case service. Never accept model-supplied confirmation flags. Validate structure first, then check reference membership, source independence, freshness and actual review status against the current revision. Reject malformed results for review. No decision variant carries execution authority. Static type checking and runtime validation complement the policy service.
+
+## Evaluation stack
+
+| Component | Job | Acceptance check |
+| --- | --- | --- |
+| [Google ADK Eval](https://adk.dev/evaluate/criteria/) | Check supported local tool trajectories and responses against curated examples | Run the chosen criteria on the pinned SDK. Only use exact ordering where the contract requires it. |
+| Local deterministic tests | Assert decision variants, task lineage, MCP grants, A2A correlation and actual effects across processes | Deliberately fail one assertion in an isolated test and confirm CI refuses promotion even with a perfect quality score. |
+| [Self-hosted Langfuse](https://langfuse.com/integrations/frameworks/google-adk) | Compare sanitized traces, datasets, experiment scores, latency and reviewer annotations | Confirm a baseline and candidate can be paired without exporting raw evidence. |
+| [Braintrust](https://docs.braintrust.dev/evaluate/run-evaluations) | Alternative experiment manager if the selected stack fails the pilot | Do not operate two experiment stores during the pilot. |
+
+Start offline with deterministic tests. Use local doubles for the no-network smoke test. Run model-based evaluation only with approved inference and redacted examples. For parallel agents, check dependencies and allowed actions rather than assuming a fixed completion order. Correlate task spans using opaque test IDs and record both attempted and executed calls. ADK local trajectories alone cannot certify the whole A2A workflow.
+
+Keep telemetry off by default. Export only allowlisted test metadata through a redacting OpenTelemetry collector. Exclude prompts, raw tool responses, identities, tokens and private evidence. Keep lab and operations stores separate. Missing evaluation data holds promotion. An unavailable dashboard must not interrupt existing local defenses.
+
 ## Two loops
 
 ```mermaid
@@ -46,7 +71,7 @@ The online harness enforces task scope, input and output validation, deadline, t
 
 ## Harness interfaces
 
-Proposed interfaces for a local evaluator, with OpenAgent Eval as an optional adapter. These records are internal to the lab and do not extend A2A payloads.
+Use Google ADK evaluation criteria for supported agent runs and local assertions for cross-service behavior. Compare sanitized runs in self-hosted Langfuse. These records are internal to the lab and do not extend A2A payloads.
 
 | Component | Input | Output |
 | --- | --- | --- |
