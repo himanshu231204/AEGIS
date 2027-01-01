@@ -48,6 +48,10 @@ Replace the prior RAG evaluation candidate in D13’s [harness](decision-harness
 
 The requested decision model is TypeSafe AI’s Jev. D14’s Pydantic validation and evaluation stack remain separate responsibilities. [Pilot Jev Choice](decision-harness.md) in shadow mode against the existing rules. External inference is disabled pending approval. This proposal grants no execution authority.
 
+## 2027-01-02 · D16 · Provider-independent model routing
+
+Use [LiteLLM](model-routing.md) for ADK chat models. Separate provider selection from role definitions and keep the Jev pilot on its typed interface. Enforce data boundaries on every fallback. Gateway deployment and compatibility tests are pending.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

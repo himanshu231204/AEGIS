@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "providerDefault": null,
+  "profiles": [
+    {
+      "alias": "ops.analysis",
+      "agents": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "zone": "operations",
+      "fallbacks": []
+    },
+    {
+      "alias": "ops.planning",
+      "agents": [
+        "B5",
+        "P2"
+      ],
+      "zone": "operations",
+      "fallbacks": []
+    },
+    {
+      "alias": "ops.review",
+      "agents": [
+        "P1",
+        "P5"
+      ],
+      "zone": "operations",
+      "fallbacks": []
+    },
+    {
+      "alias": "lab.quality",
+      "agents": [
+        "R3"
+      ],
+      "zone": "lab",
+      "fallbacks": []
+    }
+  ]
+}
