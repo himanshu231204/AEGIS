@@ -22,6 +22,7 @@ Build all 17 roles with Google ADK for Python (above 2.0). Use native ADK agents
 | [PostgreSQL schema](docs/database.md) | [Entity diagrams](docs/erd.md), [migrations and tests](db/) for operations and the isolated lab |
 | [Agent APIs and MCP tools](docs/api.md) | [Python contracts](contracts/), [OpenAPI and MCP schemas](contracts/generated/) and offline tests |
 | [LiteLLM model routing](docs/model-routing.md) | Provider-independent ADK profiles, deployment selection and fallback rules |
+| [Context and memory](docs/context-memory.md) | Per-task state, model context limits and reviewed knowledge |
 | [Low-level design](docs/low-level-design.md) | 17 Google ADK roles, permissions, memory and [agent registry](docs/agent-registry.json) |
 | [A2A contract](docs/a2a.md) | Agent Cards, task routing, message examples and failure handling |
 | [High-level design](docs/high-level-design.md) | System boundaries, deployment, workflows, data ownership and recovery |

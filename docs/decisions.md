@@ -56,6 +56,10 @@ Use [LiteLLM](model-routing.md) for ADK chat models. Separate provider selection
 
 Google ADK for Python is the framework for all 17 roles. Use its workflows, Runner, tools, callbacks, session and memory interfaces, A2A integration and evaluation facilities by default. Document a concrete gap before introducing a custom extension. Use DatabaseSessionService with PostgreSQL as the baseline for [issue #1](https://github.com/himanshu231204/AEGIS/issues/1). This supersedes the earlier custom session adapter plan. Retain independent policy checks, AEGIS case records, LiteLLM routing and separate lab credentials.
 
+## 2027-01-02 · D18 · Proposed context and memory boundaries
+
+Use [task-scoped context](context-memory.md) with native ADK sessions. Start with explicit evidence and authorized playbook reads. Defer cross-case semantic recall until scoped retrieval, revocation and privacy tests pass. Keep agent handoffs limited to typed A2A artifacts.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

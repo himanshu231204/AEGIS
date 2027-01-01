@@ -82,6 +82,8 @@ The lab broker starts R0 with a reviewed suite and no production identifiers. R0
 
 ## 4. Memory and isolation
 
+See [context and memory](context-memory.md) for request assembly, context budgets, state retention and retrieval tests.
+
 See the [PostgreSQL storage contract](database.md) and [relationship diagrams](erd.md) for session ownership and retention.
 
 | Store | Key and contents | Lifetime and access |
