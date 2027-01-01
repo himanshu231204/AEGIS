@@ -76,6 +76,10 @@ Use [App plugins and independent gateways](agent-safety.md) at each A2A service.
 
 Use a [shared policy service](policy.md) for both ADK callbacks and gateway checks. Tenant-scoped transactions reserve task and revision budgets together with audit records. Emergency stops invalidate outstanding grants. Network cancellation and downstream enforcement remain independent responsibilities.
 
+## 2027-01-02 · D23 · Distributed execution supervisor
+
+Use the [PostgreSQL supervisor](supervisor.md) for all 17 roles. A separate message broker would require coordinating queue state and policy commits. Sharing the policy transaction keeps claim limits and cancellations consistent across processes at the cost of serializing short decisions per tenant. Retried handlers must account for earlier effects.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

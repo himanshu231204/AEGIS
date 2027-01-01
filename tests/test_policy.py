@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parents[1] / "db"
 
 
 @unittest.skipUnless(DSN, "set AEGIS_TEST_ADMIN_DSN for disposable PostgreSQL tests")
-class PolicyTests(unittest.TestCase):
-    def exercise(self, zone):
+class DatabaseCase(unittest.TestCase):
+    def database(self, zone):
         name = "test_" + uuid4().hex
         ident = sql.Identifier(name)
         admin = psycopg.connect(DSN, autocommit=True)
@@ -38,7 +38,7 @@ class PolicyTests(unittest.TestCase):
         url = make_conninfo(DSN, dbname=name)
         db = psycopg.connect(url, autocommit=True)
         self.addCleanup(db.close)
-        for file in ("001_common", "002_" + zone, "003_policy"):
+        for file in ("001_common", "002_" + zone, "003_policy", "004_supervisor"):
             db.execute((ROOT / (file + ".sql")).read_text())
         db.execute("SET search_path=aegis,pg_catalog")
         tid = uuid4()
@@ -51,6 +51,8 @@ class PolicyTests(unittest.TestCase):
             "INSERT ON audit,execution_grants,execution_budgets,policy_stops",
             "DELETE ON policy_stops",
             "UPDATE ON execution_grants,execution_budgets",
+            "INSERT,UPDATE ON execution_queue,execution_effects",
+            "UPDATE(tenant_id) ON scheduler_limits",
             "UPDATE(status) ON tasks",
             "UPDATE(state) ON work",
             "UPDATE(expires_at) ON sessions",
@@ -97,6 +99,14 @@ class PolicyTests(unittest.TestCase):
             work,
         )
         agents = dict(db.execute("SELECT code,id FROM agents").fetchall())
+        return db, tid, service, insert, actor, worker, codes, rev, agents, work, ident
+
+
+class PolicyTests(DatabaseCase):
+    def exercise(self, zone):
+        db, tid, service, insert, actor, worker, codes, rev, agents, work, ident = (
+            self.database(zone)
+        )
         tasks = {}
         shared = Limits(runs=3, tools=3, attempts=50)
         for k in codes:

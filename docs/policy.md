@@ -6,11 +6,11 @@ This is an internal Python service shared by ADK and the A2A/MCP gateway. Postgr
 
 ## Integration
 
-1. Apply 001_common, the appropriate 002 migration and 003_policy once per database. Seed the matching registry per tenant. Install aegis_runtime/requirements.txt. Keep the migration owner separate.
+1. Apply 001_common, the appropriate 002 migration, 003_policy and 004_supervisor once per database. Seed the matching registry per tenant. Install aegis_runtime/requirements.txt. Keep the migration owner separate.
 2. Assign trusted principals to roles via memberships. The task initiator needs invoke:ROLE for the receiver, for example invoke:B1. The protected admission service resolves the authenticated operator identity with policy.issue. Emergency operators require policy.stop, and recovery operators require policy.resume. Do not accept an actor UUID from request data. Do not give agents these administrative permissions or SQL credentials.
 3. Register work, current revision, task and session mapping before execution. Active work states are open, active, investigating, review and verifying. Tasks must be submitted or working. The ADK user ID must match the opaque initiator subject. Keep parent tasks active during delegation. The registry and database tool grants form the maximum role permissions.
 4. Resolve allowed object IDs from trusted evidence membership, including approved output references, cursor IDs and the scope reference. Validate time windows and record contents at the source gateway. Child grants must be a subset of parent resources. References are exact matches, never wildcards. Scope generated object IDs before use. The service cannot infer ownership from arbitrary text.
-5. Bind one authority per admitted task. Pass it into the guarded factory and the gateway. The trusted builder and executor come from the deployment. No model receives a grant or signing key.
+5. For supervised tenants, use the [worker adapter](supervisor.md). The direct binding example below is for tenants without scheduler limits. Bind one authority per admitted task. Pass it into the guarded factory and the gateway. The trusted builder and executor come from the deployment. No model receives a grant or signing key.
 
 ```python
 from aegis_runtime.policy import Policy, PolicyPorts, Limits
@@ -55,7 +55,7 @@ Result validation does not charge a second time. A reserved call still counts if
 
 ## Least privilege and auditing
 
-Use a trusted non-owner, non-BYPASSRLS database identity. Grant schema usage and SELECT only on principals, roles, memberships, tasks, agents, work, revisions, sessions, tool_grants, policy_stops, execution_grants, execution_budgets and deployment_switch. For locking, grant UPDATE on tasks(status), sessions(expires_at), work(state) and deployment_switch(singleton). Never grant the service UPDATE on paused or epoch. Grant INSERT on audit, policy_stops, execution_grants and execution_budgets, DELETE on policy_stops, UPDATE on execution_grants(remaining, revoked_at) and execution_budgets(remaining). Keep arbitrary SQL outside this trusted service.
+Use a trusted non-owner, non-BYPASSRLS database identity. Grant schema usage and SELECT only on principals, roles, memberships, tasks, agents, work, revisions, sessions, tool_grants, policy_stops, execution_grants, execution_budgets, scheduler_limits, execution_queue and deployment_switch. For locking, grant UPDATE on tasks(status), sessions(expires_at), work(state) and deployment_switch(singleton). Never grant the service UPDATE on paused or epoch. Grant INSERT on audit, policy_stops, execution_grants and execution_budgets, DELETE on policy_stops, UPDATE on execution_grants(remaining, revoked_at) and execution_budgets(remaining). Keep arbitrary SQL outside this trusted service.
 
 Policy decisions and plugin observations are separate audit records. Count policy.* records for budget decisions and hook.* for plugin outcomes. No raw evidence, credentials or tool payloads enter these records. Gateway rejections before policy evaluation and absent task mappings require ingress audit. Protect logs using a separate retention and export policy. Tenant settings are assigned by trusted code.
 

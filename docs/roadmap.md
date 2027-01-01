@@ -14,6 +14,8 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
+The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. Before deployment, verify cross-host failover, remote cancellation, downstream fencing and throughput under representative load.
+
 Run the [plugin probe and safety acceptance checks](agent-safety.md#example-and-release-checks) before granting access to a live source.
 
 Implement the [four approved ADK graphs](graph-workflows.md) in the runtime factory. Verify C0 → B0 → B1 first, then parallel branches, Purple review phases and separate lab execution.

@@ -289,14 +289,15 @@ class Policy:
             record(c, self.tenant, actor, None, action, target)
             return True
 
-    def bind(self, task, grant_id):
-        return BoundAuthority(self, UUID(str(task)), UUID(str(grant_id)))
+    def bind(self, task, grant_id, *, lease_key=None):
+        return BoundAuthority(self, UUID(str(task)), UUID(str(grant_id)), lease_key)
 
 
 class BoundAuthority:
     """One immutable assignment per factory instance. No tenant from a model."""
 
-    def __init__(self, policy, task, grant_id):
+    def __init__(self, policy, task, grant_id, lease_key=None):
+        self.lease_key = lease_key
         self.policy, self.task, self.grant_id = policy, task, grant_id
 
     def _evaluate(self, c, t, g, stage, data, who, token):
@@ -425,6 +426,24 @@ class BoundAuthority:
                 self.grant_id,
                 switch["epoch"],
             )
+            supervised = one(
+                c, "SELECT 1 FROM scheduler_limits WHERE tenant_id=%s", tid
+            )
+            if (supervised or self.lease_key is not None) and not one(
+                c,
+                """SELECT 1 FROM execution_queue q
+                JOIN memberships m ON (m.tenant_id,m.principal)=(q.tenant_id,q.worker)
+                JOIN roles r ON (r.tenant_id,r.id)=(m.tenant_id,m.role)
+                WHERE q.tenant_id=%s AND q.task=%s AND q.state='leased'
+                AND q.lease_key=%s AND q.lease_until>clock_timestamp()
+                AND %s=ANY(r.permissions)""",
+                tid,
+                self.task,
+                self.lease_key,
+                "worker:" + t["code"],
+            ):
+                record(c, tid, t["initiator"], self.task, "policy.lease", "fenced")
+                return False
             reason = (
                 "paused"
                 if switch["paused"]
