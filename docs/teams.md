@@ -4,6 +4,8 @@
 
 **Design approved for planning. Implementation pending.** Start with a read-only Blue workflow. Add independent Purple review and isolated Red evaluation before enabling any automated containment.
 
+See the [agent-level design](low-level-design.md) and [A2A contract](a2a.md) for exact grants and permitted routes.
+
 ## Responsibilities and permissions
 
 | Team | Question | Proposed ADK roles | Permitted output |

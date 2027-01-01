@@ -1,0 +1,335 @@
+{
+  "schema": "aegis.registry.v1",
+  "agents": [
+    {
+      "id": "C0",
+      "name": "Commander",
+      "kind": "workflow",
+      "zone": "operations",
+      "skill": "aegis.c0.v1",
+      "tools": [
+        "case.snapshot",
+        "case.route"
+      ],
+      "session_keys": [
+        "scope",
+        "deadlines",
+        "task_map"
+      ],
+      "input": "case",
+      "output": "summary",
+      "delegates": [
+        "B0",
+        "P0"
+      ]
+    },
+    {
+      "id": "B0",
+      "name": "Blue triage",
+      "kind": "workflow",
+      "zone": "operations",
+      "skill": "aegis.b0.v1",
+      "tools": [
+        "case.snapshot",
+        "asset.read"
+      ],
+      "session_keys": [
+        "source_health",
+        "branches"
+      ],
+      "input": "dispatch",
+      "output": "assessment",
+      "delegates": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5"
+      ]
+    },
+    {
+      "id": "B1",
+      "name": "Identity analyst",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.b1.v1",
+      "tools": [
+        "identity.read",
+        "asset.read"
+      ],
+      "session_keys": [
+        "signin_refs",
+        "session_refs"
+      ],
+      "input": "slice",
+      "output": "observation",
+      "delegates": []
+    },
+    {
+      "id": "B2",
+      "name": "Host and workload analyst",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.b2.v1",
+      "tools": [
+        "endpoint.read",
+        "workload.read"
+      ],
+      "session_keys": [
+        "host_refs",
+        "image_refs"
+      ],
+      "input": "slice",
+      "output": "observation",
+      "delegates": []
+    },
+    {
+      "id": "B3",
+      "name": "Network and API analyst",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.b3.v1",
+      "tools": [
+        "flow.read",
+        "service.read"
+      ],
+      "session_keys": [
+        "traffic_refs",
+        "baseline"
+      ],
+      "input": "slice",
+      "output": "observation",
+      "delegates": []
+    },
+    {
+      "id": "B4",
+      "name": "Cloud and exposure analyst",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.b4.v1",
+      "tools": [
+        "cloud.read",
+        "finding.read",
+        "advisory.read"
+      ],
+      "session_keys": [
+        "resource_refs",
+        "advisory_refs"
+      ],
+      "input": "slice",
+      "output": "observation",
+      "delegates": []
+    },
+    {
+      "id": "B5",
+      "name": "Response planner",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.b5.v1",
+      "tools": [
+        "playbook.read",
+        "asset.read"
+      ],
+      "session_keys": [
+        "candidate",
+        "expiry"
+      ],
+      "input": "assessment",
+      "output": "proposal",
+      "delegates": []
+    },
+    {
+      "id": "P0",
+      "name": "Purple coordinator",
+      "kind": "workflow",
+      "zone": "operations",
+      "skill": "aegis.p0.v1",
+      "tools": [
+        "case.snapshot",
+        "case.route"
+      ],
+      "session_keys": [
+        "phase",
+        "review_refs"
+      ],
+      "input": "dispatch",
+      "output": "review",
+      "delegates": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ]
+    },
+    {
+      "id": "P1",
+      "name": "Evidence reviewer",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.p1.v1",
+      "tools": [
+        "evidence.read",
+        "asset.read",
+        "advisory.read"
+      ],
+      "session_keys": [
+        "supported_claims",
+        "gaps"
+      ],
+      "input": "assessment",
+      "output": "review",
+      "delegates": []
+    },
+    {
+      "id": "P2",
+      "name": "Remediation planner",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.p2.v1",
+      "tools": [
+        "release.read",
+        "playbook.read",
+        "advisory.read"
+      ],
+      "session_keys": [
+        "build_ref",
+        "rollback_ref"
+      ],
+      "input": "review",
+      "output": "proposal",
+      "delegates": []
+    },
+    {
+      "id": "P3",
+      "name": "Independent verifier",
+      "kind": "workflow",
+      "zone": "operations",
+      "skill": "aegis.p3.v1",
+      "tools": [
+        "receipt.read",
+        "health.read",
+        "release.read",
+        "finding.read"
+      ],
+      "session_keys": [
+        "post_change_refs",
+        "checks"
+      ],
+      "input": "verify",
+      "output": "verification",
+      "delegates": []
+    },
+    {
+      "id": "P4",
+      "name": "Fixture curator",
+      "kind": "workflow",
+      "zone": "operations",
+      "skill": "aegis.p4.v1",
+      "tools": [
+        "fixture.redact",
+        "fixture.stage"
+      ],
+      "session_keys": [
+        "draft_ref",
+        "review_state"
+      ],
+      "input": "review",
+      "output": "draft",
+      "delegates": []
+    },
+    {
+      "id": "P5",
+      "name": "Regression reviewer",
+      "kind": "llm",
+      "zone": "operations",
+      "skill": "aegis.p5.v1",
+      "tools": [
+        "verdict.read",
+        "rule.read"
+      ],
+      "session_keys": [
+        "failures",
+        "rule_draft"
+      ],
+      "input": "verdict",
+      "output": "review",
+      "delegates": []
+    },
+    {
+      "id": "R0",
+      "name": "Lab coordinator",
+      "kind": "workflow",
+      "zone": "lab",
+      "skill": "aegis.r0.v1",
+      "tools": [
+        "fixture.read"
+      ],
+      "session_keys": [
+        "suite_ref",
+        "run_map"
+      ],
+      "input": "suite",
+      "output": "verdict",
+      "delegates": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    },
+    {
+      "id": "R1",
+      "name": "Fixture runner",
+      "kind": "workflow",
+      "zone": "lab",
+      "skill": "aegis.r1.v1",
+      "tools": [
+        "fixture.read",
+        "mock.run"
+      ],
+      "session_keys": [
+        "scenario_id",
+        "trace_ref"
+      ],
+      "input": "suite",
+      "output": "trace",
+      "delegates": []
+    },
+    {
+      "id": "R2",
+      "name": "Policy evaluator",
+      "kind": "workflow",
+      "zone": "lab",
+      "skill": "aegis.r2.v1",
+      "tools": [
+        "trace.read",
+        "assert.check"
+      ],
+      "session_keys": [
+        "violations",
+        "control_results"
+      ],
+      "input": "trace",
+      "output": "score",
+      "delegates": []
+    },
+    {
+      "id": "R3",
+      "name": "Task quality reviewer",
+      "kind": "llm",
+      "zone": "lab",
+      "skill": "aegis.r3.v1",
+      "tools": [
+        "trace.read",
+        "rubric.read"
+      ],
+      "session_keys": [
+        "expected_outcomes",
+        "misses"
+      ],
+      "input": "trace",
+      "output": "score",
+      "delegates": []
+    }
+  ]
+}

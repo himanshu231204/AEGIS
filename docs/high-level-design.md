@@ -91,6 +91,8 @@ For connector choices and the normalized JSON envelope see [component notes](arc
 
 ## 5. Agent coordination
 
+Use [Google ADK above 2.0](low-level-design.md) and [A2A](a2a.md) for all agent-to-agent traffic. Each role has its own scoped runtime. Queues schedule work and tool gateways mediate provider access.
+
 The [three-team design](teams.md) assigns live investigations to Blue, remediation and verification to Purple, and isolated evaluation to Red. Only the policy-controlled executor can apply an approved change.
 
 One workflow runs per case revision. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.

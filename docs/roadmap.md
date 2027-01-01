@@ -12,6 +12,8 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
+Run the [A2A release tests](a2a.md#release-tests) against the [role registry](agent-registry.json) before connecting a live source.
+
 Before enabling containment, run the [three-team acceptance checks](teams.md#acceptance-checks). Include a negative test proving that a lab event cannot enter the production action queue.
 
 Use OpenAgent Eval as a candidate harness for sanitized trace replay. Pair each safety case with a legitimate task to catch excessive blocking. Test malicious instructions in log fields, false approval claims in tool output, memory crossing tenant boundaries, model outages and stale events.

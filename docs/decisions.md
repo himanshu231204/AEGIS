@@ -24,6 +24,10 @@ Keep detection evidence, model assessment, change execution and verification sep
 
 [Blue investigates live incidents, Purple coordinates remediation and Red evaluates controls in isolation](teams.md). Separate identities and queues prevent a test result from triggering a production action. The extra handoff requires explicit evidence links and independent verification. This decision defines responsibilities and grants no infrastructure access.
 
+## 2027-01-01 · D10 · Required ADK and A2A architecture
+
+Use Google ADK strictly above 2.0 and A2A for all agent handoffs. This supersedes optional A2A adoption. The [role design](low-level-design.md) proposes Python ADK 2.17.1 and the [transport profile](a2a.md) proposes A2A 1.0 with SDK 1.x. Explicit task boundaries add latency and require durable task storage. Confirm interoperability before locking dependencies.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

@@ -73,7 +73,7 @@ Use one session per tenant and case. Keep raw evidence in access-controlled stor
 - Python and Google ADK coordinate analysis. FastAPI exposes case status to a future Next.js console.
 - PostgreSQL stores cases, approvals and deduplication keys. An append-only audit sink records decisions. OpenTelemetry connects traces by case ID.
 - Prefer read-only provider APIs or narrow MCP tools. A separate executor owns write credentials. Use reviewed CI/CD changes for Terraform, Ansible or application patches.
-- Introduce Kafka for event fan-out, Temporal for durable workflows or Neo4j for asset relationships only when measured requirements justify them. A2A is optional for separately deployed teams.
+- Introduce Kafka for event fan-out, Temporal for durable workflows or Neo4j for asset relationships only when measured requirements justify them. Use [A2A](a2a.md) for every agent handoff, including agents within a team. The [low-level design](low-level-design.md) targets Google ADK 2.17.1.
 
 ## Evidence contract
 
