@@ -28,6 +28,8 @@ The model may choose among its own read tools. Only workflow agents dispatch oth
 
 ## 2. Exact role grants
 
+See the [B1 agent definition](agent-definition.md) for ADK fields, model configuration, tool binding and handoff behavior.
+
 Each row names the entire tool allowlist, private ADK session fields and accepted input → output. An empty delegate list forbids initiating other agent calls. A reply goes back through the originating A2A task. No agent receives a production write tool.
 
 | ID and role | ADK role | Tools | Private session fields | Contract | May delegate to |
