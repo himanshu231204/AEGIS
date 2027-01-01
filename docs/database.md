@@ -19,6 +19,16 @@
 6. The verifier records fresh observations and evidence. Retain pending and failed attempts. Use a new task for each new verification. Only the case service can close after confirming scope, actual build and health. An incident closing does not resolve its linked findings.
 7. A reviewed export crosses the transfer broker under a random opaque token. Lab suites contain synthetic fixtures. Each run has its own work scope. One trace per run and fixture supports independent scores and a single verdict. Only sanitized metrics return through the broker. The token is a correlation value, never a credential.
 
+## Alternative for the first workflow · built-in ADK persistence
+
+**Proposal for evaluation.** Test Python ADK 2.17.1 DatabaseSessionService before building a custom persistence adapter. This option does not change the migrations or the current baseline below.
+
+- Give each zone an isolated ADK database and credentials. Keep the AEGIS database separate. ADK defines sessions and events tables of its own. Never point its schema initialization at the aegis namespace.
+- AEGIS owns authorization, tenant scope, A2A tasks, deadlines, evidence and audit. Retain aegis.sessions as the task-to-session mapping. Derive app_name from zone and role and user_id from a trusted tenant-scoped principal. Use the stored opaque adk_session ID. Only trusted services may resolve this tuple.
+- ADK owns the session history and persisted state. Do not dual-write the same history into aegis.session_events or aegis.memory. Their key and expiry controls do not protect ADK tables. Validate state keys and redact content before persistence. Do not use shared app or user state for case data.
+- Commit the mapping first. If the process stops before ADK creation, retry the same identity under a task lease. Reconcile concurrent creates. If a previously active session is missing, pause for review. Never silently replace lost history. Enforce expiry before reads and run a retention-aware cleanup process for both stores.
+- Prove isolation across roles and tenants, restart recovery, orphan cleanup and redaction using synthetic data. If required controls cannot be enforced or atomic task and event commits are mandatory, retain the custom adapter.
+
 ## ADK session lifecycle
 
 Use a custom BaseSessionService adapter for Python ADK 2.17.1. The built-in DatabaseSessionService manages an ADK schema. A database URL alone does not map it to the AEGIS tables. This adapter is planned in [issue #1](https://github.com/himanshu231204/AEGIS/issues/1).
