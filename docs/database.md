@@ -19,6 +19,27 @@
 6. The verifier records fresh observations and evidence. Retain pending and failed attempts. Use a new task for each new verification. Only the case service can close after confirming scope, actual build and health. An incident closing does not resolve its linked findings.
 7. A reviewed export crosses the transfer broker under a random opaque token. Lab suites contain synthetic fixtures. Each run has its own work scope. One trace per run and fixture supports independent scores and a single verdict. Only sanitized metrics return through the broker. The token is a correlation value, never a credential.
 
+## ADK session lifecycle
+
+Use a custom BaseSessionService adapter for Python ADK 2.17.1. The built-in DatabaseSessionService manages an ADK schema. A database URL alone does not map it to the AEGIS tables. This adapter is planned in [issue #1](https://github.com/himanshu231204/AEGIS/issues/1).
+
+| ADK identifier | Trusted mapping |
+| --- | --- |
+| app_name | Deployment zone and receiving role, for example aegis_ops_B1 |
+| user_id | Opaque principal derived from tenant and authenticated task initiator |
+| session_id | Random sessions.adk_session, resolved under tenant, receiver and assigned task |
+| invocation_id | One execution within the session. Several events can share this ID |
+
+1. Authenticate the A2A job and resolve the current revision. In a transaction set tenant context locally, lock the task and verify receiver, status and grant. Create one session on first use. For a duplicate delivery return the existing task outcome or resume permitted work. A concurrent writer must not start a second run.
+2. Inject the adapter into the ADK Runner. Implement create_session, get_session, list_sessions and delete_session with server-side scoping. Reject cross-role access and expired sessions. Restrict deletion by retention and legal holds. Do not use ADK user: or app: state for case data.
+3. For append_event and append_events, stage sanitized durable event and value objects. Lock the session, verify its expected position and atomically append ordered event pointers and upsert allowed state references. Commit before acknowledging progress. Remove temp: entries before storage. Never archive raw prompts or secrets. Support flush semantics if writes are buffered.
+4. On restart, resolve the same session for the same active task. Load allowed, unexpired values and the ordered event history. Preserve ADK event IDs and tool-call correlation when rebuilding history. Reconcile pending receipts before resuming. Session restoration does not resume a Python call stack or authorize replaying tools.
+5. A child task starts a separate session. C0 passes a scoped A2A artifact to B0, which sends an evidence slice to B1. B1 can store signin_refs and session_refs. Its response returns through A2A. No peer reads B1's session. A new case revision gets new tasks and sessions.
+
+**Implementation gaps.** event_ref and value_ref are pointers. Provide a durable tenant-scoped object store and a versioned serialization format before claiming recovery. Add a stable per-session ADK event ID uniqueness constraint or equivalent deduplication ledger before retrying appends. Sequence uniqueness alone cannot prevent the same event at a new position. Test crashes between object staging and commit, missing objects, stale workers, tenant switching and expiry. Hold incomplete cases for review.
+
+See [ADK sessions](https://adk.dev/sessions/session/) and [state scopes](https://adk.dev/sessions/state/).
+
 ## Storage contracts
 
 | Concern | Write discipline |
