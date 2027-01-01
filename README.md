@@ -10,6 +10,10 @@ AEGIS is a proposed cybersecurity platform built around Google ADK. It will help
 
 **Status — executable contracts and database migrations.** The repository includes offline FastAPI and MCP contract tests. Live agents and provider integrations are pending.
 
+## Development standard
+
+Build all 17 roles with Google ADK for Python (above 2.0). Use native ADK agents, workflows, runners, tools, callbacks, sessions and evaluation first. Keep LiteLLM for model routing and A2A for agent communication. See the [runtime design](docs/low-level-design.md).
+
 ## Start here
 
 | Document | What it covers |

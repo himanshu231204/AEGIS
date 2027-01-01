@@ -52,6 +52,10 @@ The requested decision model is TypeSafe AI’s Jev. D14’s Pydantic validation
 
 Use [LiteLLM](model-routing.md) for ADK chat models. Separate provider selection from role definitions and keep the Jev pilot on its typed interface. Enforce data boundaries on every fallback. Gateway deployment and compatibility tests are pending.
 
+## 2027-01-02 · D17 · Google ADK across the agent lifecycle
+
+Google ADK for Python is the framework for all 17 roles. Use its workflows, Runner, tools, callbacks, session and memory interfaces, A2A integration and evaluation facilities by default. Document a concrete gap before introducing a custom extension. Use DatabaseSessionService with PostgreSQL as the baseline for [issue #1](https://github.com/himanshu231204/AEGIS/issues/1). This supersedes the earlier custom session adapter plan. Retain independent policy checks, AEGIS case records, LiteLLM routing and separate lab credentials.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

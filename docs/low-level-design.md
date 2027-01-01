@@ -6,6 +6,8 @@
 
 ## 1. Runtime composition
 
+Use native Google ADK components across all 17 roles. Start with [DatabaseSessionService on PostgreSQL](database.md#built-in-adk-persistence) and ADK state and memory interfaces. Preserve independent authorization and retention checks.
+
 Resolve model-backed agents through [LiteLLM profiles](model-routing.md). ADK remains the runtime. No provider is mandatory.
 
 See the [private API and MCP contract](api.md) for executable validation, grants and error handling.
@@ -15,7 +17,7 @@ Target Python with `google-adk[a2a]==2.17.1` and `a2a-sdk>=1,<2`. Keep ADK stric
 | Module planned | Responsibility |
 | --- | --- |
 | registry | Parse [agent-registry.json](agent-registry.json), reject unknown tools, cycles, duplicate IDs and cross-zone delegates. Load approved prompts and schemas by version. |
-| runtime | Construct an ADK Agent for each llm role. Use deterministic custom ADK agents for workflow roles. Bind one Runner, service identity and session namespace per role. |
+| runtime | Construct an ADK Agent for each llm role. Prefer built-in ADK workflows for deterministic roles. Extend BaseAgent only for documented gaps. Bind one Runner, service identity and session namespace per role. |
 | transport | Publish each skill behind an authenticated A2A server. Use ADK's to_a2a adapter where it preserves the required contract. Use a custom A2A request handler around the Runner for explicit task persistence and structured artifacts when needed. |
 | dispatch | Resolve pinned cards. Use RemoteA2aAgent for compatible requests or the A2A SDK client for explicit task handling. No in-process agent delegation, shared conversation buffer or free-form peer selection. |
 | tools | Expose approved typed functions as ADK FunctionTools or filtered MCP tools. A before-tool callback validates arguments. The gateway independently checks the caller, grant, resource and quota. |

@@ -22,7 +22,7 @@ Start with the [decision harness proposal](decision-harness.md) for the first re
 
 Run the [contract tests and schema export](api.md#reproduce) before connecting the A2A receiver, trusted issuer and MCP server.
 
-Run [database integrity and isolation tests](database.md#deployment-and-tests) on both fresh profiles before testing the ADK session adapter.
+Run [database integrity and isolation tests](database.md#deployment-and-tests) on both fresh profiles before testing ADK DatabaseSessionService with PostgreSQL.
 
 Run the [A2A release tests](a2a.md#release-tests) against the [role registry](agent-registry.json) before connecting a live source.
 
