@@ -9,6 +9,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
 from contracts.models import AGENTS
+from contracts.tools import TOOLS
 
 from .factory import PROFILES
 
@@ -42,7 +43,7 @@ STAGES = {
     "run.finished",
 }
 ERRORS = {"tool.error", "model.error", "agent.error", "run.error"}
-GATE = {"dispatch", "execute", "response", "catalog"}
+GATE = {"prepare", "dispatch", "execute", "response", "catalog"}
 
 
 def refs(value):
@@ -363,7 +364,7 @@ class BoundAuthority:
                 for p in PROFILES
             ):
                 return "model"
-        if stage in ("tool.request", "tool.result", "execute") or (
+        if stage in ("tool.request", "tool.result", "execute", "prepare") or (
             stage == "response" and data["operation"].startswith("tool:")
         ):
             name = data.get("tool")
@@ -411,52 +412,53 @@ class BoundAuthority:
         return "allow"
 
     def decide(self, stage, data, who=None, token=None):
-        tid = self.policy.tenant
         with self.policy.tx() as c:
-            switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")
-            t = task_row(c, tid, self.task)
-            if not t:
-                return False
-            g = one(
-                c,
-                """SELECT * FROM execution_grants WHERE tenant_id=%s AND task=%s AND id=%s
-              AND revoked_at IS NULL AND epoch=%s FOR UPDATE""",
-                tid,
-                self.task,
-                self.grant_id,
-                switch["epoch"],
-            )
-            supervised = one(
-                c, "SELECT 1 FROM scheduler_limits WHERE tenant_id=%s", tid
-            )
-            if (supervised or self.lease_key is not None) and not one(
-                c,
-                """SELECT 1 FROM execution_queue q
-                JOIN memberships m ON (m.tenant_id,m.principal)=(q.tenant_id,q.worker)
-                JOIN roles r ON (r.tenant_id,r.id)=(m.tenant_id,m.role)
-                WHERE q.tenant_id=%s AND q.task=%s AND q.state='leased'
-                AND q.lease_key=%s AND q.lease_until>clock_timestamp()
-                AND %s=ANY(r.permissions)""",
-                tid,
-                self.task,
-                self.lease_key,
-                "worker:" + t["code"],
-            ):
-                record(c, tid, t["initiator"], self.task, "policy.lease", "fenced")
-                return False
-            reason = (
-                "paused"
-                if switch["paused"]
-                else self._evaluate(c, t, g, stage, data, who, token)
-            )
-            op = stage if stage in STAGES | GATE | {"ready"} else "unknown"
-            if (
-                stage in {"tool.request", "tool.result", "execute"}
-                and data.get("tool") in AGENTS[t["code"]]["tools"]
-            ):
-                op += ":" + data["tool"]
-            record(c, tid, t["initiator"], self.task, "policy." + op, reason)
-            return reason == "allow"
+            return self._decide(c, stage, data, who, token)
+
+    def _decide(self, c, stage, data, who=None, token=None):
+        tid = self.policy.tenant
+        switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")
+        t = task_row(c, tid, self.task)
+        if not t:
+            return False
+        g = one(
+            c,
+            """SELECT * FROM execution_grants WHERE tenant_id=%s AND task=%s AND id=%s
+          AND revoked_at IS NULL AND epoch=%s FOR UPDATE""",
+            tid,
+            self.task,
+            self.grant_id,
+            switch["epoch"],
+        )
+        supervised = one(c, "SELECT 1 FROM scheduler_limits WHERE tenant_id=%s", tid)
+        if (supervised or self.lease_key is not None) and not one(
+            c,
+            """SELECT 1 FROM execution_queue q
+            JOIN memberships m ON (m.tenant_id,m.principal)=(q.tenant_id,q.worker)
+            JOIN roles r ON (r.tenant_id,r.id)=(m.tenant_id,m.role)
+            WHERE q.tenant_id=%s AND q.task=%s AND q.state='leased'
+            AND q.lease_key=%s AND q.lease_until>clock_timestamp()
+            AND %s=ANY(r.permissions)""",
+            tid,
+            self.task,
+            self.lease_key,
+            "worker:" + t["code"],
+        ):
+            record(c, tid, t["initiator"], self.task, "policy.lease", "fenced")
+            return False
+        reason = (
+            "paused"
+            if switch["paused"]
+            else self._evaluate(c, t, g, stage, data, who, token)
+        )
+        op = stage if stage in STAGES | GATE | {"ready"} else "unknown"
+        if (
+            stage in {"tool.request", "tool.result", "execute"}
+            and data.get("tool") in AGENTS[t["code"]]["tools"]
+        ):
+            op += ":" + data["tool"]
+        record(c, tid, t["initiator"], self.task, "policy." + op, reason)
+        return reason == "allow"
 
     async def ready(self, zone, role):
         return await asyncio.to_thread(self.decide, "ready", [zone, role])
@@ -512,5 +514,11 @@ class PolicyPorts:
     """Bind to a trusted task dispatcher implementing the gateway execute port."""
 
     def __init__(self, authority, execute):
-        self.allow = authority.allow
+        self.authority = authority
         self.execute = execute
+
+    def allow(self, grant, operation, data):
+        if operation.startswith("tool:") and TOOLS[operation[5:]][3]:
+            # Write tools require TransactionalPorts, even on direct runners.
+            return False
+        return self.authority.allow(grant, operation, data)

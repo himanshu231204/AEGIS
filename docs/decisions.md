@@ -80,6 +80,10 @@ Use a [shared policy service](policy.md) for both ADK callbacks and gateway chec
 
 Use the [PostgreSQL supervisor](supervisor.md) for all 17 roles. A separate message broker would require coordinating queue state and policy commits. Sharing the policy transaction keeps claim limits and cancellations consistent across processes at the cost of serializing short decisions per tenant. Retried handlers must account for earlier effects.
 
+## 2027-01-02 · D24 · Remote cancellation and transaction-local effects
+
+Use [A2A cancellation and fenced PostgreSQL publication](distributed-execution.md). A cancellation request can race a commit. Serialize both through the same tenant transaction. Publishing the result, receipt and domain change together avoids a gap between an independent reservation and confirmation. Separate systems still need their own deduplication and reconciliation.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

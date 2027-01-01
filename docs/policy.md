@@ -6,7 +6,7 @@ This is an internal Python service shared by ADK and the A2A/MCP gateway. Postgr
 
 ## Integration
 
-1. Apply 001_common, the appropriate 002 migration, 003_policy and 004_supervisor once per database. Seed the matching registry per tenant. Install aegis_runtime/requirements.txt. Keep the migration owner separate.
+1. Apply 001_common, the appropriate 002 migration, 003_policy, 004_supervisor and 005_effects once per database. Seed the matching registry per tenant. Install aegis_runtime/requirements.txt. Keep the migration owner separate.
 2. Assign trusted principals to roles via memberships. The task initiator needs invoke:ROLE for the receiver, for example invoke:B1. The protected admission service resolves the authenticated operator identity with policy.issue. Emergency operators require policy.stop, and recovery operators require policy.resume. Do not accept an actor UUID from request data. Do not give agents these administrative permissions or SQL credentials.
 3. Register work, current revision, task and session mapping before execution. Active work states are open, active, investigating, review and verifying. Tasks must be submitted or working. The ADK user ID must match the opaque initiator subject. Keep parent tasks active during delegation. The registry and database tool grants form the maximum role permissions.
 4. Resolve allowed object IDs from trusted evidence membership, including approved output references, cursor IDs and the scope reference. Validate time windows and record contents at the source gateway. Child grants must be a subset of parent resources. References are exact matches, never wildcards. Scope generated object IDs before use. The service cannot infer ownership from arbitrary text.
@@ -33,7 +33,7 @@ gateway = Gateway("operations", issuer, public_key, PolicyPorts(authority, execu
 
 Issue and stop are synchronous. Call them in a worker when running from an async service. The ADK callbacks and async gateway paths offload database calls. The sync tools/list path needs a worker. Use a dedicated psycopg_pool.ConnectionPool with finite size, short connection timeouts and default READ COMMITTED isolation. Never share the bound App across tasks.
 
-Use the approved JWT issuer with the existing [audience and sender rules](api.md). Set the invocation jti to agent_token and the tool jti to tool_token, both serialized as UUID strings. These are identifiers, never bearer credentials. The token tenant is the tenant UUID, scopeRef is work.reference, jobId is tasks.job_key and revision is revisions.version. Limit JWT scopes to granted operations. Signatures, expiry and request structure are checked by Gateway before the policy adapter. Enforce peer authentication and token binding at ingress.
+Use the approved JWT issuer with the existing [audience and sender rules](api.md). Use [TransactionalPorts](distributed-execution.md) for write tools. PolicyPorts denies writes. On reclaim, reissue the MCP credential using the rotated tool_token. Set the invocation jti to agent_token and the tool jti to tool_token, both serialized as UUID strings. These are identifiers, never bearer credentials. The token tenant is the tenant UUID, scopeRef is work.reference, jobId is tasks.job_key and revision is revisions.version. Limit JWT scopes to granted operations. Signatures, expiry and request structure are checked by Gateway before the policy adapter. Enforce peer authentication and token binding at ingress.
 
 ## Budget and revocation semantics
 

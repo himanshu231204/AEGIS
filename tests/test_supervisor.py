@@ -9,7 +9,7 @@ from aegis_runtime.supervisor import Supervisor
 from contracts.models import AGENTS
 
 
-class SupervisorTests(DatabaseCase):
+class WorkerCase(DatabaseCase):
     def setup_zone(self, zone="operations"):
         (
             self.db,
@@ -39,7 +39,7 @@ class SupervisorTests(DatabaseCase):
             (["worker:" + k for k in self.roles], str(self.worker)),
         )
 
-    def job(self, role="C0", parent=None, priority=0):
+    def job(self, role="C0", parent=None, priority=0, resources=()):
         caller = next((k for k in self.roles if role in AGENTS[k]["delegates"]), None)
         key = uuid4().hex
         task = self.insert(
@@ -59,7 +59,7 @@ class SupervisorTests(DatabaseCase):
             key,
         )
         grant = self.policy.issue(
-            self.admin, task, AGENTS[role]["tools"], [], Limits(), Limits()
+            self.admin, task, AGENTS[role]["tools"], resources, Limits(), Limits()
         )
         self.assertTrue(grant)
         self.assertTrue(self.ops.enqueue(task, priority))
@@ -77,6 +77,8 @@ class SupervisorTests(DatabaseCase):
             "SELECT state FROM execution_queue WHERE task=%s", (task,)
         ).fetchone()[0]
 
+
+class SupervisorTests(WorkerCase):
     def profile(self, zone):
         self.setup_zone(zone)
         jobs = {}

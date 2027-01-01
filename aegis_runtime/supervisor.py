@@ -112,19 +112,22 @@ class Supervisor:
     def cancel(self, task):
         task = UUID(str(task))
         with self.policy.tx() as c:
-            self._require(c, "scheduler.cancel")
-            c.execute(
-                """WITH RECURSIVE tree(id) AS (
-              SELECT id FROM tasks WHERE tenant_id=%s AND id=%s
-              UNION SELECT t.id FROM tasks t JOIN tree ON t.parent=tree.id WHERE t.tenant_id=%s
-            ) SELECT id FROM tasks WHERE tenant_id=%s AND id IN (SELECT id FROM tree)
-              AND status NOT IN ('completed','failed','canceled','rejected') FOR UPDATE""",
-                (self.tid, task, self.tid, self.tid),
-            )
-            rows = c.fetchall()
-            for row in rows:
-                self._end(c, row["id"], "canceled", "cancel_requested")
-            return len(rows)
+            return self._cancel_tree(c, task)
+
+    def _cancel_tree(self, c, task):
+        self._require(c, "scheduler.cancel")
+        c.execute(
+            """WITH RECURSIVE tree(id) AS (
+          SELECT id FROM tasks WHERE tenant_id=%s AND id=%s
+          UNION SELECT t.id FROM tasks t JOIN tree ON t.parent=tree.id WHERE t.tenant_id=%s
+        ) SELECT id FROM tasks WHERE tenant_id=%s AND id IN (SELECT id FROM tree)
+          AND status NOT IN ('completed','failed','canceled','rejected') FOR UPDATE""",
+            (self.tid, task, self.tid, self.tid),
+        )
+        rows = c.fetchall()
+        for row in rows:
+            self._end(c, row["id"], "canceled", "cancel_requested")
+        return len(rows)
 
     def _uncertain(self, c, task):
         return one(
@@ -228,6 +231,12 @@ class Supervisor:
                     "UPDATE tasks SET status='working' WHERE tenant_id=%s AND id=%s",
                     (self.tid, task),
                 )
+                if lease["fence"] > 1:
+                    # An old MCP bearer must never acquire the replacement's authority.
+                    c.execute(
+                        "UPDATE execution_grants SET tool_token=gen_random_uuid() WHERE tenant_id=%s AND task=%s",
+                        (self.tid, task),
+                    )
                 self._log(c, task, "claimed")
                 return Lease(
                     task,

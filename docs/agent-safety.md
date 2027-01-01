@@ -108,7 +108,7 @@ A synchronous function can continue running after its waiter times out. Track it
 3. Request CancelTask for remote children and cancel local async work. Track still-running operations. Discard late results from the active workflow and preserve their audit records.
 4. Reconcile provider receipts, lease owners, outstanding spend and unresolved actions. Require explicit operator release with fresh authorization. Resume read-only first.
 
-Migration 003 adds shared call budgets and revocation. Migration 004 enables [worker lease fencing and cooperative cancellation](supervisor.md) for provisioned tenants. Remote services must implement cancellation and reject stale writes independently.
+Migration 003 adds shared call budgets and revocation. Migration 004 enables [worker lease fencing and cooperative cancellation](supervisor.md) for provisioned tenants. Use the [remote cancellation and transactional write adapters](distributed-execution.md) for every role. External providers must reject stale writes independently.
 
 ## Example and release checks
 

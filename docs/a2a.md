@@ -2,6 +2,8 @@
 
 [Agent design](low-level-design.md) · [Registry](agent-registry.json) · [Protocol reference](https://a2a-protocol.org/latest/specification/)
 
+[CancelTask and GetTask implementation](distributed-execution.md) · [HTTP handlers](../aegis_runtime/cancellation.py)
+
 ## Transport profile
 
 Use A2A 1.0 over HTTPS with the HTTP+JSON binding. Require the A2A-Version header set to 1.0. Advertise one versioned skill per Agent Card with a private interface, JSON input and output, supported protocol and authentication requirements. Use a reviewed internal directory keyed by registry ID, endpoint, card digest and expected service identity. Reject redirects, unapproved endpoints, changed cards and incompatible versions. No fallback to an older protocol.

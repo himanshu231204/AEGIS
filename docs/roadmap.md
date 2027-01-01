@@ -14,7 +14,7 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
-The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. Before deployment, verify cross-host failover, remote cancellation, downstream fencing and throughput under representative load.
+The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. The [remote cancellation and effect tests](distributed-execution.md) cover local HTTPS, stale credentials and crash recovery. Before deployment, verify two-host failover, live identity binding, downstream providers and throughput under representative load.
 
 Run the [plugin probe and safety acceptance checks](agent-safety.md#example-and-release-checks) before granting access to a live source.
 

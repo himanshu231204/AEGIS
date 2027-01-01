@@ -38,7 +38,13 @@ class DatabaseCase(unittest.TestCase):
         url = make_conninfo(DSN, dbname=name)
         db = psycopg.connect(url, autocommit=True)
         self.addCleanup(db.close)
-        for file in ("001_common", "002_" + zone, "003_policy", "004_supervisor"):
+        for file in (
+            "001_common",
+            "002_" + zone,
+            "003_policy",
+            "004_supervisor",
+            "005_effects",
+        ):
             db.execute((ROOT / (file + ".sql")).read_text())
         db.execute("SET search_path=aegis,pg_catalog")
         tid = uuid4()
@@ -52,6 +58,8 @@ class DatabaseCase(unittest.TestCase):
             "DELETE ON policy_stops",
             "UPDATE ON execution_grants,execution_budgets",
             "INSERT,UPDATE ON execution_queue,execution_effects",
+            "INSERT ON effect_results,artifacts",
+            "INSERT ON exports" if zone == "operations" else "INSERT ON traces",
             "UPDATE(tenant_id) ON scheduler_limits",
             "UPDATE(status) ON tasks",
             "UPDATE(state) ON work",
