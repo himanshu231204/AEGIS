@@ -1,0 +1,225 @@
+"""App-level controls for ADK 2.17.1. No implicit allow or model retries."""
+
+import asyncio
+import json
+import re
+from dataclasses import dataclass
+from typing import Protocol
+
+from google.adk.plugins.base_plugin import BasePlugin
+from pydantic import ValidationError
+
+from contracts.tools import TOOLS
+
+
+@dataclass(frozen=True, repr=False)
+class Subject:
+    zone: str
+    role: str
+    app: str
+    user: str
+    session: str
+    invocation: str
+
+
+class Authority(Protocol):
+    """Local trusted adapters. Never forward callback payloads to telemetry."""
+
+    async def ready(self, zone: str, role: str) -> bool: ...
+    async def authorize(self, subject: Subject, stage: str, payload: dict) -> bool:
+        """Resolve live task/grant, check data and reserve shared budgets."""
+        ...
+
+    async def audit(self, subject: Subject, stage: str, outcome: str) -> bool:
+        """Return True only after recording the decision."""
+        ...
+
+
+class Blocked(RuntimeError):
+    """Only fixed reason codes may leave a guard."""
+
+
+SECRET = re.compile(
+    r"(?i)\bbearer\s+[a-z0-9._~+/=-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:password|api[_-]?key|access[_-]?token)\b[\x22']?\s*[:=]"
+)
+
+
+async def confirmed(fn, *args):
+    try:
+        async with asyncio.timeout(2):
+            return await fn(*args) is True
+    except Exception:  # noqa: BLE001 - fail closed without logging sensitive errors
+        return False
+
+
+@dataclass(frozen=True, repr=False)
+class Controls:
+    role: str
+    zone: str
+    app: str
+    authority: Authority
+    route: str | None
+    root: object
+    tools: frozenset[str]
+    session_keys: frozenset[str]
+
+    async def check(self, ctx, stage, data=None, *, valid=True, terminal=False):
+        s = ctx.session
+        who = Subject(
+            self.zone, self.role, self.app, s.user_id, s.id, ctx.invocation_id
+        )
+        valid = (
+            valid
+            and s.app_name == self.app
+            and all((who.user, who.session, who.invocation))
+        )
+        try:
+            payload = data if data is not None else {}
+            encoded = json.dumps(payload, allow_nan=False, ensure_ascii=False)
+            valid = (
+                valid and len(encoded.encode()) <= 65536 and not SECRET.search(encoded)
+            )
+        except (ValueError, TypeError, RecursionError):
+            valid = False
+        allowed = bool(valid) and await confirmed(
+            self.authority.authorize, who, stage, payload
+        )
+        outcome = "error" if terminal else "allow" if allowed else "deny"
+        if not await confirmed(self.authority.audit, who, stage, outcome):
+            raise Blocked("audit_unavailable")
+        if not allowed or terminal:
+            raise Blocked("operation_blocked")
+
+
+class Guard(BasePlugin):
+    def __init__(self, controls):
+        super().__init__(name=type(self).__name__)
+        self.controls = controls
+
+
+class ScopePlugin(Guard):
+    async def on_user_message_callback(self, *, invocation_context, user_message):
+        await self.controls.check(
+            invocation_context,
+            "input",
+            user_message.model_dump(mode="json", exclude_none=True),
+        )
+
+    async def before_run_callback(self, *, invocation_context):
+        await self.controls.check(invocation_context, "run")
+
+    async def before_agent_callback(self, *, agent, callback_context):
+        await self.controls.check(callback_context, "agent", {"name": agent.name})
+
+
+class ModelGuardPlugin(Guard):
+    async def before_model_callback(self, *, callback_context, llm_request):
+        route = self.controls.route
+        await self.controls.check(
+            callback_context,
+            "model.request",
+            {
+                "model": llm_request.model,
+                "contents": [
+                    v.model_dump(mode="json", exclude_none=True)
+                    for v in llm_request.contents
+                ],
+                "config": llm_request.config.model_dump(mode="json", exclude_none=True)
+                if llm_request.config
+                else {},
+            },
+            valid=bool(route) and llm_request.model == route,
+        )
+
+    async def after_model_callback(self, *, callback_context, llm_response):
+        await self.controls.check(
+            callback_context,
+            "model.result",
+            llm_response.model_dump(mode="json", exclude_none=True),
+        )
+
+
+class ToolGuardPlugin(Guard):
+    async def validate(self, ctx, tool, args, *, output=False, result=None):
+        stage = "tool.result" if output else "tool.request"
+        name = next(
+            (n for n in self.controls.tools if tool.name in (n, n.replace(".", "_"))),
+            None,
+        )
+        if name is None or name not in TOOLS:
+            await self.controls.check(ctx, stage, valid=False)
+            return
+        payload = {
+            "tool": name,
+            "args": args,
+            "call_id": getattr(ctx, "function_call_id", None),
+        }
+        valid = True
+        try:
+            TOOLS[name][1].model_validate(args)
+            if output:
+                TOOLS[name][2].model_validate(result)
+                payload["result"] = result
+        except ValidationError:
+            valid = False
+        await self.controls.check(ctx, stage, payload, valid=valid)
+
+    async def before_tool_callback(self, *, tool, tool_args, tool_context):
+        await self.validate(tool_context, tool, tool_args)
+
+    async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
+        await self.validate(tool_context, tool, tool_args, output=True, result=result)
+
+
+class EventGuardPlugin(Guard):
+    async def on_event_callback(self, *, invocation_context, event):
+        keys = set(event.actions.state_delta or {})
+        valid = keys.issubset(self.controls.session_keys)
+        await self.controls.check(
+            invocation_context,
+            "event",
+            event.model_dump(mode="json", exclude_none=True),
+            valid=valid,
+        )
+
+
+class RecoveryPlugin(Guard):
+    async def on_tool_error_callback(self, *, tool, tool_args, tool_context, error):
+        await self.controls.check(
+            tool_context, "tool.error", valid=False, terminal=True
+        )
+
+    async def on_model_error_callback(self, *, callback_context, llm_request, error):
+        await self.controls.check(
+            callback_context, "model.error", valid=False, terminal=True
+        )
+
+    async def on_agent_error_callback(self, *, agent, callback_context, error):
+        await self.controls.check(
+            callback_context, "agent.error", valid=False, terminal=True
+        )
+
+    async def on_run_error_callback(self, *, invocation_context, error):
+        await self.controls.check(
+            invocation_context, "run.error", valid=False, terminal=True
+        )
+
+
+class MetricsPlugin(Guard):
+    async def after_agent_callback(self, *, agent, callback_context):
+        await self.controls.check(
+            callback_context, "agent.finished", {"name": agent.name}
+        )
+
+    async def after_run_callback(self, *, invocation_context):
+        await self.controls.check(invocation_context, "run.finished")
+
+
+REQUIRED = (
+    ScopePlugin,
+    ModelGuardPlugin,
+    ToolGuardPlugin,
+    EventGuardPlugin,
+    RecoveryPlugin,
+    MetricsPlugin,
+)

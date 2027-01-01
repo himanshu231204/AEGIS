@@ -1,6 +1,40 @@
 # Agent control and layered guardrails
 
-**Proposed design for Python ADK 2.17.1** · [Runtime issue #1](https://github.com/himanshu231204/AEGIS/issues/1) · [Role grants](agent-registry.json) · [API boundary](api.md) · [Graphs](graph-workflows.md)
+**Mandatory factory controls · Python ADK 2.17.1** · [Runtime issue #1](https://github.com/himanshu231204/AEGIS/issues/1) · [Role grants](agent-registry.json) · [API boundary](api.md) · [Graphs](graph-workflows.md)
+
+## Implemented boundary
+
+[Factory](../aegis_runtime/factory.py) · [Six plugins](../aegis_runtime/safety.py) · [Offline tests](../tests/test_safety.py)
+
+```python
+from aegis_runtime.factory import create, guarded_runner
+
+# Inside the trusted service's async startup function
+app = await create("B1", zone="operations", authority=authority, builder=build_role)
+runner = guarded_runner(app, session_service)
+```
+
+The caller must supply a trusted synchronous builder accepting role ID, reviewed instruction text and configured model route. Return an ADK LlmAgent for model roles or Workflow for deterministic roles. Supply named wrappers for approved tools. Dynamic toolsets must first be narrowed to named adapters. Keep the builder and ADK object graph private to trusted service code. The factory checks root identity and guard composition at runner creation. It cannot sandbox arbitrary Python or prevent another program from creating an unguarded Runner.
+
+Implement the async Authority protocol in the trusted deployment. No default allow adapter is supplied.
+
+- ready(zone, role) checks the policy and protected audit dependencies at startup.
+- authorize(subject, stage, payload) must bind authenticated principal and session to the correct tenant, current task, revision, zone and grant. Check revocation, deadline and resource scope, enforce provider and output restrictions, and atomically reserve applicable budgets. Treat payloads as sensitive in-process data. Never export them to telemetry.
+- audit(subject, stage, outcome) must acknowledge durable recording. The subject carries role, app, zone, user, session and invocation identifiers. Store protected references only. Correlate actual tool names, calls and effects at the independent gateway. An allow decision alone does not mean a tool executed.
+
+Authority calls require explicit True within two seconds. A guard raises a fixed error on denial and does not retry. The tool guard checks input and result schemas. The local content filter rejects serialized payloads over 64 KiB and some common credential patterns. It is a backstop, not comprehensive redaction. The event guard checks state delta keys. The recovery plugin records errors and stops. The metrics plugin records completion markers via the audit port. Derive durations from timestamps in the sink.
+
+### Verification and deployment gaps
+
+In an isolated Python 3.12 environment from the repository root:
+
+```bash
+python -m pip install -r aegis_runtime/requirements.txt
+python -m unittest discover -s tests -p '*.py'
+python -m unittest contracts.test_contracts
+```
+
+The tests use synthetic builders, a local model double, in-memory sessions and a fake authority. No production authorization implementation, distributed budget ledger, cancellation service, external redaction provider, live tool bindings or PostgreSQL runner is supplied here. Do not serve traffic until these dependencies and the acceptance checks below are verified. Sanitize at ingress before ADK, including any supplied state deltas. Review upstream SDK logs for sensitive exception data. Independently enforce policy at every provider and tool boundary.
 
 ## Trust boundaries
 
@@ -37,16 +71,16 @@ The first milestone ends at the case service. None of the 17 agents holds a prod
 
 Build an ADK App per role with mandatory plugins supplied by the shared factory. Pass that App to Runner with the zone's DatabaseSessionService. Do not let a second startup path instantiate an unguarded Runner from root_agent alone. Test every A2A receiving service separately. Parent plugins do not travel over the wire.
 
-| Proposed component | ADK hooks | Behavior |
+| Component | ADK hooks | Behavior |
 | --- | --- | --- |
 | ScopePlugin | on_user_message_callback, before_run_callback, before_agent_callback | Check current grant and cancellation status. Ingress must already have sanitized the message |
 | ModelGuardPlugin | before_model_callback, after_model_callback | Check final context, remaining budget and provider boundary. Inspect returned calls and outputs |
-| ToolGuardPlugin | before_tool_callback, after_tool_callback | Validate canonical tool and arguments. Return a structured denial before invocation. Check result size and content |
+| ToolGuardPlugin | before_tool_callback, after_tool_callback | Validate canonical tool and arguments. Abort denied calls before invocation. Check result size and content |
 | EventGuardPlugin | on_event_callback | Check event and state changes before forwarding. Also filter at persistence and response boundaries |
 | RecoveryPlugin | on_tool_error_callback, on_model_error_callback, on_agent_error_callback, on_run_error_callback | Classify transient failures, stop denied retries and reconcile uncertain effects |
-| MetricsPlugin | after_agent_callback, after_run_callback | Emit redacted timing and usage counters. Durable decisions must already be recorded |
+| MetricsPlugin | after_agent_callback, after_run_callback | Emit completion markers for the audit sink. Durable decisions must already be recorded |
 
-These are proposed AEGIS subclasses of BasePlugin. Keep request data out of shared plugin instance fields. Use invocation-scoped context and durable counters keyed by tenant, zone, revision and job. Never persist bearer tokens in ADK state.
+These are AEGIS subclasses of BasePlugin. Keep request data out of shared plugin instance fields. Use invocation-scoped context and durable counters keyed by tenant, zone, revision and job. Never persist bearer tokens in ADK state.
 
 **Ordering matters.** For hooks that accept a replacement, the first non-None result skips remaining plugins at that hook. Return None for normal continuation. A guard must durably record its own denial before returning it. Do not place caches or retry plugins ahead of mandatory checks. Revalidate the final arguments at the gateway after any role callback. A denial skips that tool call but does not terminate the whole run. Repeated prohibited requests should end the task through the supervisor.
 
