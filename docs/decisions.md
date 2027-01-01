@@ -36,6 +36,10 @@ Use the [PostgreSQL baseline](database.md) with common task and session tables a
 
 Keep A2A as the peer protocol. Private FastAPI operations validate the data inside a received task. MCP uses the same registry for tool visibility and invocation checks. Generate separate [operations and lab schemas](api.md) from Pydantic. Agent and tool tokens have separate audiences. Service-owned policy, execution and transport adapters remain deployment work.
 
+## 2027-01-01 · D13 · Proposed decision harness
+
+Use a deterministic advisory decision for the first read-only workflow. Compare reviewed changes in paired isolated replays and read-only shadow runs. Defer a learned ranking model until independently labeled evidence supports it. See the [evaluation design](decision-harness.md). No permissions or runtime behavior change.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

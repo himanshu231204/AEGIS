@@ -14,6 +14,8 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
+Start with the [decision harness proposal](decision-harness.md) for the first read-only identity workflow. Collect reviewed outcomes before considering a learned ranker.
+
 Run the [contract tests and schema export](api.md#reproduce) before connecting the A2A receiver, trusted issuer and MCP server.
 
 Run [database integrity and isolation tests](database.md#deployment-and-tests) on both fresh profiles before testing the ADK session adapter.
