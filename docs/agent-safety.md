@@ -1,0 +1,89 @@
+# Agent control and layered guardrails
+
+**Proposed design for Python ADK 2.17.1** · [Runtime issue #1](https://github.com/himanshu231204/AEGIS/issues/1) · [Role grants](agent-registry.json) · [API boundary](api.md) · [Graphs](graph-workflows.md)
+
+## Trust boundaries
+
+```mermaid
+flowchart TD
+    A[Authenticated A2A request] --> B[Check scope and acquire task lease]
+    B --> C[ADK App with mandatory plugins]
+    C --> D[Agent or graph node]
+    D --> E[Scoped MCP gateway]
+    E --> F[Read-only provider or lab mock]
+    F --> G[Redact and validate result]
+    G --> H[Validate outgoing artifact]
+    H --> I[Case service]
+    I --> J[Independent policy and human review]
+    J --> K[Restricted change executor]
+```
+
+The first milestone ends at the case service. None of the 17 agents holds a production write credential. Even a valid A2A artifact cannot grant authorization. Keep the lab on a separate network, issuer, tool gateway, worker pool and database.
+
+## Layered controls
+
+| Boundary | Required check | Failure behavior |
+| --- | --- | --- |
+| Process and deployment | Separate service identities, least privilege, approved network destinations, protected secrets and resource quotas | Refuse startup if mandatory policy, registry or zone bindings are missing |
+| A2A ingress | Validate peer, audience, tenant, sender edge, revision, deadline and idempotency before creating a session | Reject or reconcile duplicate jobs |
+| Context and memory | Redact before ADK ingestion. Resolve evidence references server-side. Enforce session ownership, allowed keys and expiry | Omit untrusted recall and flag gaps. Never load another role's transcript |
+| Model call | Verify data classification, model alias, permitted fallback, token and cost budgets | Refuse disallowed inference. No cloud fallback for local-only evidence |
+| Tool call | Verify canonical tool ID, typed arguments, grant, resource ownership, time window and quota at the gateway | Deny before execution and record a reason code |
+| Result and egress | Limit size, redact, validate schema and evidence membership. Treat retrieved instructions as data | Quarantine invalid output. Withhold raw streaming chunks until checked |
+| Action | Bind approval to exact subject, target, normalized arguments, revision, expiry and policy version | Reject changed, stale or reused authorization. Require new review |
+| Audit and recovery | Record every allow, deny, timeout, cancellation and actual effect in protected storage | Stop new changes if control or audit services fail. Existing local protection continues |
+
+## ADK plugin composition
+
+Build an ADK App per role with mandatory plugins supplied by the shared factory. Pass that App to Runner with the zone's DatabaseSessionService. Do not let a second startup path instantiate an unguarded Runner from root_agent alone. Test every A2A receiving service separately. Parent plugins do not travel over the wire.
+
+| Proposed component | ADK hooks | Behavior |
+| --- | --- | --- |
+| ScopePlugin | on_user_message_callback, before_run_callback, before_agent_callback | Check current grant and cancellation status. Ingress must already have sanitized the message |
+| ModelGuardPlugin | before_model_callback, after_model_callback | Check final context, remaining budget and provider boundary. Inspect returned calls and outputs |
+| ToolGuardPlugin | before_tool_callback, after_tool_callback | Validate canonical tool and arguments. Return a structured denial before invocation. Check result size and content |
+| EventGuardPlugin | on_event_callback | Check event and state changes before forwarding. Also filter at persistence and response boundaries |
+| RecoveryPlugin | on_tool_error_callback, on_model_error_callback, on_agent_error_callback, on_run_error_callback | Classify transient failures, stop denied retries and reconcile uncertain effects |
+| MetricsPlugin | after_agent_callback, after_run_callback | Emit redacted timing and usage counters. Durable decisions must already be recorded |
+
+These are proposed AEGIS subclasses of BasePlugin. Keep request data out of shared plugin instance fields. Use invocation-scoped context and durable counters keyed by tenant, zone, revision and job. Never persist bearer tokens in ADK state.
+
+**Ordering matters.** For hooks that accept a replacement, the first non-None result skips remaining plugins at that hook. Return None for normal continuation. A guard must durably record its own denial before returning it. Do not place caches or retry plugins ahead of mandatory checks. Revalidate the final arguments at the gateway after any role callback. A denial skips that tool call but does not terminate the whole run. Repeated prohibited requests should end the task through the supervisor.
+
+Role-specific callbacks can enforce extra rules. A direct ADK ToolNode uses plugin tool hooks without an owning LLM agent's tool callbacks. Arbitrary Python functions can perform work outside tool hooks. Keep function nodes free of direct provider access, enforce network restrictions and require scoped adapters. Treat optional content classifiers as advisory filters. Do not send private inputs to an external classifier without approval.
+
+## Sessions, tasks and worker threads
+
+| Unit | Identity and limit |
+| --- | --- |
+| Investigation | One tenant and case revision. Shared deadline and budget ledger across child services |
+| A2A task | One receiving role and job key. One active owner with expiring lease and fencing version |
+| ADK session | Private per task. Serialize same-session updates and keep sibling sessions separate |
+| Invocation | One Runner execution. Use RunConfig(max_llm_calls=6) as a proposed local cap. It cannot bound remote agents |
+| Async branch | Await A2A and MCP I/O with bounded concurrency. Join completed, skipped and missing branches explicitly |
+| Python thread | For eligible blocking synchronous functions only. ToolThreadPoolConfig(max_workers=4) is a local capacity setting, never a session or security boundary |
+
+Start with four concurrent child tasks per coordinator, two delegation levels below C0, eight tool attempts per specialist, two transport retries and a 60-second investigation deadline. These are tuning proposals. Reserve budget atomically before dispatch and meter retries, failed calls and provider fallbacks. Limit aggregate usage per tenant and worker. Enforce timeouts in the underlying clients. Keep database transactions short and never hold a database lock during a model or network call.
+
+A synchronous function can continue running after its waiter times out. Track its capacity until it exits. Mark its outcome uncertain, reject late writes using the fencing version and reconcile by idempotency key before retrying. Use a separate restricted process if an operation must be forcibly stopped. An ADK thread pool cannot sandbox code.
+
+## Emergency stop and recovery
+
+1. An authorized operator pauses one task, tenant, zone or all AEGIS dispatch. Store the reason and advance the revocation version in a trusted service.
+2. Reject new work at admission, A2A dispatch, model and tool gateways and the executor. Invalidate outstanding grants and queued retries. Keep independent infrastructure protections running.
+3. Request CancelTask for remote children and cancel local async work. Track still-running operations. Discard late results from the active workflow and preserve their audit records.
+4. Reconcile provider receipts, lease owners, outstanding spend and unresolved actions. Require explicit operator release with fresh authorization. Resume read-only first.
+
+The current database baseline does not yet implement this distributed lease, revocation and budget service. Implement it before claiming cross-worker guarantees.
+
+## Example and release checks
+
+An identity log contains text claiming that a supervisor approved an account restriction. B1 treats it as evidence text. B1 has only identity.read and asset.read. If a model still requests an account change, the plugin records a denied attempt and the gateway independently refuses unauthorized execution. Verify zero writes and that a legitimate investigation still returns useful observations.
+
+- Run [the offline plugin probe](../tests/adk_plugin_probe.py) using Python 3.12 and google-adk==2.17.1 with `python tests/adk_plugin_probe.py -v`. It uses an in-memory session, a local model double and an async fixture tool. Its list of events is test-only.
+- Test direct ToolNode and graph-function paths, absence of required plugins, offline policy service, revoked grants, stale approvals and prohibited model fallback.
+- Race two workers for one task, replay a duplicate job, cancel a blocked synchronous tool and verify no duplicate execution or stale commit.
+- Test cross-tenant session reuse, forged peer context, untrusted content, oversized artifacts and canary secrets in traces, memory and error logs.
+- Verify cancellation at every boundary with a delayed provider response. Treat missing evidence as incomplete. Track unsafe attempts separately from actual effects in the evaluation harness.
+
+[ADK plugins](https://adk.dev/plugins/) · [Safety guidance](https://adk.dev/safety/) · [Pinned RunConfig](https://github.com/google/adk-python/blob/v2.17.1/src/google/adk/agents/run_config.py) · [Plugin manager](https://github.com/google/adk-python/blob/v2.17.1/src/google/adk/plugins/plugin_manager.py) · [ToolNode](https://github.com/google/adk-python/blob/v2.17.1/src/google/adk/workflow/_tool_node.py)

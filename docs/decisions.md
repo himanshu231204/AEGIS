@@ -68,6 +68,10 @@ Use [ADK Graph Workflows](graph-workflows.md) as the central orchestration mecha
 
 Use the [ADK package layout](agent-layout.md) with separate discovery roots, one instruction file per role and a shared factory outside both roots. The registry owns grants. Workflow instructions describe deterministic requirements. Only LLM roles receive model prompts.
 
+## 2027-01-02 · D21 · Proposed layered controls
+
+Use [App plugins and independent gateways](agent-safety.md) at each A2A service. Treat thread limits as local resource controls. Enforce revocation, leases and aggregate budgets across workers. The offline probe covers plugin ordering only.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

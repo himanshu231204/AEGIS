@@ -25,6 +25,7 @@ Build all 17 roles with Google ADK for Python (above 2.0). Use native ADK agents
 | [Context and memory](docs/context-memory.md) | Per-task state, model context limits and reviewed knowledge |
 | [ADK Graph Workflows](docs/graph-workflows.md) | Four coordinator graphs, 13 specialists and dynamic A2A delegation |
 | [ADK package layout](docs/agent-layout.md) | Factory design and versioned instructions for all 17 roles |
+| [Agent safety](docs/agent-safety.md) | ADK plugins, worker limits, independent enforcement and emergency stops |
 | [Low-level design](docs/low-level-design.md) | 17 Google ADK roles, permissions, memory and [agent registry](docs/agent-registry.json) |
 | [A2A contract](docs/a2a.md) | Agent Cards, task routing, message examples and failure handling |
 | [High-level design](docs/high-level-design.md) | System boundaries, deployment, workflows, data ownership and recovery |

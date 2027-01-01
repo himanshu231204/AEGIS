@@ -14,6 +14,8 @@ All stages are proposed. Start with one authorized service and a named owner.
 
 ## Evaluation
 
+Run the [plugin probe and safety acceptance checks](agent-safety.md#example-and-release-checks) before granting access to a live source.
+
 Implement the [four approved ADK graphs](graph-workflows.md) in the runtime factory. Verify C0 → B0 → B1 first, then parallel branches, Purple review phases and separate lab execution.
 
 Verify [LiteLLM routing](model-routing.md) with two offline backend configurations and a denied cross-boundary fallback before live model qualification.

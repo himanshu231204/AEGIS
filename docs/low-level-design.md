@@ -102,6 +102,8 @@ Never put case contents in ADK app: or user: shared state. Use separate applicat
 
 ## 5. Proposed operating limits
 
+See [agent safety](agent-safety.md) for mandatory App plugins, per-invocation limits, cross-worker accounting and cancellation.
+
 Start with four concurrent child tasks per coordinator, two delegation levels below C0, eight tool calls per specialist and a 60-second investigation deadline. Red runs at most four fixtures concurrently under a separate suite budget. Enforce limits in the dispatcher and gateway. These are tuning defaults, not measured latency targets. Pause for human decisions outside model execution. Record agent ID, prompt and model version, policy revision, task latency, tool decisions and evidence IDs in redacted traces.
 
 ## References
