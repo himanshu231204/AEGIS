@@ -1,2 +1,3 @@
 -r ../contracts/requirements.txt
 google-adk==2.17.1
+psycopg[binary,pool]==3.3.11

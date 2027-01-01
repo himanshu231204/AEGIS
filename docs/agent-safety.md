@@ -16,7 +16,7 @@ runner = guarded_runner(app, session_service)
 
 The caller must supply a trusted synchronous builder accepting role ID, reviewed instruction text and configured model route. Return an ADK LlmAgent for model roles or Workflow for deterministic roles. Supply named wrappers for approved tools. Dynamic toolsets must first be narrowed to named adapters. Keep the builder and ADK object graph private to trusted service code. The factory checks root identity and guard composition at runner creation. It cannot sandbox arbitrary Python or prevent another program from creating an unguarded Runner.
 
-Implement the async Authority protocol in the trusted deployment. No default allow adapter is supplied.
+Use the [PostgreSQL policy service](policy.md) to supply the Authority protocol. No default allow adapter is supplied.
 
 - ready(zone, role) checks the policy and protected audit dependencies at startup.
 - authorize(subject, stage, payload) must bind authenticated principal and session to the correct tenant, current task, revision, zone and grant. Check revocation, deadline and resource scope, enforce provider and output restrictions, and atomically reserve applicable budgets. Treat payloads as sensitive in-process data. Never export them to telemetry.
@@ -34,7 +34,7 @@ python -m unittest discover -s tests -p '*.py'
 python -m unittest contracts.test_contracts
 ```
 
-The tests use synthetic builders, a local model double, in-memory sessions and a fake authority. No production authorization implementation, distributed budget ledger, cancellation service, external redaction provider, live tool bindings or PostgreSQL runner is supplied here. Do not serve traffic until these dependencies and the acceptance checks below are verified. Sanitize at ingress before ADK, including any supplied state deltas. Review upstream SDK logs for sensitive exception data. Independently enforce policy at every provider and tool boundary.
+Offline plugin tests use synthetic builders and a fake authority. The PostgreSQL integration suite tests the policy adapter separately. Cross-worker leases, live credentials, external provider bindings, comprehensive redaction and active cancellation remain deployment work. Do not serve traffic until these dependencies and the acceptance checks below are verified. Sanitize at ingress before ADK, including any supplied state deltas. Review upstream SDK logs for sensitive exception data. Independently enforce policy at every provider and tool boundary.
 
 ## Trust boundaries
 
@@ -108,7 +108,7 @@ A synchronous function can continue running after its waiter times out. Track it
 3. Request CancelTask for remote children and cancel local async work. Track still-running operations. Discard late results from the active workflow and preserve their audit records.
 4. Reconcile provider receipts, lease owners, outstanding spend and unresolved actions. Require explicit operator release with fresh authorization. Resume read-only first.
 
-The current database baseline does not yet implement this distributed lease, revocation and budget service. Implement it before claiming cross-worker guarantees.
+Migration 003 adds shared call budgets and revocation. Worker lease fencing and active cancellation still require supervisor integration.
 
 ## Example and release checks
 

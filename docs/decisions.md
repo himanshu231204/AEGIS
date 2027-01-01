@@ -72,6 +72,10 @@ Use the [ADK package layout](agent-layout.md) with separate discovery roots, one
 
 Use [App plugins and independent gateways](agent-safety.md) at each A2A service. Treat thread limits as local resource controls. Enforce revocation, leases and aggregate budgets across workers. The guarded factory requires all six plugins. Tests use a local model double. Independent production enforcement remains a release gate.
 
+## 2027-01-02 · D22 · PostgreSQL-backed policy decisions
+
+Use a [shared policy service](policy.md) for both ADK callbacks and gateway checks. Tenant-scoped transactions reserve task and revision budgets together with audit records. Emergency stops invalidate outstanding grants. Network cancellation and downstream enforcement remain independent responsibilities.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

@@ -1,5 +1,6 @@
 """Contract adapters. Only the trusted service layer supplies ports."""
 
+import asyncio
 import json
 from datetime import UTC, datetime
 from typing import Literal, Protocol
@@ -139,7 +140,7 @@ class Gateway:
         except ValidationError:
             raise Failure(422) from None
         op = "tool:" + name
-        self.check(g, op, data)
+        await asyncio.to_thread(self.check, g, op, data)
         try:
             raw = await self.ports.execute(g, op, data)
             try:
@@ -148,7 +149,9 @@ class Gateway:
                 raise Failure(502) from None
             if len(json.dumps(out).encode()) > 65536:
                 raise Failure(502)
-            self.check(g, "tool:" + name, {"validatedOutput": out})
+            await asyncio.to_thread(
+                self.check, g, "tool:" + name, {"validatedOutput": out}
+            )
             return CallToolResult(
                 structuredContent=out,
                 content=[TextContent(type="text", text=json.dumps(out))],
@@ -183,7 +186,7 @@ class Gateway:
         if len(json.dumps(data, ensure_ascii=False).encode()) > 65536:
             raise Failure(413)
         op = "invoke:" + agent
-        self.check(g, op, data)
+        await asyncio.to_thread(self.check, g, op, data)
         try:
             raw = await self.ports.execute(g, op, data)
         except Failure:
@@ -203,7 +206,7 @@ class Gateway:
             raise Failure(502)
         if datetime.fromisoformat(body.deadline) <= datetime.now(UTC):
             raise Failure(504)
-        self.check(g, op, {"validatedOutput": result})
+        await asyncio.to_thread(self.check, g, op, {"validatedOutput": result})
         return out
 
 
