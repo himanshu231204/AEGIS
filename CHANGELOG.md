@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Renamed the project from AEGIS to mutex-ai and the Python package from `aegis_runtime` to `mutex_ai`. This breaks imports and `python -m` commands. Settings, database objects and contract IDs are unchanged.
+- Moved the `contracts` package to `mutex_ai.contracts`. This is a breaking import change.
+- Added an installable package, `make package` and a tag-triggered PyPI release workflow. Nothing has been published.
 - Added the [Phase 0.5 handbook](docs/README.md), production qualification gates and offline documentation checks in Make, pre-commit and CI.
 
 - Added a locked Python 3.12 workspace, offline ADK and A2A interoperability probe, isolated development databases and a migration ledger.

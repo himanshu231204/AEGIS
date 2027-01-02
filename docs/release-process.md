@@ -7,8 +7,21 @@ The project is unreleased. A milestone, successful build or package version does
 1. The release lead selects a reviewed commit and records the intended scope, support window and previous verified revision. Use major versions for breaking changes, minor for compatible features and patch for compatible fixes. Mark prereleases explicitly. Document breaking changes even before 1.0.
 2. Review ADK and A2A compatibility, contract diffs, client upgrade order, database compatibility and rollback limits. Add operator-visible changes to the changelog.
 3. From a clean checkout execute the [test matrix](testing-strategy.md). Attach CI run, commit, dependency lock digest, migration ledger, sanitized results and any skipped tests.
-4. Build immutable artifacts once. Produce a [dependency inventory](dependency-security.md), provenance and signatures. A second reviewer verifies the digest and signer independently. Packaging and signing automation remain pending.
+4. Build immutable artifacts once. Produce a [dependency inventory](dependency-security.md), provenance and signatures. A second reviewer verifies the digest and signer independently. The release workflow builds the package and attaches PyPI attestations. The dependency inventory and independent verification remain manual.
 5. Record each [release gate](production-readiness.md). Require a separate reviewer and service owner before approving a pilot. Never promote on incomplete evidence.
+
+## Publish to PyPI
+
+`make package` builds the source archive and wheel, installs the wheel in a clean environment and tests it outside the checkout. CI runs it on every pull request.
+
+The [release workflow](../.github/workflows/release.yml) uses PyPI trusted publishing, so no token is stored. PyPI accepts uploads only from this repository and the filename `release.yml`. To publish, an authorized maintainer:
+
+1. Sets the version in pyproject.toml, runs `uv lock` and merges the change with passing CI. A version can never be uploaded twice.
+2. Creates the tag `v` followed by that exact version on the merged main commit, and pushes it.
+
+The workflow rejects a tag that differs from the version or a commit that is not on main. It repeats the offline checks but not the database tests, so confirm CI passed for that commit first. Add required reviewers to the `pypi` GitHub environment to approve each upload.
+
+A `.dev` version is a snapshot for packaging and evaluation. Publishing one passes no [release gate](production-readiness.md) and supports no deployment.
 
 ## Publish and withdraw
 

@@ -15,7 +15,7 @@ This is an internal Python service shared by ADK and the A2A/MCP gateway. Postgr
 ```python
 from mutex_ai.policy import Policy, PolicyPorts, Limits
 from mutex_ai.factory import create
-from contracts.gateway import Gateway
+from mutex_ai.contracts.gateway import Gateway
 
 policy = Policy(pool, "operations", tenant_id)
 grant = policy.issue(
@@ -78,7 +78,7 @@ Use a disposable PostgreSQL cluster with a test administrator able to create rol
 
 ```bash
 python -m unittest discover -s tests -p '*.py' -v
-python -m unittest contracts.test_contracts -v
+python -m unittest mutex_ai.contracts.test_contracts -v
 ```
 
 The suite creates and drops temporary databases and roles. It checks the seeded operations and lab profiles using restricted worker connections, real transactions and concurrent clients. Its MCP provider is a local double. No live provider, external identity system or production data is required.

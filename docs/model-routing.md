@@ -19,7 +19,7 @@
 | ops.review | P1, P5 | Unsupported claims and missed regressions |
 | lab.quality | R3 | Agreement with reviewed fixture labels |
 
-The JSON file is an mutex-ai role map, not proxy configuration. Bind aliases to concrete versioned deployments in private configuration. Candidate backends include Gemini, GPT, Claude and locally served models. None is presumed interchangeable. An offline double must support the smoke workflow without any provider key.
+The JSON file is a mutex-ai role map, not proxy configuration. Bind aliases to concrete versioned deployments in private configuration. Candidate backends include Gemini, GPT, Claude and locally served models. None is presumed interchangeable. An offline double must support the smoke workflow without any provider key.
 
 ## Failure and evaluation
 

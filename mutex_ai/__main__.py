@@ -11,15 +11,16 @@ from psycopg.conninfo import make_conninfo
 from pydantic import SecretStr
 from pydantic_settings import SettingsConfigDict, SettingsError
 
-from .config import PORTS, ROOT, Settings, Zone
+from .config import PORTS, Settings, Zone
 from .migrations import migrate, seed
+from .paths import WORK
 from .telemetry import Telemetry
 
-LOCAL = ROOT / ".aegis"
+LOCAL = WORK / ".aegis"
 
 
 class FileSettings(Settings):
-    model_config = SettingsConfigDict(env_file=ROOT / ".env")
+    model_config = SettingsConfigDict(env_file=WORK / ".env")
 
 
 def initialize() -> None:

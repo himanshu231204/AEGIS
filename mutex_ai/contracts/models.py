@@ -2,7 +2,6 @@
 
 import json
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -14,9 +13,9 @@ from pydantic import (
     model_validator,
 )
 
-REGISTRY = json.loads(
-    (Path(__file__).resolve().parents[1] / "docs/agent-registry.json").read_text()
-)["agents"]
+from ..paths import DATA
+
+REGISTRY = json.loads((DATA / "docs/agent-registry.json").read_text())["agents"]
 AGENTS = {a["id"]: a for a in REGISTRY}
 Ref = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
 Refs = Annotated[list[Ref], Field(max_length=100)]

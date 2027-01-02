@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-from contracts.models import AGENTS, REGISTRY
+from mutex_ai.contracts.models import AGENTS, REGISTRY
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 

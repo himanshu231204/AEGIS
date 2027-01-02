@@ -6,8 +6,7 @@ import re
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from contracts.models import AGENTS
-
+from .contracts.models import AGENTS
 from .policy import Policy, live, one, permitted, record, task_row
 
 LOG = logging.getLogger(__name__)

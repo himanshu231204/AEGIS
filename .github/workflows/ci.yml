@@ -41,6 +41,8 @@ jobs:
           done
           docker exec mutex-ai-ci pg_isready -h 127.0.0.1 -U postgres
           AEGIS_TEST_ADMIN_DSN="host=127.0.0.1 port=55433 dbname=postgres user=postgres password=$pw" make ci
+      - name: Build and install the package
+        run: make package
       - name: Remove disposable CI resources
         if: always()
         run: |

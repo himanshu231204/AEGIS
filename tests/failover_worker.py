@@ -9,7 +9,7 @@ import sys
 from psycopg.conninfo import make_conninfo
 from psycopg_pool import ConnectionPool
 
-from contracts.gateway import Grant
+from mutex_ai.contracts.gateway import Grant
 from mutex_ai.effects import TransactionalPorts
 from mutex_ai.policy import Policy, one
 from mutex_ai.supervisor import Supervisor

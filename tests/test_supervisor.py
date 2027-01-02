@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from test_policy import DatabaseCase
 
-from contracts.models import AGENTS
+from mutex_ai.contracts.models import AGENTS
 from mutex_ai.policy import Limits
 from mutex_ai.safety import Subject
 from mutex_ai.supervisor import Supervisor

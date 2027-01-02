@@ -20,6 +20,6 @@ Read docs/README.md and docs/production-readiness.md before changing release cla
 
 ## Verification
 
-1. Run `make check` and `uv run --locked pre-commit run --all-files`. For changed contracts regenerate and review contracts/generated.
+1. Run `make check` and `uv run --locked pre-commit run --all-files`. For changed contracts regenerate and review mutex_ai/contracts/generated.
 2. Use `make integration` only with AEGIS_TEST_ADMIN_DSN pointing at a disposable cluster. Include negative tests for denied scope and stale work. Run the A2A probe on dependency changes.
 3. Document decisions and remaining risks. Report exact commands, failures and skipped checks. Keep unverified roadmap gates open.

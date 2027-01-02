@@ -20,7 +20,7 @@ def requirements(lines):
 def main():
     project = tomllib.loads((root / "pyproject.toml").read_text())
     pins = set()
-    for folder in ("contracts", "mutex_ai"):
+    for folder in ("mutex_ai/contracts", "mutex_ai"):
         pins.update(
             requirements((root / folder / "requirements.txt").read_text().splitlines())
         )

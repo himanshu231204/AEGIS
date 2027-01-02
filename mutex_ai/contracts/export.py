@@ -28,4 +28,4 @@ def export(folder):
 
 
 if __name__ == "__main__":
-    export("contracts/generated")
+    export("mutex_ai/contracts/generated")

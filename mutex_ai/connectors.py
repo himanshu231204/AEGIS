@@ -13,10 +13,9 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from contracts.gateway import Failure
-from contracts.models import Record, Ref, Time
-from contracts.tools import TOOLS
-
+from .contracts.gateway import Failure
+from .contracts.models import Record, Ref, Time
+from .contracts.tools import TOOLS
 from .policy import one, permitted, record
 from .safety import SIGNIN_DIAGNOSTIC
 

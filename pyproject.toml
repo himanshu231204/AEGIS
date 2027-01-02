@@ -2,9 +2,18 @@
 name = "mutex-ai"
 version = "0.1.0.dev0"
 description = "Google ADK and A2A runtime for scoped security investigations"
-readme = "README.md"
+readme = "mutex_ai/README.md"
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["security", "agents", "adk", "a2a", "mcp"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
 dependencies = [
   "google-adk[a2a]==2.17.1",
   "a2a-sdk[http-server]==1.4.1",
@@ -20,11 +29,43 @@ dependencies = [
   "opentelemetry-sdk>=1.39,<2",
 ]
 
+[project.urls]
+Repository = "https://github.com/himanshu231204/mutex-ai"
+Issues = "https://github.com/himanshu231204/mutex-ai/issues"
+Changelog = "https://github.com/himanshu231204/mutex-ai/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
 [dependency-groups]
 dev = ["packaging>=24", "ruff==0.17.8", "mypy>=1.18,<2", "pre-commit>=4,<5", "pyyaml>=6,<7"]
 
+# Development runs from the checkout. Releases are built with `make package`.
 [tool.uv]
 package = false
+
+[tool.hatch.build.targets.sdist]
+include = ["/mutex_ai", "/docs/agent-registry.json", "/docs/model-routing.json", "/agents", "/db", "/LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mutex_ai"]
+exclude = ["/mutex_ai/contracts/generated", "/mutex_ai/contracts/test_contracts.py", "requirements.txt", "/mutex_ai/README.md"]
+
+# Runtime data. mutex_ai/paths.py reads these from _data when installed.
+[tool.hatch.build.targets.wheel.force-include]
+"docs/agent-registry.json" = "mutex_ai/_data/docs/agent-registry.json"
+"docs/model-routing.json" = "mutex_ai/_data/docs/model-routing.json"
+"agents" = "mutex_ai/_data/agents"
+"db/001_common.sql" = "mutex_ai/_data/db/001_common.sql"
+"db/002_lab.sql" = "mutex_ai/_data/db/002_lab.sql"
+"db/002_operations.sql" = "mutex_ai/_data/db/002_operations.sql"
+"db/003_policy.sql" = "mutex_ai/_data/db/003_policy.sql"
+"db/004_supervisor.sql" = "mutex_ai/_data/db/004_supervisor.sql"
+"db/005_effects.sql" = "mutex_ai/_data/db/005_effects.sql"
+"db/006_cases.sql" = "mutex_ai/_data/db/006_cases.sql"
+"db/seed_lab.sql" = "mutex_ai/_data/db/seed_lab.sql"
+"db/seed_operations.sql" = "mutex_ai/_data/db/seed_operations.sql"
 
 [tool.ruff]
 target-version = "py312"
@@ -35,4 +76,4 @@ select = ["E4", "E7", "E9", "F", "I", "B"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["mutex_ai/__main__.py", "scripts/integration.py", "mutex_ai/config.py", "mutex_ai/telemetry.py", "mutex_ai/migrations.py"]
+files = ["mutex_ai/__main__.py", "scripts/integration.py", "mutex_ai/config.py", "mutex_ai/paths.py", "mutex_ai/telemetry.py", "mutex_ai/migrations.py"]

@@ -9,7 +9,7 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.workflow import Workflow
 from google.genai import types
 
-from contracts.models import AGENTS
+from mutex_ai.contracts.models import AGENTS
 from mutex_ai.factory import create, guarded_runner
 from mutex_ai.safety import DENIED, Blocked
 

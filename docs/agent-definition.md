@@ -20,7 +20,7 @@ from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.genai import types
 
-from contracts.models import PAYLOADS
+from mutex_ai.contracts.models import PAYLOADS
 
 
 def build_b1(*, proxy_url, gateway_key, identity_read, asset_read):

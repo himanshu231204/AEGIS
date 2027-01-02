@@ -32,7 +32,7 @@ Use the same logical effect key after retries, including takeover. Derive it fro
 
 ```python
 from mutex_ai.effects import TransactionalPorts, publish_prepared
-from contracts.gateway import Gateway
+from mutex_ai.contracts.gateway import Gateway
 
 # At the authenticated MCP service, bind the peer to its worker principal.
 grant = verifier.authenticate(token, "mcp")
