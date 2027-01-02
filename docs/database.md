@@ -11,12 +11,6 @@ Dependabot proposes PostgreSQL 17 minor releases only. A major upgrade is a plan
 | [Common](../db/001_common.sql) + [operations](../db/002_operations.sql) | 20 shared definitions + 19 operations tables | C0, B0–B5, P0–P5 |
 | [Common](../db/001_common.sql) + [lab](../db/002_lab.sql) | 20 shared definitions + 6 lab tables | R0–R3 |
 
-## Querying managed cases
-
-The operations case service uses SQLAlchemy Core to compose its case-list query. The Psycopg dialect produces SQL and bound parameters for the cursor already held by the policy transaction. The permission check and read therefore share one connection, tenant setting and transaction deadline. See the [case service](case-service.md#run-the-service) for the filters and result shape.
-
-The numbered SQL migrations in [db](../db/) own table definitions, row-level policies and indexes. The case-list query only describes the columns it reads.
-
 ## Walk one case through storage
 
 1. A tenant enrolls a source and asset. A coverage row represents the expected pair even before the first event. Compare heartbeat and expected interval to identify stale sources.

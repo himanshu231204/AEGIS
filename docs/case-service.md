@@ -35,7 +35,9 @@ service.status(reference)
 service.close(reviewer_id, reference, version)
 ```
 
-list_cases() requires case.manage and returns dictionaries containing reference, state and asset. Both keyword filters are optional and combine when supplied. Results are limited to the newest 100 managed cases, ordered by creation time and then work ID descending.
+list_cases() requires case.manage and returns dictionaries containing reference, state and asset. Both keyword filters are optional and combine when supplied. Without a state filter it omits closed cases, so closed history cannot push open work out of the result. Pass state="closed" to list them. A state outside the [states table](#states) or a malformed asset ID raises ValueError.
+
+Results are limited to the newest 100 matching cases, ordered by creation time and then work ID descending. There is no cursor and no sign that older matches were left out, so narrow the filters when 100 cases are returned. The read holds the tenant lock, and with a state filter its cost grows with case history.
 
 A C0 worker calls request(task) to rebuild its [A2A request](a2a.md) and check it against the digest stored at admission. Each step is a single short transaction. After a crash, the next tick continues from the last committed step.
 

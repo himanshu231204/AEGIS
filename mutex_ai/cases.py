@@ -11,9 +11,6 @@ from dataclasses import dataclass
 from datetime import UTC, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import column, select, table
-from sqlalchemy.dialects.postgresql import psycopg
-
 from .contracts.models import AGENTS, IO
 from .policy import Limits, one, permitted, record
 from .supervisor import Supervisor
@@ -23,6 +20,16 @@ MAX_EVIDENCE = 100  # One read tool page and the contract limit for reference li
 BATCH = 1000  # Events read per transaction, so a flood cannot hold the tenant lock.
 MAX_BATCHES = 20  # Per tick. The position is saved, so the next tick continues.
 AUTOMATIC = ("open", "investigating", "review")
+# Every work.state value documented in docs/case-service.md.
+STATES = (
+    *AUTOMATIC,
+    "authorized",
+    "executing",
+    "reconciling",
+    "verifying",
+    "recovery",
+    "closed",
+)
 FINAL = ("completed", "failed", "rejected", "canceled")
 # One investigation: C0, B0, five analysts and one Purple review, each retried.
 SHARED = Limits(runs=39, models=80, attempts=100, tools=100, dispatches=39)
@@ -286,39 +293,24 @@ class CaseService:
     # Reads
 
     def list_cases(self, *, state=None, asset=None):
-        """Return up to 100 recent managed cases for this service's tenant."""
-        work = table(
-            "work",
-            *(
-                column(k)
-                for k in ("tenant_id", "id", "created_at", "reference", "state")
-            ),
-        )
-        control = table(
-            "case_control", column("tenant_id"), column("scope"), column("asset")
-        )
-        query = (
-            select(work.c.reference, work.c.state, control.c.asset)
-            .join_from(
-                work,
-                control,
-                (control.c.tenant_id == work.c.tenant_id)
-                & (control.c.scope == work.c.id),
-            )
-            .where(work.c.tenant_id == self.tid)
-            .order_by(work.c.created_at.desc(), work.c.id.desc())
-            .limit(100)
-        )
-        if state is not None:
-            query = query.where(work.c.state == state)
-        if asset is not None:
-            query = query.where(control.c.asset == UUID(str(asset)))
-        # Compile for the existing Psycopg cursor so authorization and the read
-        # share the same transaction, role and tenant-local settings.
-        statement = query.compile(dialect=psycopg.dialect())
+        """Return the newest 100 cases. Closed cases need state="closed"."""
         with self.policy.tx() as c:
             self._manage(c)
-            c.execute(str(statement), statement.params)
+            if state is not None and state not in STATES:
+                raise ValueError("state")
+            c.execute(
+                """SELECT w.reference,w.state,k.asset FROM case_control k
+                JOIN work w ON (w.tenant_id,w.id)=(k.tenant_id,k.scope)
+                WHERE k.tenant_id=%(tid)s AND (w.state=%(state)s
+                  OR (%(state)s::text IS NULL AND k.closed_at IS NULL))
+                AND (%(asset)s::uuid IS NULL OR k.asset=%(asset)s)
+                ORDER BY w.created_at DESC,w.id DESC LIMIT 100""",
+                {
+                    "tid": self.tid,
+                    "state": state,
+                    "asset": None if asset is None else UUID(str(asset)),
+                },
+            )
             return c.fetchall()
 
     def status(self, reference):
