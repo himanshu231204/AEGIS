@@ -167,8 +167,9 @@ The [engineering handbook](docs/README.md) indexes all design, implementation an
 | M06–M08 | Blue, Purple and isolated Red Team workflows | Planned |
 | M09 | Decision quality and evaluation | Planned |
 | M10 | Reliability and release qualification | Planned |
+| M11 | Integration platform | Planned |
 
-Follow the [roadmap](docs/roadmap.md), [100-task contributor backlog](docs/contributor-backlog.md), [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones) and [master tracking issue](https://github.com/himanshu231204/mutex-ai/issues/1) for current progress.
+Follow the [roadmap](docs/roadmap.md), [contributor backlog](docs/contributor-backlog.md), [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones) and [master tracking issue](https://github.com/himanshu231204/mutex-ai/issues/1) for current progress.
 
 ## Contributing
 

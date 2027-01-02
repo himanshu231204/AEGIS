@@ -10,6 +10,10 @@ Invoke `superpowers:using-superpowers` with the Skill tool at the start of every
 
 If the plugin is missing, ask the user to run `/plugin install superpowers@claude-plugins-official`.
 
+## Bugs
+
+When you find a bug during development or review, open a detailed GitHub issue with a proposed solution first, then work on that issue. Follow "Bugs found during work" in AGENTS.md. Sensitive security bugs go through SECURITY.md, never a public issue.
+
 ## Tests
 
 Tests use `unittest`, not pytest. Run one file, or filter by test name:

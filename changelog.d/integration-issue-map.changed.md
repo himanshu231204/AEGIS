@@ -1,0 +1,1 @@
+Milestone M11 tracks the proposed Integration Platform. The contributor backlog lists its tasks and the existing issues it affects, and the coverage contract shows assets without a source as uncovered. (@himanshu231204)
