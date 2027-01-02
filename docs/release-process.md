@@ -35,7 +35,7 @@ The [release workflow](../.github/workflows/release.yml) uses PyPI trusted publi
 3. Reviews the new section, adds a short summary if users must act, and merges the branch with passing CI.
 4. Creates the tag `v` followed by that exact version on the merged main commit, with the changelog section as its message, and pushes it. This starts the release workflow. See the [commands](../RELEASE.md#4-tag).
 
-The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the changelog section, the same files and their SHA-256 checksums. Add required reviewers to the `pypi` GitHub environment to approve each upload.
+The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the changelog section, the same files and their SHA-256 checksums. The `pypi` GitHub environment accepts only `v*` tags and has no required reviewer, so pushing a valid tag publishes without further approval. Complete the review before tagging.
 
 A `.dev` version is a snapshot for packaging and evaluation. Publishing one passes no [release gate](production-readiness.md) and supports no deployment.
 

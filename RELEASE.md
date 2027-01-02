@@ -62,7 +62,7 @@ A new migration is at least a minor release. Contract IDs such as `mutex_ai.regi
 Complete this before the first tag:
 
 1. On PyPI, add a pending Trusted Publisher with owner `himanshu231204`, repository `mutex-ai`, workflow `release.yml` and environment `pypi`.
-2. On GitHub, create the `pypi` environment and add a required reviewer. Without this, GitHub creates the environment on first use with no approval step, and the upload starts as soon as the checks pass.
+2. On GitHub, create the `pypi` environment and limit it to `v*` tags. It has no required reviewer, so a release needs no approval after the tag is pushed. To add that step back, set a required reviewer on the environment.
 
 ## Release steps
 
@@ -104,7 +104,7 @@ Open a pull request from `release/0.2.0` into `main`. Include the version, scope
 
 ### 4. Tag
 
-Pushing the tag starts the release, so only an authorized maintainer does this. The tag message holds the release notes.
+Pushing the tag publishes the package with no further confirmation, so only an authorized maintainer does this. Check the version and the commit first. An upload cannot be undone. The tag message holds the release notes.
 
 ```bash
 git switch main
@@ -121,10 +121,9 @@ The [release workflow](.github/workflows/release.yml) then does the rest:
 
 1. Runs all CI jobs, including the database tests
 2. Confirms that the commit is on `main`, the tag matches the version and the release notes exist
-3. Waits for approval of the `pypi` environment, if it requires one
-4. Uploads to PyPI, then creates the GitHub Release with the release notes and checksums
+3. Uploads to PyPI, then creates the GitHub Release with the release notes and checksums
 
-To approve, open the run in the Actions tab, select **Review deployments**, tick `pypi` and approve. An upload cannot be undone.
+Nothing is uploaded if a check fails. To stop a mistaken release, cancel the run in the Actions tab before the `publish` job starts.
 
 It marks every version with a suffix as a prerelease.
 
