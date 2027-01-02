@@ -4,9 +4,9 @@ PY := $(RUN) python
 COMPOSE ?= docker compose
 SOURCES := mutex_ai tests scripts
 
-.PHONY: audit changelog docs site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
+.PHONY: audit changelog docs agent-config site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
 help:
-	@echo 'make setup | dev | docs | check | package | audit | changelog | site | integration | benchmark | format | migrate | status | down'
+	@echo 'make setup | dev | docs | agent-config | check | package | audit | changelog | site | integration | benchmark | format | migrate | status | down'
 sync:
 	uv sync --locked
 	uv pip check
@@ -20,7 +20,9 @@ smoke:
 	$(PY) -m unittest discover -s tests -p test_adk_a2a.py -v
 docs:
 	$(PY) scripts/check_docs.py
-lint: docs
+agent-config:
+	$(PY) scripts/check_agent_config.py
+lint: docs agent-config
 	$(PY) scripts/check_project.py
 	$(PY) scripts/check_changelog.py
 	uv lock --check

@@ -24,6 +24,12 @@ repos:
         language: system
         always_run: true
         pass_filenames: false
+      - id: agent-config
+        name: Validate agentic coding configuration
+        entry: uv run --locked python scripts/check_agent_config.py
+        language: system
+        always_run: true
+        pass_filenames: false
       - id: registry
         name: Check all 17 ADK roles and A2A routes
         entry: uv run --locked python -m unittest discover -s tests -p test_registry_docs.py
@@ -34,5 +40,5 @@ repos:
         name: Reject private configuration and key files
         entry: Local credentials must stay out of Git
         language: fail
-        files: '(^|/)(\.env(\..*)?|\.(aegis|mutex-ai)/.*|.*\.(pem|key|p12|password))$'
+        files: '(^|/)(\.env(\..*)?|CLAUDE\.local\.md|\.claude/settings\.local\.json|\.claude/agent-memory-local/.*|\.agent/local/.*|\.(aegis|mutex-ai)/.*|.*\.(pem|key|p12|password))$'
         exclude: ^\.env\.example$
