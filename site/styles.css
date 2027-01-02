@@ -1193,7 +1193,16 @@ input:focus-visible {
 @media (max-width: 720px) {
   .topbar-inner {
     flex-wrap: wrap;
-    padding: 10px 24px;
+    padding: 10px 16px;
+  }
+
+  .topbar .nav-link {
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+
+  .topbar .nav-links {
+    gap: 2px;
   }
 
   .nav-links {
