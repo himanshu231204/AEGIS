@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mutex-ai — Deterministic Agentic Security Runtime</title>
+  <meta name="description" content="Open-source, agentic cybersecurity runtime built on Google ADK 2.17.1, A2A 1.0 HTTP+JSON, typed MCP tools, and isolated PostgreSQL zones." />
+  <link rel="icon" type="image/svg+xml" href="assets/mutex-ai-logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mutex-ai-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#overview" class="brand" data-nav="overview" aria-label="mutex-ai home">
+        <svg class="brand-mark" viewBox="0 0 128 128" width="32" height="32" aria-hidden="true">
+          <g fill="#DC2626">
+            <polygon points="62,10 62,18 22,34 15,28"/>
+            <polygon points="66,10 113,28 106,34 66,18"/>
+            <polygon points="14,32 21,37 25,68 18,71"/>
+            <polygon points="114,32 110,71 103,68 107,37"/>
+            <path d="M19,75 L26,72 Q32,93 62,110 L62,118 Q26,99 19,75 Z"/>
+            <path d="M109,75 Q102,99 66,118 L66,110 Q96,93 102,72 Z"/>
+          </g>
+          <path fill="currentColor" d="M34,42 L45,42 L64,63 L83,42 L94,42 L94,84 L83,84 L83,59 L64,79 L45,59 L45,84 L34,84 Z"/>
+          <g stroke="#EF4444" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <line x1="64" y1="36" x2="39" y2="85"/>
+            <line x1="64" y1="36" x2="89" y2="85"/>
+            <line x1="39" y1="85" x2="89" y2="85"/>
+          </g>
+          <g fill="#EF4444">
+            <circle cx="64" cy="36" r="7.5"/>
+            <circle cx="39" cy="85" r="7.5"/>
+            <circle cx="89" cy="85" r="7.5"/>
+          </g>
+        </svg>
+        <span class="brand-wordmark">mutex<span class="brand-dash">-</span><span class="brand-ai">ai</span></span>
+        <span class="brand-tag">Apache-2.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#overview" class="nav-link active" data-nav="overview">Overview</a>
+        <a href="#fleet" class="nav-link" data-nav="fleet">Agent Fleet</a>
+        <a href="#docs" class="nav-link" data-nav="docs">Handbook &amp; Roadmap</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <a href="https://github.com/himanshu231204/mutex-ai" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.13v3.16c0 .3.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#fleet" class="btn btn-primary btn-sm hide-mobile" data-nav="fleet">Explore Fleet</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= OVERVIEW VIEW ================= -->
+    <section id="view-overview" class="view active" aria-labelledby="hero-title">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="status-note">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Phase 0.5 complete · Pre-release · <code>0.1.0.dev0</code></span>
+            </div>
+            <h1 id="hero-title">Autonomous security investigations, deterministically controlled.</h1>
+            <p class="hero-lead">
+              <strong>mutex-ai</strong> is an open-source agentic cybersecurity runtime built on
+              <strong>Google ADK 2.17.1</strong>, authenticated <strong>A2A 1.0 HTTP+JSON</strong>,
+              typed <strong>MCP</strong> tools, and isolated <strong>PostgreSQL 17</strong> zones.
+            </p>
+
+            <div class="cmd-box" role="region" aria-label="Quickstart command">
+              <code id="quickstart-cmd">git clone https://github.com/himanshu231204/mutex-ai.git
+cd mutex-ai &amp;&amp; make setup</code>
+              <button id="copy-cmd" class="copy-btn" type="button" aria-label="Copy quickstart command">
+                <svg class="copy-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2"/>
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+
+            <div class="hero-actions">
+              <a href="#fleet" class="btn btn-primary" data-nav="fleet">Explore 17-Agent Fleet →</a>
+              <a href="#docs" class="btn btn-secondary" data-nav="docs">Handbook &amp; Release Gates</a>
+            </div>
+
+            <p class="hero-footnote">
+              Python 3.12 · Offline &amp; local development ready · No cloud account or model API key required for <code>make setup</code>.
+            </p>
+          </div>
+
+          <aside class="arch-card" aria-label="Architecture isolation summary">
+            <div class="arch-header">
+              <span class="arch-title">RUNTIME ARCHITECTURE</span>
+              <span class="arch-sub">2 isolated PostgreSQL zones</span>
+            </div>
+
+            <div class="arch-diagram">
+              <div class="arch-node">Authorized Telemetry</div>
+              <div class="arch-arrow" aria-hidden="true"></div>
+              <div class="arch-node arch-node-accent">
+                <strong>C0 · Commander</strong>
+                <span>Workflow coordinator · A2A dispatch</span>
+              </div>
+              <div class="arch-split-line" aria-hidden="true"></div>
+              <div class="arch-pair">
+                <div class="arch-node">
+                  <strong>Blue Team (B0–B5)</strong>
+                  <span>Investigation &amp; triage</span>
+                </div>
+                <div class="arch-node">
+                  <strong>Purple Team (P0–P5)</strong>
+                  <span>Review &amp; verification</span>
+                </div>
+              </div>
+              <div class="arch-arrow" aria-hidden="true"></div>
+              <div class="arch-node">
+                <strong>Policy Gateway &amp; Typed MCP Tools</strong>
+                <span>Tenant, revision, grant, lease, budget &amp; audit checks</span>
+              </div>
+              <div class="arch-arrow" aria-hidden="true"></div>
+              <div class="arch-node arch-node-db">
+                <strong>Operations PostgreSQL</strong>
+                <span>13 operations roles · zone-isolated state</span>
+              </div>
+
+              <div class="arch-boundary"><span>ISOLATION BOUNDARY</span></div>
+
+              <div class="arch-node arch-node-lab">
+                <strong>Lab PostgreSQL · Red Team (R0–R3)</strong>
+                <span>4 lab roles · reviewed synthetic fixtures only</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <section class="section border-top">
+        <div class="container">
+          <div class="cap-grid">
+            <article class="cap-item">
+              <div class="cap-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <h3>Continuous Coverage</h3>
+              <p>Track authorized assets, source health, and evidence freshness across scoped environments.</p>
+            </article>
+            <article class="cap-item">
+              <div class="cap-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <h3>Agentic Investigation</h3>
+              <p>Correlate identity, workload, network, and cloud observations using deterministic workflows.</p>
+            </article>
+            <article class="cap-item">
+              <div class="cap-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <h3>Remediation Review</h3>
+              <p>Prepare reversible changes backed by evidence, human approval, and independent verification.</p>
+            </article>
+            <article class="cap-item">
+              <div class="cap-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+              </div>
+              <h3>Isolated Evaluation</h3>
+              <p>Replay reviewed synthetic fixtures in a separate lab database to assess policy compliance.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section border-top">
+        <div class="container two-col">
+          <div>
+            <h2 class="section-heading">Honest engineering status</h2>
+            <p class="section-sub">
+              Phase 0 and Phase 0.5 are complete. Production readiness remains <strong>blocked</strong>
+              until release gates G1–G7 pass under immutable revision review.
+            </p>
+            <div class="compare-card">
+              <div class="compare-col">
+                <h3 class="mini-label accent-ok">Available today</h3>
+                <ul class="clean-list">
+                  <li>Guarded ADK App factory with six mandatory plugins</li>
+                  <li>PostgreSQL policy, budgets, audit, leases &amp; cancellation</li>
+                  <li>Signed read-only sign-in connector &amp; typed contracts</li>
+                  <li>Fenced transactional effects, offline A2A probe &amp; CI</li>
+                </ul>
+              </div>
+              <div class="compare-col">
+                <h3 class="mini-label">Planned (M01–M10)</h3>
+                <ul class="clean-list muted">
+                  <li>Complete role-specific builders &amp; coordinator workflows</li>
+                  <li>Native session persistence &amp; authenticated peer transport</li>
+                  <li>Additional qualified telemetry sources &amp; live integrations</li>
+                  <li>Model routing via LiteLLM &amp; release qualification</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="section-heading">Engineering stack</h2>
+            <p class="section-sub">Locked Python 3.12 toolchain with reproducible checks and clear boundaries.</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Layer</th><th>Technology</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Agent runtime</td><td>Google ADK 2.17.1, native workflows, Runner &amp; plugins</td></tr>
+                  <tr><td>Peer protocol</td><td>A2A 1.0 HTTP+JSON, Python SDK 1.4.1</td></tr>
+                  <tr><td>API &amp; tools</td><td>FastAPI, Pydantic, typed MCP</td></tr>
+                  <tr><td>State &amp; audit</td><td>PostgreSQL 17, zone isolation &amp; scoped grants</td></tr>
+                  <tr><td>Model routing</td><td>LiteLLM via ADK adapter (planned)</td></tr>
+                  <tr><td>Tooling</td><td>Python 3.12, uv, Ruff, mypy, pre-commit, GitHub Actions</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= AGENT FLEET VIEW ================= -->
+    <section id="view-fleet" class="view" aria-labelledby="fleet-title">
+      <div class="container section-compact">
+        <div class="view-header">
+          <div>
+            <h1 id="fleet-title" class="page-title">Agent Fleet &amp; Zone Explorer</h1>
+            <p class="page-sub">
+              Live topology loaded from <code>docs/agent-registry.json</code> —
+              <strong>13 operations roles</strong> separated from <strong>4 isolated lab roles</strong>.
+            </p>
+          </div>
+          <div class="fleet-controls" role="toolbar" aria-label="Filter agents">
+            <div class="filter-pills" id="zone-filters">
+              <button type="button" class="pill active" data-filter="all">All (17)</button>
+              <button type="button" class="pill" data-filter="operations">Operations (13)</button>
+              <button type="button" class="pill" data-filter="lab">Lab (4)</button>
+              <button type="button" class="pill" data-filter="workflow">Workflow</button>
+              <button type="button" class="pill" data-filter="llm">LLM</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fleet-layout">
+          <div class="topology-canvas" aria-label="Agent zone topology">
+            <div class="zone-box zone-ops" id="zone-ops">
+              <div class="zone-head">
+                <div>
+                  <span class="zone-kicker">OPERATIONS ZONE</span>
+                  <span class="zone-meta">13 roles · Operations PostgreSQL</span>
+                </div>
+                <span class="zone-badge">A2A + Typed MCP</span>
+              </div>
+
+              <div class="ops-root" id="ops-root"></div>
+              <div class="ops-branches">
+                <div class="branch-col" id="branch-blue"></div>
+                <div class="branch-col" id="branch-purple"></div>
+              </div>
+            </div>
+
+            <div class="zone-box zone-lab" id="zone-lab">
+              <div class="zone-head">
+                <div>
+                  <span class="zone-kicker zone-kicker-lab">LAB ZONE</span>
+                  <span class="zone-meta">4 roles · Isolated Lab PostgreSQL</span>
+                </div>
+                <span class="zone-badge zone-badge-lab">Synthetic fixtures only</span>
+              </div>
+              <div class="lab-stack" id="lab-stack"></div>
+            </div>
+          </div>
+
+          <aside class="inspector" id="agent-inspector" aria-live="polite" aria-label="Selected agent details">
+            <!-- Populated by app.js -->
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HANDBOOK & ROADMAP VIEW ================= -->
+    <section id="view-docs" class="view" aria-labelledby="docs-title">
+      <div class="container section-compact">
+        <div class="view-header">
+          <div>
+            <h1 id="docs-title" class="page-title">Handbook, Roadmap &amp; Release Gates</h1>
+            <p class="page-sub">
+              Indexed from <code>docs/README.md</code>, <code>docs/roadmap.md</code>, and
+              <code>docs/production-readiness.md</code>. All links open the source Markdown on GitHub.
+            </p>
+          </div>
+          <label class="search-field" for="docs-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="docs-search" type="search" placeholder="Filter handbook docs..." autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="callout-warn" role="note">
+          <strong>Release readiness decision: blocked.</strong>
+          Phase 0 and Phase 0.5 are complete. The current executable supports offline and local development only; gates G1–G7 remain open.
+        </div>
+
+        <div class="docs-grid">
+          <div class="docs-main">
+            <h2 class="section-heading">Implementation Roadmap</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Phase</th><th>Deliverable</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="mono">Phase 0</td><td>Repository engineering</td><td><span class="badge badge-complete">Complete</span></td></tr>
+                  <tr><td class="mono">Phase 0.5</td><td>Documentation and engineering standards</td><td><span class="badge badge-complete">Complete</span></td></tr>
+                  <tr><td class="mono">M01–M05</td><td>ADK, PostgreSQL sessions, A2A, model routing and first investigation</td><td><span class="badge badge-planned">Planned</span></td></tr>
+                  <tr><td class="mono">M06–M08</td><td>Blue, Purple and isolated Red Team workflows</td><td><span class="badge badge-planned">Planned</span></td></tr>
+                  <tr><td class="mono">M09</td><td>Decision quality and evaluation</td><td><span class="badge badge-planned">Planned</span></td></tr>
+                  <tr><td class="mono">M10</td><td>Reliability and release qualification</td><td><span class="badge badge-planned">Planned</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 class="section-heading mt-lg">Engineering Handbook</h2>
+            <div id="handbook-list" class="handbook-list"></div>
+          </div>
+
+          <aside class="docs-side">
+            <div class="side-card">
+              <h3>Release Gates (G1–G7)</h3>
+              <p class="side-note">All seven gates are currently open for immutable revision review.</p>
+              <ul class="gate-list">
+                <li><span class="mono">G1</span><span>Build &amp; dependency integrity</span><span class="badge badge-open">Open</span></li>
+                <li><span class="mono">G2</span><span>Identity &amp; A2A isolation</span><span class="badge badge-open">Open</span></li>
+                <li><span class="mono">G3</span><span>C0 → B0 → B1 investigation</span><span class="badge badge-open">Open</span></li>
+                <li><span class="mono">G4</span><span>Data &amp; lab boundaries</span><span class="badge badge-open">Open</span></li>
+                <li><span class="mono">G5</span><span>Failure &amp; restore recovery</span><span class="badge badge-open">Open</span></li>
+                <li><span class="mono">G6</span><span>Operations &amp; on-call</span><span class="badge badge-open">Open</span></li>
+                <li><span class="mono">G7</span><span>Release lead sign-off</span><span class="badge badge-open">Open</span></li>
+              </ul>
+            </div>
+
+            <div class="side-card">
+              <h3>Verification Commands</h3>
+              <ul class="cmd-list">
+                <li><code>make setup</code><span>Deps, hooks &amp; offline ADK/A2A check</span></li>
+                <li><code>make dev</code><span>Start both local PostgreSQL services</span></li>
+                <li><code>make docs</code><span>Validate handbook links &amp; headings</span></li>
+                <li><code>make check</code><span>Lint, mypy, contracts &amp; tests</span></li>
+                <li><code>make integration</code><span>Disposable cluster suite only</span></li>
+              </ul>
+            </div>
+
+            <div class="side-card">
+              <h3>Contribute</h3>
+              <p class="side-note">Authorized environments only. Start with scoped issues and include regression tests.</p>
+              <div class="stack-btns">
+                <a class="btn btn-primary btn-sm" href="https://github.com/himanshu231204/mutex-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good%20first%20issue%22" target="_blank" rel="noopener noreferrer">Browse Good First Issues</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/himanshu231204/mutex-ai/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Read CONTRIBUTING.md</a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-wordmark footer-wm">mutex<span class="brand-dash">-</span><span class="brand-ai">ai</span></span>
+        <span class="muted-sm">Licensed under Apache-2.0 · Pre-release open-source project</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/himanshu231204/mutex-ai" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/himanshu231204/mutex-ai/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a>
+        <a href="https://github.com/himanshu231204/mutex-ai/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener noreferrer">Code of Conduct</a>
+        <a href="https://github.com/himanshu231204/mutex-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

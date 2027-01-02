@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="mutex-ai shield emblem" width="144" height="144">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="mutex-ai shield emblem" width="144" height="144">
+</picture>
 
 # mutex-ai
 
@@ -110,6 +113,7 @@ Use `make down` to stop services while preserving local volumes.
 | `make smoke` | Verify configuration and ADK/A2A compatibility |
 | `make docs` | Validate local documentation links, headings and configuration names |
 | `make package` | Build the wheel and test it in a clean environment |
+| `make site` | Preview the project website on port 4173 |
 | `make audit` | Check locked dependencies for known vulnerabilities |
 | `make check` | Run lint, type checks, contracts and tests |
 | `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
@@ -170,4 +174,4 @@ Please follow the [code of conduct](CODE_OF_CONDUCT.md). For sensitive security 
 
 mutex-ai is licensed under the [Apache License 2.0](LICENSE). Third-party integrations retain their respective licenses and service terms.
 
-The [mutex-ai logo](assets/logo.png) is included in the repository for project materials.
+The [mutex-ai logo](assets/logo.svg) is included in the repository for project materials.

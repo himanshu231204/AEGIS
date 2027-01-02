@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="mutex-ai wordmark">
+  <title>mutex-ai</title>
+  <!-- Segmented crimson shield mark -->
+  <g transform="translate(24,16)">
+    <g fill="#DC2626">
+      <polygon points="62,10 62,18 22,34 15,28"/>
+      <polygon points="66,10 113,28 106,34 66,18"/>
+      <polygon points="14,32 21,37 25,68 18,71"/>
+      <polygon points="114,32 110,71 103,68 107,37"/>
+      <path d="M19,75 L26,72 Q32,93 62,110 L62,118 Q26,99 19,75 Z"/>
+      <path d="M109,75 Q102,99 66,118 L66,110 Q96,93 102,72 Z"/>
+    </g>
+    <path fill="#F4F5F7" d="M34,42 L45,42 L64,63 L83,42 L94,42 L94,84 L83,84 L83,59 L64,79 L45,59 L45,84 L34,84 Z"/>
+    <g stroke="#EF4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <line x1="64" y1="36" x2="39" y2="85"/>
+      <line x1="64" y1="36" x2="89" y2="85"/>
+      <line x1="39" y1="85" x2="89" y2="85"/>
+    </g>
+    <g fill="#EF4444">
+      <circle cx="64" cy="36" r="7.5"/>
+      <circle cx="39" cy="85" r="7.5"/>
+      <circle cx="89" cy="85" r="7.5"/>
+    </g>
+  </g>
+  <!-- Horizontal wordmark -->
+  <text x="176" y="96" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4">
+    <tspan fill="#F4F5F7">mutex</tspan><tspan fill="#DC2626">-</tspan><tspan fill="#C25962">ai</tspan>
+  </text>
+  <text x="178" y="128" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="500" letter-spacing="3.2" fill="#8C96A8">
+    DETERMINISTIC AGENTIC SECURITY RUNTIME
+  </text>
+</svg>
