@@ -1,0 +1,1 @@
+Merging a `release/VERSION` pull request now creates the tag and starts the release. The tag and the GitHub Release include the changelog notes. Uploading to PyPI still needs approval. (@himanshu231204)

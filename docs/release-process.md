@@ -1,6 +1,6 @@
 # Release process
 
-The project is unreleased. A milestone, successful build or package version does not establish production support. See the [changelog](../CHANGELOG.md) and [security policy](../SECURITY.md). For versioning rules and the commands to run, use [RELEASE.md](../RELEASE.md).
+Only developer previews are published. There is no supported production release. A milestone, successful build or package version does not establish production support. See the [changelog](../CHANGELOG.md) and [security policy](../SECURITY.md). For versioning rules and the commands to run, use [RELEASE.md](../RELEASE.md).
 
 ## Candidate procedure
 
@@ -12,15 +12,9 @@ The project is unreleased. A milestone, successful build or package version does
 
 ## First developer preview
 
-The prepared version is `0.1.0a1`. Its scope is experimental library functionality and offline checks. Full agent workflows, live provider integrations and production qualification remain open. Refer to the [release notes](../CHANGELOG.md) for the breaking naming, schema and contract changes from the development snapshots.
+Version `0.1.0a1` was published to [PyPI](https://pypi.org/project/mutex-ai/0.1.0a1/) and [GitHub](https://github.com/himanshu231204/mutex-ai/releases/tag/v0.1.0a1) on 2027-01-02. Its scope is experimental library functionality and offline checks. Full agent workflows, live provider integrations and production qualification remain open. Refer to the [release notes](../CHANGELOG.md) for the breaking naming, schema and contract changes from the development snapshots.
 
-Before creating a tag, verify the package name is available to the project owner and configure the pending PyPI Trusted Publisher with repository owner `himanshu231204`, repository `mutex-ai`, workflow `release.yml` and environment `pypi`. Configure environment approval and confirm the version has never been uploaded. Do not use a production data source to validate the package.
-
-```sh
-make package TAG=v0.1.0a1
-```
-
-After publication, users can install the exact preview in a fresh Python 3.12 environment.
+Users can install the exact preview in a fresh Python 3.12 environment.
 
 ```sh
 uv venv --python 3.12
@@ -38,10 +32,12 @@ The [release workflow](../.github/workflows/release.yml) uses PyPI trusted publi
 
 1. Creates a `release/` branch, sets the version in pyproject.toml and runs `uv lock`. A version can never be uploaded twice.
 2. Runs `uv run --locked towncrier build --yes --version VERSION`. This moves the entries from `changelog.d` into a dated section of CHANGELOG.md and deletes the entry files. Skip this step for a `.dev` snapshot, so the entries stay pending for the first real release.
-3. Reviews the new section, adds a short summary if users must act, and merges the branch with passing CI.
-4. Creates the tag `v` followed by that exact version on the merged main commit, and pushes it.
+3. Reviews the new section, adds a short summary if users must act, and merges the `release/VERSION` branch with passing CI. This is the decision to release.
+4. Approves the upload when the release workflow pauses for the `pypi` environment.
 
-The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the same files and their SHA-256 checksums. Add required reviewers to the `pypi` GitHub environment to approve each upload.
+After the merge, the [tag workflow](../.github/workflows/tag-release.yml) checks that the branch name matches the version, creates the tag `v` followed by that version with the changelog section as its message, and starts the release workflow. It ignores forks and never moves an existing tag.
+
+The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the changelog section, the same files and their SHA-256 checksums. Add required reviewers to the `pypi` GitHub environment to approve each upload.
 
 A `.dev` version is a snapshot for packaging and evaluation. Publishing one passes no [release gate](production-readiness.md) and supports no deployment.
 

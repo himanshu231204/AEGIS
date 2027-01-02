@@ -142,6 +142,14 @@ The existing migrations were edited in place. This is a one-time exception to th
 
 The trade-off is that migration checksums change. A database created before this change has no upgrade path and must be recreated. Local databases already start empty under D35. A signed connector export or token issued with the old IDs must be reissued. Affected documents: [configuration](configuration-reference.md), [database](database.md), [development](development.md) and [A2A](a2a.md).
 
+## 2027-01-02 · D37 · Releases start from a merged pull request
+
+Merging a `release/VERSION` branch of this repository into main creates the tag and starts the release workflow. This removes a manual step that could tag the wrong commit. The tag message and the GitHub Release both use the changelog section, so the notes are reviewed in the pull request.
+
+A tag pushed with the workflow token does not start other workflows, so the tag workflow starts the release workflow directly. A stored personal token was rejected because it would be a long-lived credential. Publishing from the tag workflow was rejected because PyPI trusts only `release.yml`.
+
+The trade-off is that merge access to a release branch now also allows tagging. The `pypi` environment still requires a reviewer before each upload, and only `v*` tags can use it. Affected documents: [release process](release-process.md) and [RELEASE.md](../RELEASE.md).
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |
