@@ -1,0 +1,1 @@
+Added the [Phase 0.5 handbook](https://github.com/himanshu231204/mutex-ai/blob/main/docs/README.md), production qualification gates and offline documentation checks in Make, pre-commit and CI. (@himanshu231204)

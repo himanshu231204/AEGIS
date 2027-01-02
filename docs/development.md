@@ -66,6 +66,7 @@ Use simple heading text for anchors. This is a repository-specific check, not a 
 | `make ci` | Locked sync, checks, contracts, smoke, full integration and pre-commit |
 | `make package` | Wheel build, clean installation and tests outside the checkout |
 | `make audit` | Known vulnerabilities in every locked dependency |
+| `make changelog` | Preview of the pending changelog entries |
 | `make benchmark` | Explicit policy benchmark |
 
 Database tests create temporary databases and roles. Supply MUTEX_AI_TEST_ADMIN_DSN only for an isolated disposable cluster with the privileges required by the SQL tests. Use neither live databases nor development volumes for this purpose. Without that variable local discovery skips integration checks. The [CI workflow](../.github/workflows/ci.yml) creates a separate disposable cluster on loopback port 55433. It uses a read-only GitHub token and no provider secrets.

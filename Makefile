@@ -4,9 +4,9 @@ PY := $(RUN) python
 COMPOSE ?= docker compose
 SOURCES := mutex_ai tests scripts
 
-.PHONY: audit docs site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
+.PHONY: audit changelog docs site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
 help:
-	@echo 'make setup | dev | docs | check | package | audit | site | integration | benchmark | format | migrate | status | down'
+	@echo 'make setup | dev | docs | check | package | audit | changelog | site | integration | benchmark | format | migrate | status | down'
 sync:
 	uv sync --locked
 	uv pip check
@@ -22,6 +22,7 @@ docs:
 	$(PY) scripts/check_docs.py
 lint: docs
 	$(PY) scripts/check_project.py
+	$(PY) scripts/check_changelog.py
 	uv lock --check
 	$(RUN) ruff check $(SOURCES)
 	$(RUN) ruff format --check $(SOURCES)
@@ -44,6 +45,8 @@ audit:
 	@mkdir -p dist
 	uv export --locked --no-emit-project --quiet --output-file dist/audit-requirements.txt
 	uvx pip-audit@2.10.1 --strict --disable-pip --require-hashes -r dist/audit-requirements.txt
+changelog:
+	$(RUN) towncrier build --draft --version preview
 site-data:
 	mkdir -p site/data
 	cp docs/agent-registry.json site/data/

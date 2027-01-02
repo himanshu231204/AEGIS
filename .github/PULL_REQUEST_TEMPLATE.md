@@ -14,4 +14,5 @@ Describe authorization, data handling, compatibility, migrations and rollback wh
 
 - [ ] I reviewed the changes for credentials and private evidence.
 - [ ] I added or updated tests and documentation where applicable.
+- [ ] I added a changelog entry, `changelog.d/<short-name>.<type>.md`, ending with my GitHub username. CI fails without it.
 - [ ] I verified that role permissions and deployment boundaries remain intentional.

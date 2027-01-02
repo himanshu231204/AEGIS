@@ -1,0 +1,1 @@
+Renamed the local Compose project to `mutex-ai-dev`, its databases to `mutex_ai_operations` and `mutex_ai_lab`, and their owner to `mutex_ai_owner`. Update any `AEGIS_DATABASE_DSN`. Stop the old `aegis-dev` containers before running `make dev`. Local databases start empty. (@himanshu231204)

@@ -33,6 +33,7 @@ make check
 | `make status` | Check that migrations are up to date |
 | `make down` | Stop the local databases and keep their data |
 | `make docs` | Check documentation links and headings |
+| `make changelog` | Preview the notes for the next release |
 | `make audit` | Check dependencies for known vulnerabilities |
 | `make package` | Build the package and test it in a clean environment |
 | `make site` | Preview the website at `http://localhost:4173` |
@@ -53,10 +54,10 @@ Start one that listens only on your computer:
 docker run --rm -d --name mutex-ai-test -p 127.0.0.1:55433:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.12
 ```
 
-Wait until it accepts connections:
+Wait up to a minute for it to accept connections:
 
 ```bash
-until docker exec mutex-ai-test pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+for attempt in $(seq 1 30); do docker exec mutex-ai-test pg_isready -h 127.0.0.1 -U postgres && break; sleep 2; done
 ```
 
 Run the suite. It fails if any test is skipped.
@@ -83,7 +84,7 @@ docker stop mutex-ai-test
 | Documentation | `docs/` | Link new pages from `docs/README.md` and the list in `site/app.js` |
 | Website | `site/` | Preview with `make site` |
 
-Record design decisions in the [decision log](docs/decisions.md) and visible changes in the [changelog](CHANGELOG.md).
+Record design decisions in the [decision log](docs/decisions.md) and add a [changelog entry](changelog.d/README.md) for every pull request.
 
 ## Open a pull request
 
@@ -99,8 +100,9 @@ Record design decisions in the [decision log](docs/decisions.md) and visible cha
    uv run --locked pre-commit run --all-files
    ```
 
-4. Run the full test suite if you changed runtime or database code.
-5. Push and open the pull request. Say what you tested and what you could not run.
+4. Add a file such as `changelog.d/fix-lease-renewal.fixed.md` that describes the change and ends with your GitHub username, as in `(@your-username)`.
+5. Run the full test suite if you changed runtime or database code.
+6. Push and open the pull request. Say what you tested and what you could not run.
 
 CI runs the offline checks, database tests, package test and security scans. Merge only when `verify` and the security checks pass. Maintainers publish versions by following the [release process](docs/release-process.md).
 
@@ -112,6 +114,7 @@ CI runs the offline checks, database tests, package test and security scans. Mer
 | Database login fails after `.mutex-ai` was deleted | Restore the password files. If the local data is disposable, run `docker compose down --volumes`, then `make dev` |
 | A setting is ignored | Settings start with `MUTEX_AI_`. Check them with `uv run --locked python -m mutex_ai check` |
 | Database tests are skipped | Set `MUTEX_AI_TEST_ADMIN_DSN` as shown above |
+| The changelog check fails | Add an entry that ends with the pull request author's username. See [changelog entries](changelog.d/README.md) |
 | `make docs` cannot find a new page | Stage it with `git add` first |
 
 See [troubleshooting](docs/troubleshooting.md) for more. Never commit `.env`, `.mutex-ai`, keys or real security data. Report vulnerabilities [privately](SECURITY.md).

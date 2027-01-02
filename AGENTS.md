@@ -16,7 +16,7 @@
 
 ## Documentation
 
-Read docs/README.md and docs/production-readiness.md before changing release claims. Update the handbook index and affected runbooks with new guides. Stage new paths and run `make docs`. Keep supported local commands distinct from planned deployment steps.
+Read docs/README.md and docs/production-readiness.md before changing release claims. Update the handbook index and affected runbooks with new guides. Stage new paths and run `make docs`. Add a changelog.d entry to every pull request and never edit CHANGELOG.md directly. Keep supported local commands distinct from planned deployment steps.
 
 ## Verification
 

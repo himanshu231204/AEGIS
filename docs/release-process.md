@@ -5,7 +5,7 @@ The project is unreleased. A milestone, successful build or package version does
 ## Candidate procedure
 
 1. The release lead selects a reviewed commit and records the intended scope, support window and previous verified revision. Use major versions for breaking changes, minor for compatible features and patch for compatible fixes. Mark prereleases explicitly. Document breaking changes even before 1.0.
-2. Review ADK and A2A compatibility, contract diffs, client upgrade order, database compatibility and rollback limits. Add operator-visible changes to the changelog.
+2. Review ADK and A2A compatibility, contract diffs, client upgrade order, database compatibility and rollback limits. Check that the [changelog entries](../changelog.d/README.md) cover every operator-visible change.
 3. From a clean checkout execute the [test matrix](testing-strategy.md). Attach CI run, commit, dependency lock digest, migration ledger, sanitized results and any skipped tests.
 4. Build immutable artifacts once. Produce a [dependency inventory](dependency-security.md), provenance and signatures. A second reviewer verifies the digest and signer independently. The release workflow builds the package and attaches PyPI attestations. The dependency inventory and independent verification remain manual.
 5. Record each [release gate](production-readiness.md). Require a separate reviewer and service owner before approving a pilot. Never promote on incomplete evidence.
@@ -16,8 +16,10 @@ The project is unreleased. A milestone, successful build or package version does
 
 The [release workflow](../.github/workflows/release.yml) uses PyPI trusted publishing, so no token is stored. PyPI accepts uploads only from this repository and the filename `release.yml`. To publish, an authorized maintainer:
 
-1. Sets the version in pyproject.toml, runs `uv lock` and merges the change with passing CI. A version can never be uploaded twice.
-2. Creates the tag `v` followed by that exact version on the merged main commit, and pushes it.
+1. Creates a `release/` branch, sets the version in pyproject.toml and runs `uv lock`. A version can never be uploaded twice.
+2. Runs `uv run --locked towncrier build --yes --version VERSION`. This moves the entries from `changelog.d` into a dated section of CHANGELOG.md and deletes the entry files. Skip this step for a `.dev` snapshot, so the entries stay pending for the first real release.
+3. Reviews the new section, adds a short summary if users must act, and merges the branch with passing CI.
+4. Creates the tag `v` followed by that exact version on the merged main commit, and pushes it.
 
 The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the same files and their SHA-256 checksums. Add required reviewers to the `pypi` GitHub environment to approve each upload.
 
