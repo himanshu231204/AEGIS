@@ -1,6 +1,6 @@
 # Read-only connector manager
 
-[Implementation](../mutex_ai/connectors.py) · [Integration tests](../tests/test_connectors.py) · [Coverage milestone](roadmap.md)
+[Implementation](../mutex_ai/connectors.py) · [Integration tests](../tests/integration/test_connectors.py) · [Coverage milestone](roadmap.md)
 
 Stage 1 accepts signed sign-in batches from a local export mounted read-only. An existing identity service or approved exporter produces the file. No live provider account is configured. This deterministic service runs outside the 17-agent roster. Google ADK and A2A remain mandatory for the subsequent C0 → B0 → B1 investigation.
 

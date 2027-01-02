@@ -12,7 +12,6 @@ from uuid import uuid4
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from psycopg import sql
-from test_supervisor import WorkerCase
 
 from mutex_ai.connectors import (
     ConnectorManager,
@@ -22,6 +21,7 @@ from mutex_ai.connectors import (
 )
 from mutex_ai.contracts.gateway import Gateway
 from mutex_ai.policy import PolicyPorts
+from tests.support.worker import WorkerCase
 
 
 class ConnectorTests(WorkerCase):

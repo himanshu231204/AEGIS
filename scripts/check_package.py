@@ -64,8 +64,8 @@ def main() -> None:
         run(python, "-c", PROBE)
         run(python, "-m", "mutex_ai", "check")
         shutil.copytree(ROOT / "tests", work / "tests")
-        for pattern in ("test_safety.py", "test_adk_a2a.py"):
-            run(python, "-m", "unittest", "discover", "-s", "tests", "-p", pattern)
+        for module in ("tests.mutex_ai.test_safety", "tests.adk.test_adk_a2a"):
+            run(python, "-m", "unittest", module)
 
 
 if __name__ == "__main__":

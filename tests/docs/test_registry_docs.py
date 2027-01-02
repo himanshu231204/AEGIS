@@ -6,7 +6,7 @@ from pathlib import Path
 
 from mutex_ai.contracts.models import AGENTS, REGISTRY
 
-DOCS = Path(__file__).resolve().parents[1] / "docs"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
 
 
 class RegistryTests(unittest.TestCase):

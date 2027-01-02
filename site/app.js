@@ -3,7 +3,7 @@
 
   const REPO_BLOB = 'https://github.com/himanshu231204/mutex-ai/blob/main/docs/';
 
-  // Keep in step with docs/README.md. tests/test_site.py checks this.
+  // Keep in step with docs/README.md. tests/site/test_site.py checks this.
   const HANDBOOK_SECTIONS = [
     {
       title: 'Contributing and planning',

@@ -1,6 +1,6 @@
 # PostgreSQL callback cost
 
-[Benchmark](../tests/benchmark_callbacks.py) · [Policy service](policy.md) · [Guard implementation](../mutex_ai/safety.py)
+[Benchmark](../tests/benchmarks/test_callbacks.py) · [Policy service](policy.md) · [Guard implementation](../mutex_ai/safety.py)
 
 On 2 January 2027 the final local run completed 1,300 guarded callbacks across 50 synthetic investigations. Each callback waited for authorization and a separate audit transaction. The slowest investigation spent 540.98 ms on these checks, about 0.90% of the proposed 60-second investigation deadline. No callback timed out. Keep both checks enabled.
 
@@ -22,7 +22,7 @@ This isolates the callback cost. It excludes task setup, actual model inference,
 Install the [runtime dependencies](../mutex_ai/requirements.txt) and set MUTEX_AI_TEST_ADMIN_DSN for a disposable PostgreSQL cluster with permission to create databases and roles. Never use production. The test skips without both settings.
 
 ```bash
-MUTEX_AI_BENCHMARK=1 python -m unittest discover -s tests -p benchmark_callbacks.py -v
+MUTEX_AI_BENCHMARK=1 python -m unittest tests.benchmarks.test_callbacks -v
 ```
 
 Record the database version, host placement, pool limits, number of samples and any timeouts alongside measurements. Compare results across runs before setting a latency target.

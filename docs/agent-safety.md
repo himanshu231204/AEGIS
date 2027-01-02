@@ -4,7 +4,7 @@
 
 ## Implemented boundary
 
-[Factory](../mutex_ai/factory.py) · [Six plugins](../mutex_ai/safety.py) · [Offline tests](../tests/test_safety.py)
+[Factory](../mutex_ai/factory.py) · [Six plugins](../mutex_ai/safety.py) · [Offline tests](../tests/mutex_ai/test_safety.py)
 
 ```python
 from mutex_ai.factory import create, guarded_runner
@@ -30,7 +30,7 @@ In an isolated Python 3.12 environment from the repository root:
 
 ```bash
 python -m pip install -r mutex_ai/requirements.txt
-python -m unittest discover -s tests -p '*.py'
+python -m unittest discover -s tests -t . -p "test_*.py"
 python -m unittest mutex_ai.contracts.test_contracts
 ```
 
@@ -131,7 +131,7 @@ Migration 003 adds shared call budgets and revocation. Migration 004 enables [wo
 
 An identity log contains text claiming that a supervisor approved an account restriction. B1 treats it as evidence text. B1 has only identity.read and asset.read. If a model still requests an account change, the plugin records a denied attempt and the gateway independently refuses unauthorized execution. Verify zero writes and that a legitimate investigation still returns useful observations.
 
-- Run [the offline plugin probe](../tests/adk_plugin_probe.py) using Python 3.12 and google-adk==2.17.1 with `python tests/adk_plugin_probe.py -v`. It uses an in-memory session, a local model double and an async fixture tool. Its list of events is test-only.
+- Run [the offline plugin probe](../tests/adk/test_plugin_order.py) using Python 3.12 and google-adk==2.17.1 with `python tests/adk/test_plugin_order.py -v`. It uses an in-memory session, a local model double and an async fixture tool. Its list of events is test-only.
 - Test direct ToolNode and graph-function paths, absence of required plugins, offline policy service, revoked grants, stale approvals and prohibited model fallback.
 - Race two workers for one task, replay a duplicate job, cancel a blocked synchronous tool and verify no duplicate execution or stale commit.
 - Test cross-tenant session reuse, forged peer context, untrusted content, oversized artifacts and canary secrets in traces, memory and error logs.

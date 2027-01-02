@@ -89,7 +89,7 @@ The operations and lab databases are bound to loopback ports 55431 and 55432. Lo
 
 ## Step 3 — Rehearse the identity integration locally
 
-The [connector tests](../tests/test_connectors.py) create fictional tenants, source IDs, signatures, events and task grants. They exercise the real signed-file collector and scoped evidence reader. Run them on a separate disposable PostgreSQL instance using the following POSIX shell block. It requires Docker and an unused loopback port 55433. Do not use your development or production database as the test administrator DSN.
+The [connector tests](../tests/integration/test_connectors.py) create fictional tenants, source IDs, signatures, events and task grants. They exercise the real signed-file collector and scoped evidence reader. Run them on a separate disposable PostgreSQL instance using the following POSIX shell block. It requires Docker and an unused loopback port 55433. Do not use your development or production database as the test administrator DSN.
 
 ```sh
 (
@@ -105,7 +105,7 @@ The [connector tests](../tests/test_connectors.py) create fictional tenants, sou
   done
   docker exec "$name" pg_isready -h 127.0.0.1 -U postgres
   MUTEX_AI_TEST_ADMIN_DSN="host=127.0.0.1 port=55433 dbname=postgres user=postgres password=$pw" \
-    uv run --locked python -m unittest discover -s tests -p test_connectors.py -v
+    uv run --locked python -m unittest tests.integration.test_connectors -v
 )
 ```
 

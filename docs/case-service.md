@@ -1,6 +1,6 @@
 # Case service
 
-[Service](../mutex_ai/cases.py) · [Migration](../db/006_cases.sql) · [Tests](../tests/test_cases.py) · [High-level design](high-level-design.md) · [Database](database.md) · [Policy](policy.md) · [Supervisor](supervisor.md) · [Backlog](contributor-backlog.md)
+[Service](../mutex_ai/cases.py) · [Migration](../db/006_cases.sql) · [Tests](../tests/integration/test_cases.py) · [High-level design](high-level-design.md) · [Database](database.md) · [Policy](policy.md) · [Supervisor](supervisor.md) · [Backlog](contributor-backlog.md)
 
 **Experimental.** The service opens cases from stored sign-in events, creates revisions, admits C0, collects its result and lets a person close or reopen the investigation. It is tested against a disposable PostgreSQL with synthetic events. No C0 agent exists yet, so an admitted task waits in the queue until a worker can run it. See [what is not built](#not-built).
 

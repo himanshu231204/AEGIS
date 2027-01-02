@@ -8,11 +8,10 @@ import unittest
 from types import SimpleNamespace
 from uuid import uuid4
 
-from test_supervisor import WorkerCase
-
 from mutex_ai.contracts.models import AGENTS
 from mutex_ai.policy import Limits
 from mutex_ai.safety import Controls
+from tests.support.worker import WorkerCase
 
 
 def p95(samples):

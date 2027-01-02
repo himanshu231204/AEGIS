@@ -12,13 +12,13 @@ from pathlib import Path
 from unittest import mock
 
 from google.adk.agents import LlmAgent
-from test_safety import FakeAuthority, LocalModel
 
 from mutex_ai.contracts.models import REGISTRY
 from mutex_ai.contracts.tools import TOOLS
 from mutex_ai.factory import create
 from mutex_ai.paths import PACKAGE
 from mutex_ai.registry import RegistryError, validate_registry
+from tests.mutex_ai.test_safety import FakeAuthority, LocalModel
 
 
 def role(entries, code):
