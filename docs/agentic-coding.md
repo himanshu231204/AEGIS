@@ -28,13 +28,17 @@ Both assistants have matching instructions for these skills.
 | `/update-docs` | Update the handbook, changelog fragment and supported-behavior claims. |
 | `/prepare-release` | Check a requested release candidate without publishing or tagging it. |
 
+## Spec-driven development
+
+Both assistants are instructed to use the Superpowers skills on every task. Superpowers is a separate plugin that each contributor installs. It is not bundled with this repository. In Claude Code run `/plugin install superpowers@claude-plugins-official`. Specs and plans are kept in [.superpowers](../.superpowers/README.md). Its scratch folders are ignored because they can hold local session tokens.
+
 ## Specialist reviewers
 
 Both directories expose three read-only reviewers: architecture-reviewer, security-reviewer and test-reviewer. They inspect supplied files and evidence, return findings with locations, and report their coverage limits. Claude reviewers have Read, Grep and Glob tools; Antigravity reviewers are configured with file reading and parent messaging only, with command execution off. They are contributor tools, not new runtime roles.
 
 ## Permissions and local customization
 
-The project Claude settings ask for confirmation on common push, tagging, publication and destructive commands, and deny direct Read/Edit access to common private configuration and key files (including `.env.example` due to the conservative wildcard). Use the public [configuration reference](configuration-reference.md) instead. No broad shell permissions, automatic hooks or external MCP servers are configured. The project rules prohibit live-system security actions from coding sessions.
+The project Claude settings deny direct Read/Edit access to common private configuration and key files (including `.env.example` due to the conservative wildcard). Use the public [configuration reference](configuration-reference.md) instead. They define no ask rules, so each contributor's permission mode and personal rules decide whether push, tagging, publication and destructive commands prompt first. No broad shell permissions, automatic hooks or external MCP servers are configured. The project rules prohibit live-system security actions from coding sessions.
 
 These settings are guardrails for supported assistant tools, not a sandbox or complete shell-level enforcement mechanism. Local or managed settings, shell commands, scripts and external tools may behave differently. Verify effective permissions in the assistant before use, keep operational credentials outside the workspace, and work in a disposable development environment. Review and approve tool calls consciously. Do not put secrets in skills, rules or agent prompts.
 

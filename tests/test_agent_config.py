@@ -56,7 +56,7 @@ class AgentConfigTests(unittest.TestCase):
         settings["permissions"]["allow"] = ["Bash"]
         path.write_text(json.dumps(settings))
         self.assertTrue(
-            any("expected deny and ask" in error for error in check(self.root))
+            any("expected deny rules only" in error for error in check(self.root))
         )
 
     def test_removed_private_path_rule(self):

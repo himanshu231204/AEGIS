@@ -10,6 +10,13 @@
 
 Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imports this file. See docs/agentic-coding.md for setup and reviewer boundaries. Run make agent-config after changes to coding-assistant configuration. Keep personal overrides out of Git. Shared VS Code configuration lives in .vscode/; keep it offline by default, run make ide-config after changes, and follow docs/vscode.md.
 
+## Superpowers workflow
+
+- Use the Superpowers skills on every task. Start with using-superpowers, then load each skill that applies before acting: brainstorming for new behavior, systematic-debugging for bugs, test-driven-development for code and verification-before-completion before reporting success.
+- Save specs in .superpowers/specs/ and plans in .superpowers/plans/, not the skills' default docs/superpowers/. See .superpowers/README.md.
+- This file takes precedence over any skill. A skill never authorizes a commit, push, release or access to live systems.
+- If the skills are not installed, say so and follow the same spec, plan, test and verify steps by hand.
+
 ## Architecture and safety
 
 - docs/agent-registry.json owns role IDs, instructions mapping, tools, session keys and delegates. Keep the 13 operations roles separate from the four lab roles. Check the matching SQL seed, model profiles and instruction files when changing the registry.
