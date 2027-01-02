@@ -42,7 +42,7 @@ Both directories expose three read-only reviewers: architecture-reviewer, securi
 
 ## Permissions and local customization
 
-The project Claude settings deny direct Read/Edit access to common private configuration and key files (including `.env.example` due to the conservative wildcard). Use the public [configuration reference](configuration-reference.md) instead. They define no ask rules, so each contributor's permission mode and personal rules decide whether push, tagging, publication and destructive commands prompt first. No broad shell permissions, automatic hooks or external MCP servers are configured. The project rules prohibit live-system security actions from coding sessions.
+The project Claude settings are empty. They do not block access to private files such as `.env`, `.mutex-ai/` or keys, so add deny rules to your personal settings if you want that protection. Use the public [configuration reference](configuration-reference.md) instead of reading private configuration. Each contributor's permission mode and personal rules decide whether push, tagging, publication and destructive commands prompt first. No broad shell permissions, automatic hooks or external MCP servers are configured. The project rules prohibit live-system security actions from coding sessions.
 
 These settings are guardrails for supported assistant tools, not a sandbox or complete shell-level enforcement mechanism. Local or managed settings, shell commands, scripts and external tools may behave differently. Verify effective permissions in the assistant before use, keep operational credentials outside the workspace, and work in a disposable development environment. Review and approve tool calls consciously. Do not put secrets in skills, rules or agent prompts.
 

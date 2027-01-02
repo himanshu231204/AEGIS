@@ -1,0 +1,1 @@
+The shared Claude Code settings are now empty and no longer block reading or editing private files such as `.env` and keys. To keep those rules, add them to your own `.claude/settings.local.json`. (@himanshu231204)
