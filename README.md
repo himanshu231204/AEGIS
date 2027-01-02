@@ -149,7 +149,7 @@ The [engineering handbook](docs/README.md) indexes all design, implementation an
 | Runtime controls | [Agent safety](docs/agent-safety.md) · [Policy](docs/policy.md) · [Supervisor](docs/supervisor.md) · [Distributed execution](docs/distributed-execution.md) |
 | Intelligence and evaluation | [Model routing](docs/model-routing.md) · [Decision harness](docs/decision-harness.md) · [Callback benchmark](docs/callback-benchmark.md) |
 | Security and operations | [Integration guide](docs/integration-guide.md) · [Threat model](docs/threat-model.md) · [Deployment](docs/deployment.md) · [Incident response](docs/incident-response.md) · [Recovery](docs/disaster-recovery.md) |
-| Engineering | [Development](docs/development.md) · [Governance](docs/governance.md) · [Release gates](docs/production-readiness.md) · [Changelog](CHANGELOG.md) |
+| Engineering | [Development](docs/development.md) · [Governance](docs/governance.md) · [Release gates](docs/production-readiness.md) · [Releasing](RELEASE.md) · [Changelog](CHANGELOG.md) |
 
 ## Roadmap
 

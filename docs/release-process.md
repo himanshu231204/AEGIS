@@ -1,10 +1,10 @@
 # Release process
 
-The project is unreleased. A milestone, successful build or package version does not establish production support. See the [changelog](../CHANGELOG.md) and [security policy](../SECURITY.md).
+The project is unreleased. A milestone, successful build or package version does not establish production support. See the [changelog](../CHANGELOG.md) and [security policy](../SECURITY.md). For versioning rules and the commands to run, use [RELEASE.md](../RELEASE.md).
 
 ## Candidate procedure
 
-1. The release lead selects a reviewed commit and records the intended scope, support window and previous verified revision. Use major versions for breaking changes, minor for compatible features and patch for compatible fixes. Mark prereleases explicitly. Document breaking changes even before 1.0.
+1. The release lead selects a reviewed commit and records the intended scope, support window and previous verified revision. Choose the version with the [versioning rules](../RELEASE.md#versioning-rules). Document breaking changes even before 1.0.
 2. Review ADK and A2A compatibility, contract diffs, client upgrade order, database compatibility and rollback limits. Check that the [changelog entries](../changelog.d/README.md) cover every operator-visible change.
 3. From a clean checkout execute the [test matrix](testing-strategy.md). Attach CI run, commit, dependency lock digest, migration ledger, sanitized results and any skipped tests.
 4. Build immutable artifacts once. Produce a [dependency inventory](dependency-security.md), provenance and signatures. A second reviewer verifies the digest and signer independently. The release workflow builds the package and attaches PyPI attestations. The dependency inventory and independent verification remain manual.
