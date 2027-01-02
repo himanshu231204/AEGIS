@@ -165,10 +165,12 @@ def catalog(agent):
             Tool(
                 name=name,
                 description=desc,
-                inputSchema=req.model_json_schema(),
-                outputSchema=res.model_json_schema(),
+                input_schema=req.model_json_schema(),
+                output_schema=res.model_json_schema(),
                 annotations=ToolAnnotations(
-                    readOnlyHint=not write, destructiveHint=False, openWorldHint=False
+                    read_only_hint=not write,
+                    destructive_hint=False,
+                    open_world_hint=False,
                 ),
             )
         )

@@ -246,7 +246,7 @@ class PolicyTests(DatabaseCase):
                         {"assetRef": resource, "limit": 1, "cursor": None},
                     )
                     if resource == "assigned":
-                        self.assertFalse(asyncio.run(req).isError)
+                        self.assertFalse(asyncio.run(req).is_error)
                     else:
                         with self.assertRaises(Failure):
                             asyncio.run(req)

@@ -165,8 +165,8 @@ class ConnectorTests(WorkerCase):
                     {"assetRef": str(self.asset), "cursor": None, "limit": 10},
                 )
             )
-            self.assertFalse(result.isError, result.content)
-            content = result.structuredContent
+            self.assertFalse(result.is_error, result.content)
+            content = result.structured_content
             self.assertEqual(
                 [o["evidenceRef"] for o in content["observations"]],
                 content["evidenceRefs"],

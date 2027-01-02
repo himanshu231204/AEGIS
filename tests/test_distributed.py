@@ -276,7 +276,7 @@ class DistributedTests(WorkerCase):
         )
         for _ in range(2):
             self.assertEqual(
-                asyncio.run(gw.call(signed, name, data)).structuredContent, result
+                asyncio.run(gw.call(signed, name, data)).structured_content, result
             )
 
     def test_fixture_publication(self):

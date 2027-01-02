@@ -4,6 +4,8 @@
 
 **Baseline 1 · PostgreSQL 17.** Two independent databases share a migration, never a connection or foreign key. Use separate deployments, network boundaries, encryption keys, backups and credentials. The operations side owns real tenant IDs. Lab tenants use independent synthetic identities.
 
+Dependabot proposes PostgreSQL 17 minor releases only. A major upgrade is a planned change: PostgreSQL 18 and later images store data under `/var/lib/postgresql/MAJOR/docker`, so the volume mounts in `compose.yaml` must move to `/var/lib/postgresql`, and existing data needs `pg_upgrade` or a dump and restore. Update the CI and guide image tags and run the full integration suite in the same change.
+
 | Install | Tables | Agent registry |
 | --- | --- | --- |
 | [Common](../db/001_common.sql) + [operations](../db/002_operations.sql) | 20 shared definitions + 19 operations tables | C0, B0–B5, P0–P5 |
