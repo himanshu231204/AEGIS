@@ -15,14 +15,14 @@ For contributors using Visual Studio Code, see the [VS Code setup](vscode.md).
 
 ## Google ADK coding skills
 
-From a trusted checkout, preview the installer, then run setup to install the Agents CLI and its ADK development skills for detected coding assistants:
+Install Git and Node.js, which provides `npx`, first. Without `npx`, setup copies the skills to a folder that Claude Code does not read. From a trusted checkout, preview the installer, then run setup to install the Agents CLI and its ADK development skills for detected coding assistants:
 
 ```sh
 uvx google-agents-cli setup --dry-run
 uvx google-agents-cli setup
 ```
 
-The default skill installation is user-wide. To scope the skills to this checkout and skip credential checks, use `uvx google-agents-cli setup --workspace --skip-auth`. Keep generated personal settings and installed third-party skills out of your pull request. Open your coding assistant in the repository and use the installed `google-agents-cli-workflow` skill for ADK development. Follow the repository's guarded factory, routing and offline testing rules when applying its guidance. See the [ADK setup guide](https://adk.dev/setup.md).
+Keep the default user-wide installation. Do not use `--workspace`: it adds skills to this checkout, and `make agent-config` and `make check` reject any skill that is not part of the project. Add `--skip-auth` to skip the credential checks. Keep generated personal settings out of your pull request. Open your coding assistant in the repository and use the installed `google-agents-cli-workflow` skill for ADK development. Follow the repository's guarded factory, routing and offline testing rules when applying its guidance. See the [ADK setup guide](https://adk.dev/setup.md).
 
 ## Available skills
 
