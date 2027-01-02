@@ -32,7 +32,8 @@ The model may choose among its own read tools. Only workflow agents dispatch oth
 
 - malformed JSON, a key repeated within an object, or a file without an `agents` list
 - an empty list
-- missing, malformed or extra fields
+- missing, malformed, blank or extra fields
+- session keys other than lowercase letters, digits and underscores, starting with a letter, which rules out `app:` and `user:` state
 - duplicate role IDs or skills, and repeated tools, session keys or delegates within a role
 - unknown tools and delegates
 - cross-zone edges and delegation cycles

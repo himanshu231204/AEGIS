@@ -112,6 +112,33 @@ STRUCTURE_CASES = {
         "registry role B1: tools is invalid",
     ),
     "invalid list item": (add("B1", "tools", 7), "registry role B1: tools is invalid"),
+    "blank skill": (put("B1", "skill", "  "), "registry role B1: skill is invalid"),
+    "blank input": (put("B1", "input", "  "), "registry role B1: input is invalid"),
+    "blank output": (put("B1", "output", "  "), "registry role B1: output is invalid"),
+    "blank session key": (
+        add("B1", "session_keys", " "),
+        "registry role B1: session_keys is invalid",
+    ),
+    "shared app session key": (
+        add("B1", "session_keys", "app:notes"),
+        "registry role B1: session_keys is invalid",
+    ),
+    "shared user session key": (
+        add("B1", "session_keys", "user:notes"),
+        "registry role B1: session_keys is invalid",
+    ),
+    "session key with a trailing newline": (
+        add("B1", "session_keys", "notes\n"),
+        "registry role B1: session_keys is invalid",
+    ),
+    "session key starting with a digit": (
+        add("B1", "session_keys", "1_notes"),
+        "registry role B1: session_keys is invalid",
+    ),
+    "session key in capitals": (
+        add("B1", "session_keys", "Notes"),
+        "registry role B1: session_keys is invalid",
+    ),
     # Entries 0 and 1 are C0 and B0. Checking rule by rule would report entry 1.
     "lowest entry first": (
         both(put("C0", "zone", "prod"), put_at(1, None)),

@@ -12,7 +12,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 ID = r"^[A-Z][0-9]$"
 ROOTS = {"C0": "operations", "R0": "lab"}
 PROBLEMS = {"missing": "is missing", "extra_forbidden": "is not allowed"}
-Text = Annotated[str, Field(min_length=1)]
+Text = Annotated[str, Field(pattern=r"\S")]
+# No prefix, because ADK shares app: and user: state between sessions.
+SessionKey = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
 class RegistryError(ValueError):
@@ -31,7 +33,7 @@ class Role(BaseModel):
     zone: Literal["operations", "lab"]
     skill: Text
     tools: list[Text]
-    session_keys: list[Text]
+    session_keys: list[SessionKey]
     input: Text
     output: Text
     delegates: list[Text]
