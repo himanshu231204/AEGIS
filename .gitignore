@@ -23,7 +23,13 @@ site/data/
 *.sql.gz
 *.dump
 .idea/
-.vscode/
+# Only the reviewed shared IDE configuration is tracked.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/offline.env
 .DS_Store
 
 # Local coding-assistant preferences

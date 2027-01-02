@@ -8,7 +8,7 @@
 
 ## Coding assistants
 
-Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imports this file. See docs/agentic-coding.md for setup and reviewer boundaries. Run make agent-config after changes to coding-assistant configuration. Keep personal overrides out of Git.
+Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imports this file. See docs/agentic-coding.md for setup and reviewer boundaries. Run make agent-config after changes to coding-assistant configuration. Keep personal overrides out of Git. Shared VS Code configuration lives in .vscode/; keep it offline by default, run make ide-config after changes, and follow docs/vscode.md.
 
 ## Architecture and safety
 
