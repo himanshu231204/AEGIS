@@ -1,1 +1,1 @@
-- Added an interactive 64-second pure-vector architecture and integration explainer player (`site/explainer.html`) and an integration flow overview section with handbook links to the GitHub Pages site (`site/index.html`, `site/styles.css`, `site/app.js`).
+Added an interactive 64-second pure-vector architecture and integration explainer player (`site/explainer.html`) and an integration flow overview section with handbook links to the GitHub Pages site (`site/index.html`, `site/styles.css`, `site/app.js`). (@himanshu231204)
