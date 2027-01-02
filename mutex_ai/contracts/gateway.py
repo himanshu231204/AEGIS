@@ -129,7 +129,7 @@ class Gateway:
 
     async def call(self, token, name, args):
         # The transport maps Failure to HTTP or JSON-RPC. Only execution
-        # failures become isError tool results.
+        # failures become is_error tool results.
         g = self.authenticate(token, "mcp")
         a = AGENTS.get(g.sub)
         if not a or a["zone"] != self.zone or name not in a["tools"]:
@@ -153,13 +153,13 @@ class Gateway:
                 self.check, g, "tool:" + name, {"validatedOutput": out}
             )
             return CallToolResult(
-                structuredContent=out,
+                structured_content=out,
                 content=[TextContent(type="text", text=json.dumps(out))],
             )
         except Exception as e:  # noqa: BLE001 - sanitize adapter failures at the trust boundary
             status = e.status if isinstance(e, Failure) else 500
             return CallToolResult(
-                isError=True,
+                is_error=True,
                 content=[
                     TextContent(type="text", text=problem(status).model_dump_json())
                 ],

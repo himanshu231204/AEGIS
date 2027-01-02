@@ -1,0 +1,1 @@
+Upgraded FastAPI to 0.170.4, Pydantic to 2.14.4, HTTPX to 0.29.0 and the MCP SDK to 2.4.1. The generated contracts are unchanged, but Python code that reads MCP results must use `is_error` and `structured_content`. (@himanshu231204)

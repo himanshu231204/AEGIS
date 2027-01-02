@@ -15,3 +15,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # A major PostgreSQL upgrade needs a planned data migration. See docs/database.md.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]

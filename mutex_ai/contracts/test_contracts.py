@@ -119,8 +119,8 @@ class Contracts(unittest.TestCase):
             for name, (_, req, res, _) in TOOLS.items():
                 if name in a["tools"]:
                     result = asyncio.run(gw.call(t, name, sample(req)))
-                    self.assertFalse(result.isError, name)
-                    res.model_validate(result.structuredContent)
+                    self.assertFalse(result.is_error, name)
+                    res.model_validate(result.structured_content)
                 else:
                     with self.assertRaises(Failure) as error:
                         asyncio.run(gw.call(t, name, {}))
@@ -146,7 +146,7 @@ class Contracts(unittest.TestCase):
         t = self.token("C0", "operations", "mcp", "tool:case.snapshot")
         with self.assertRaises(Failure):
             asyncio.run(gw.call(t, "case.snapshot", {"tenant": "x"}))
-        self.assertTrue(asyncio.run(gw.call(t, "case.snapshot", {})).isError)
+        self.assertTrue(asyncio.run(gw.call(t, "case.snapshot", {})).is_error)
 
     def test_profile(self):
         for z, g in self.gates.items():

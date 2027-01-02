@@ -13,7 +13,7 @@ def export(folder):
     for zone in ("operations", "lab"):
         app = create_app(Gateway(zone, "offline", "", None))
         tools = {
-            t.name: t.model_dump(mode="json", exclude_none=True)
+            t.name: t.model_dump(mode="json", by_alias=True, exclude_none=True)
             for a, r in AGENTS.items()
             if r["zone"] == zone
             for t in catalog(a)
