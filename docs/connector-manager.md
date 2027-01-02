@@ -4,6 +4,8 @@
 
 Stage 1 accepts signed sign-in batches from a local export mounted read-only. An existing identity service or approved exporter produces the file. No live provider account is configured. This deterministic service runs outside the 17-agent roster. Google ADK and A2A remain mandatory for the subsequent C0 → B0 → B1 investigation.
 
+For an adopter walkthrough and disposable test procedure, see the [integration guide](integration-guide.md).
+
 ## Ownership and enrollment
 
 Use the operations database with [tenant-scoped policy transactions](policy.md) and the existing [inventory and evidence tables](../db/002_operations.sql). No new migration is needed. Use a non-owner database role without BYPASSRLS. Keep agent identities separate from collector credentials.

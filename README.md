@@ -18,7 +18,7 @@ Open-source, agentic cybersecurity for evidence-driven investigation, remediatio
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](docs/database.md)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2D8A65)](CONTRIBUTING.md)
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Documentation](#documentation) · [Roadmap](#roadmap) · [Contribute](#contributing)
+[Quick start](#quick-start) · [Integration guide](docs/integration-guide.md) · [Architecture](#architecture) · [Documentation](#documentation) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
 </div>
 
@@ -141,7 +141,7 @@ The [engineering handbook](docs/README.md) indexes all design, implementation an
 | State and communication | [Database](docs/database.md) · [ERD](docs/erd.md) · [Context and memory](docs/context-memory.md) · [A2A](docs/a2a.md) · [API/MCP](docs/api.md) |
 | Runtime controls | [Agent safety](docs/agent-safety.md) · [Policy](docs/policy.md) · [Supervisor](docs/supervisor.md) · [Distributed execution](docs/distributed-execution.md) |
 | Intelligence and evaluation | [Model routing](docs/model-routing.md) · [Decision harness](docs/decision-harness.md) · [Callback benchmark](docs/callback-benchmark.md) |
-| Security and operations | [Threat model](docs/threat-model.md) · [Deployment](docs/deployment.md) · [Incident response](docs/incident-response.md) · [Recovery](docs/disaster-recovery.md) |
+| Security and operations | [Integration guide](docs/integration-guide.md) · [Threat model](docs/threat-model.md) · [Deployment](docs/deployment.md) · [Incident response](docs/incident-response.md) · [Recovery](docs/disaster-recovery.md) |
 | Engineering | [Development](docs/development.md) · [Governance](docs/governance.md) · [Release gates](docs/production-readiness.md) · [Changelog](CHANGELOG.md) |
 
 ## Roadmap

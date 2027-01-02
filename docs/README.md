@@ -47,6 +47,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 
 ## Operations and security
 
+- [Integrating AEGIS with your infrastructure](integration-guide.md)
 - [Configuration reference](configuration-reference.md)
 - [Deployment guide](deployment.md)
 - [Threat model](threat-model.md)
