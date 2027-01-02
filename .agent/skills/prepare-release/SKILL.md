@@ -10,4 +10,4 @@ description: >-
 2. Review release blockers, version metadata and lockfile consistency, and changelog fragments. Follow the documented towncrier procedure for reviewed release notes.
 3. Run make check, make smoke, make package and the required integration and audit gates. Use a disposable database. Do not bypass failures or claim skipped checks are passed.
 4. Inspect the built package contents, installation check, version and dependency metadata. Document any limitations, unresolved gates and Trusted Publishing prerequisites.
-5. Return the candidate version, evidence and next steps. Creating a tag, merging a release/ pull request (which creates the tag and starts publishing), pushing a release and uploading to PyPI require separate explicit authorization.
+5. Return the candidate version, evidence and next steps. Creating a tag, pushing a release and uploading to PyPI require separate explicit authorization.

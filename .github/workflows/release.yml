@@ -4,8 +4,6 @@ name: release
 on:
   push:
     tags: ["v*"]
-  # Started by tag-release.yml on a tag. Any other ref fails the version check.
-  workflow_dispatch:
 
 permissions: {}
 
@@ -30,6 +28,8 @@ jobs:
           fetch-depth: 0
       - name: Require a commit that is on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Require release notes before anything is published
+        run: python3 scripts/release_notes.py "${GITHUB_REF_NAME#v}"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.15"

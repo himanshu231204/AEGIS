@@ -1,1 +1,1 @@
-Merging a `release/VERSION` pull request now creates the tag and starts the release. The tag and the GitHub Release include the changelog notes. Uploading to PyPI still needs approval. (@himanshu231204)
+GitHub Releases now start with the changelog notes for the version, and `scripts/release_notes.py` prints the same notes for the tag message. Pushing a `v*` tag still starts the release. (@himanshu231204)

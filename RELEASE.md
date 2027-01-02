@@ -100,29 +100,33 @@ Also run `make integration` against a [disposable database](DEVELOPMENT.md#run-t
 
 ### 3. Merge
 
-Open a pull request from `release/0.2.0` into `main`. Include the version, scope, breaking changes, upgrade steps and known limits. Check `make package` and the release notes before merging, because the merge creates the tag. Merge when `verify` and the security checks pass. Branches that start with `release/` do not need a changelog entry.
+Open a pull request from `release/0.2.0` into `main`. Include the version, scope, breaking changes, upgrade steps and known limits. Merge when `verify` and the security checks pass. Branches that start with `release/` do not need a changelog entry.
 
-### 4. Approve
+### 4. Tag
 
-Merging the pull request starts the release, so only an authorized maintainer does this. The [tag workflow](.github/workflows/tag-release.yml) checks that the branch is named `release/` followed by the exact version, creates the tag on the merge commit with the release notes as its message, and starts the [release workflow](.github/workflows/release.yml), which:
-
-1. Runs all CI jobs, including the database tests
-2. Confirms that the commit is on `main` and the tag matches the version
-3. Waits for approval of the `pypi` environment
-4. Uploads to PyPI, then creates the GitHub Release with the release notes and checksums
-
-To approve, open the run in the Actions tab, select **Review deployments**, tick `pypi` and approve. This cannot be undone. Cancel the run instead if anything looks wrong.
-
-It marks every version with a suffix as a prerelease.
-
-If the tag workflow is unavailable, tag the merge commit by hand. Pushing the tag starts the same release workflow.
+Pushing the tag starts the release, so only an authorized maintainer does this. The tag message holds the release notes.
 
 ```bash
 git switch main
 git pull --ff-only
-git tag -a v0.2.0 -m "mutex-ai 0.2.0"
+mkdir -p dist
+uv run --locked python scripts/release_notes.py 0.2.0 > dist/notes.md
+git tag -a v0.2.0 --cleanup=whitespace -F dist/notes.md
 git push origin v0.2.0
 ```
+
+Keep `--cleanup=whitespace`. Without it Git removes the headings, because they start with `#`. Tag the merged release commit. If other changes reached `main` after it, add that commit's ID to the end of the `git tag` command.
+
+The [release workflow](.github/workflows/release.yml) then does the rest:
+
+1. Runs all CI jobs, including the database tests
+2. Confirms that the commit is on `main`, the tag matches the version and the release notes exist
+3. Waits for approval of the `pypi` environment, if it requires one
+4. Uploads to PyPI, then creates the GitHub Release with the release notes and checksums
+
+To approve, open the run in the Actions tab, select **Review deployments**, tick `pypi` and approve. An upload cannot be undone.
+
+It marks every version with a suffix as a prerelease.
 
 ### 5. Verify
 
@@ -140,7 +144,6 @@ Compare the files on PyPI with `SHA256SUMS` from the GitHub Release. Ask users t
 
 | Problem | Do this |
 | --- | --- |
-| The tag workflow failed | For a temporary fault, rerun it. If the branch name or version was wrong, fix it in a new `release/` pull request |
 | The workflow failed before the PyPI upload | For a temporary fault, rerun the failed jobs. If the code must change and nothing was published, delete the tag, fix it in a pull request and tag the new commit |
 | PyPI has the files but the GitHub Release failed | Rerun only the failed `github-release` job |
 | The published version is broken | Yank it on PyPI, then fix it and release the next version. Do not delete it |

@@ -32,10 +32,8 @@ The [release workflow](../.github/workflows/release.yml) uses PyPI trusted publi
 
 1. Creates a `release/` branch, sets the version in pyproject.toml and runs `uv lock`. A version can never be uploaded twice.
 2. Runs `uv run --locked towncrier build --yes --version VERSION`. This moves the entries from `changelog.d` into a dated section of CHANGELOG.md and deletes the entry files. Skip this step for a `.dev` snapshot, so the entries stay pending for the first real release.
-3. Reviews the new section, adds a short summary if users must act, and merges the `release/VERSION` branch with passing CI. This is the decision to release.
-4. Approves the upload when the release workflow pauses for the `pypi` environment.
-
-After the merge, the [tag workflow](../.github/workflows/tag-release.yml) checks that the branch name matches the version, creates the tag `v` followed by that version with the changelog section as its message, and starts the release workflow. It ignores forks and never moves an existing tag.
+3. Reviews the new section, adds a short summary if users must act, and merges the branch with passing CI.
+4. Creates the tag `v` followed by that exact version on the merged main commit, with the changelog section as its message, and pushes it. This starts the release workflow. See the [commands](../RELEASE.md#4-tag).
 
 The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the changelog section, the same files and their SHA-256 checksums. Add required reviewers to the `pypi` GitHub environment to approve each upload.
 
