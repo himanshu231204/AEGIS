@@ -5,7 +5,19 @@ from typing import Annotated, Literal
 from mcp.types import Tool, ToolAnnotations
 from pydantic import Field
 
-from .models import AGENTS, Count, Counts, Outcome, Positive, Ref, Refs, Time, record
+from ..registry import validate_registry
+from .models import (
+    AGENTS,
+    REGISTRY,
+    Count,
+    Counts,
+    Outcome,
+    Positive,
+    Ref,
+    Refs,
+    Time,
+    record,
+)
 
 TOOLS = {}
 # Normalized facts only. Connectors must never place provider free text in kind.
@@ -155,6 +167,10 @@ tool(
     {"traceRef": Ref, "rubricRef": Ref},
     {"outcome": Outcome, "checkCodes": Refs},
 )
+
+# Stop the import if a role names an unknown tool. models.py cannot check this
+# because this module imports it.
+validate_registry(REGISTRY, TOOLS)
 
 
 def catalog(agent):

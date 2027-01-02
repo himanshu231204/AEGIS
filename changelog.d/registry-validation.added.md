@@ -1,0 +1,1 @@
+Services now refuse to start when the role registry has duplicate roles or skills, unknown tools, delegation cycles, cross-zone edges, LLM roles with delegates, repeated JSON keys or malformed entries. Where one can be identified, the error names the role or entry to correct. (#10) (@himanshu231204)

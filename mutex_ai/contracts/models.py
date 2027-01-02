@@ -1,6 +1,5 @@
 """Versioned mutex-ai application data, not A2A transport envelopes."""
 
-import json
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
@@ -14,9 +13,10 @@ from pydantic import (
 )
 
 from ..paths import DATA
+from ..registry import load_registry, validate_registry
 
-REGISTRY = json.loads((DATA / "docs/agent-registry.json").read_text())["agents"]
-AGENTS = {a["id"]: a for a in REGISTRY}
+REGISTRY = load_registry(DATA / "docs/agent-registry.json")
+AGENTS = validate_registry(REGISTRY)
 Ref = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
 Refs = Annotated[list[Ref], Field(max_length=100)]
 Note = Annotated[str, Field(min_length=1, max_length=512)]
