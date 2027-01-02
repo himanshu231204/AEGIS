@@ -50,22 +50,11 @@ class AgentConfigTests(unittest.TestCase):
             any("reviewer must be read-only" in error for error in check(self.root))
         )
 
-    def test_cannot_preapprove_tools(self):
+    def test_cannot_share_permissions(self):
         path = self.root / ".claude/settings.json"
-        settings = json.loads(path.read_text())
-        settings["permissions"]["allow"] = ["Bash"]
-        path.write_text(json.dumps(settings))
+        path.write_text(json.dumps({"permissions": {"allow": ["Bash"]}}))
         self.assertTrue(
-            any("expected deny rules only" in error for error in check(self.root))
-        )
-
-    def test_removed_private_path_rule(self):
-        path = self.root / ".claude/settings.json"
-        settings = json.loads(path.read_text())
-        settings["permissions"]["deny"].remove("Read(./.env)")
-        path.write_text(json.dumps(settings))
-        self.assertTrue(
-            any("invalid deny rules" in error for error in check(self.root))
+            any("expected an empty object" in error for error in check(self.root))
         )
 
     def test_malformed_settings(self):

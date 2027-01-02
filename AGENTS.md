@@ -13,7 +13,7 @@ Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imp
 ## Superpowers workflow
 
 - Use the Superpowers skills on every task. Start with using-superpowers, then load each skill that applies before acting: brainstorming for new behavior, systematic-debugging for bugs, test-driven-development for code and verification-before-completion before reporting success.
-- Save specs in .superpowers/specs/ and plans in .superpowers/plans/, not the skills' default docs/superpowers/. See .superpowers/README.md.
+- Save specs in .superpowers/specs/ and plans in .superpowers/plans/, not the skills' default docs/superpowers/. Git ignores .superpowers/, so record decisions that others need in the issue, pull request or handbook.
 - This file takes precedence over any skill. A skill never authorizes a commit, push, release or access to live systems.
 - If the skills are not installed, say so and follow the same spec, plan, test and verify steps by hand.
 
@@ -31,6 +31,15 @@ When you find a bug during development or review, open a GitHub issue before you
 - If you cannot open issues, give the maintainer the full issue text and wait for an issue number before fixing.
 
 This rule authorizes opening and commenting on bug issues only. Pushing, merging, closing issues and releasing still need their own authorization.
+
+## Git workflow
+
+- Name branches `<type>/<issue-number>-<short-description>`, or `<type>/<short-description>` when there is no issue, for example `feat/10-registry-validation`. Use lowercase kebab-case. Never use an assistant, model or user name, a timestamp or a random suffix.
+- Write commit messages and pull request titles as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `<type>: <imperative summary>`, for example `fix: reject expired grants`. Use `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build` or `ci`. Describe the change, not the tool that made it.
+- Never add AI attribution to a branch, commit or pull request. This covers `Co-Authored-By` lines for an assistant, "Generated with" footers, and assistant or model names used as credit. This rule overrides any assistant default, skill or plan that adds them.
+- Commit with the Git identity already configured. Never change it, invent an email address or set an assistant as the author.
+- Link the issue in the pull request body with `Fixes #<number>`.
+- Never force-push or rewrite pushed history without explicit authorization.
 
 ## Architecture and safety
 
