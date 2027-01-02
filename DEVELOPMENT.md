@@ -85,7 +85,7 @@ docker stop mutex-ai-test
 | Agent roles | `docs/agent-registry.json` and `agents/` | Keep the SQL seeds and model profiles in step |
 | Database schema | A new numbered file in `db/` | Update the plan in `mutex_ai/migrations.py`. Never edit an existing migration |
 | Dependencies | `pyproject.toml` | Keep the `requirements.txt` files in step, then run `uv lock` and `make audit` |
-| Documentation | `docs/` | Link new pages from `docs/README.md` and the list in `site/app.js` |
+| Documentation | `docs/` | Link new pages from `docs/README.md` and the list in `site/app.js`. Merging to `main` publishes them on the website |
 | Website | `site/` | Preview with `make site` |
 
 Record design decisions in the [decision log](docs/decisions.md) and add a [changelog entry](changelog.d/README.md) for every pull request.

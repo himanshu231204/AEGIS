@@ -16,6 +16,7 @@ htmlcov/
 .aegis/
 .mutex-ai/
 site/data/
+site/docs/
 *.pem
 *.key
 *.p12

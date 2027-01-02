@@ -26,6 +26,18 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+)")
 
 
+def add_anchor(label: str, anchors: set[str]) -> str:
+    """Record and return the unique GitHub-style anchor for a heading."""
+    slug = re.sub(r"[^\w -]", "", label.strip().lower()).replace(" ", "-")
+    anchor = slug
+    suffix = 0
+    while anchor in anchors:
+        suffix += 1
+        anchor = f"{slug}-{suffix}"
+    anchors.add(anchor)
+    return anchor
+
+
 def parse(name: str, content: str, errors: list[str]):
     anchors = set()
     links = []
@@ -44,13 +56,7 @@ def parse(name: str, content: str, errors: list[str]):
         if match := HEADING.match(line):
             titles += match[1] == "#"
             label = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", match[2])
-            slug = re.sub(r"[^\w -]", "", label.strip().lower()).replace(" ", "-")
-            anchor = slug
-            suffix = 0
-            while anchor in anchors:
-                suffix += 1
-                anchor = f"{slug}-{suffix}"
-            anchors.add(anchor)
+            add_anchor(label, anchors)
         line = re.sub(r"(`+).*?\1", "", line)
         links.extend((number, m[1]) for m in LINK.finditer(line))
         if match := REFERENCE.match(line):
