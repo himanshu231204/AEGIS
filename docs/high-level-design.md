@@ -1,11 +1,11 @@
-# AEGIS high-level design
+# mutex-ai high-level design
 
 **Revision 1 · Proposed · 1 January 2027**  
 [Overview](../README.md) · [Component notes](architecture.md) · [Runbooks](operations.md) · [Decisions](decisions.md) · [Delivery plan](roadmap.md)
 
 ## 1. Purpose and boundaries
 
-AEGIS helps an operator answer three questions during a shift. Which assets are visible? Which findings require action now? What evidence shows that a change worked?
+mutex-ai helps an operator answer three questions during a shift. Which assets are visible? Which findings require action now? What evidence shows that a change worked?
 
 The design covers authorized production environments, including Linux and Windows, enterprise identity, web applications and APIs, AWS, Azure, Google Cloud, Docker and Kubernetes. It starts with fresh telemetry from enrolled systems. Existing reports are optional. Coverage depends on source configuration and cannot prove that every weakness has been found.
 
@@ -34,7 +34,7 @@ flowchart TD
     G --> L[Audit and notifications]
 ```
 
-The local firewall, WAF, endpoint controls and identity provider keep enforcing their existing rules independently. Model latency is outside the request path. AEGIS can coordinate later responses only when the operator enables them.
+The local firewall, WAF, endpoint controls and identity provider keep enforcing their existing rules independently. Model latency is outside the request path. mutex-ai can coordinate later responses only when the operator enables them.
 
 ## 3. Deployment and trust boundaries
 

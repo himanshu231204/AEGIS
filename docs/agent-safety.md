@@ -1,13 +1,13 @@
 # Agent control and layered guardrails
 
-**Mandatory factory controls · Python ADK 2.17.1** · [Runtime issue #1](https://github.com/himanshu231204/AEGIS/issues/1) · [Role grants](agent-registry.json) · [API boundary](api.md) · [Graphs](graph-workflows.md)
+**Mandatory factory controls · Python ADK 2.17.1** · [Runtime issue #1](https://github.com/himanshu231204/mutex-ai/issues/1) · [Role grants](agent-registry.json) · [API boundary](api.md) · [Graphs](graph-workflows.md)
 
 ## Implemented boundary
 
-[Factory](../aegis_runtime/factory.py) · [Six plugins](../aegis_runtime/safety.py) · [Offline tests](../tests/test_safety.py)
+[Factory](../mutex_ai/factory.py) · [Six plugins](../mutex_ai/safety.py) · [Offline tests](../tests/test_safety.py)
 
 ```python
-from aegis_runtime.factory import create, guarded_runner
+from mutex_ai.factory import create, guarded_runner
 
 # Inside the trusted service's async startup function
 app = await create("B1", zone="operations", authority=authority, builder=build_role)
@@ -29,7 +29,7 @@ Authority calls require explicit True within two seconds. A guard raises a fixed
 In an isolated Python 3.12 environment from the repository root:
 
 ```bash
-python -m pip install -r aegis_runtime/requirements.txt
+python -m pip install -r mutex_ai/requirements.txt
 python -m unittest discover -s tests -p '*.py'
 python -m unittest contracts.test_contracts
 ```
@@ -80,7 +80,7 @@ Build an ADK App per role with mandatory plugins supplied by the shared factory.
 | RecoveryPlugin | on_tool_error_callback, on_model_error_callback, on_agent_error_callback, on_run_error_callback | Classify transient failures, stop denied retries and reconcile uncertain effects |
 | MetricsPlugin | after_agent_callback, after_run_callback | Emit completion markers for the audit sink. Durable decisions must already be recorded |
 
-These are AEGIS subclasses of BasePlugin. Keep request data out of shared plugin instance fields. Use invocation-scoped context and durable counters keyed by tenant, zone, revision and job. Never persist bearer tokens in ADK state.
+These are mutex-ai subclasses of BasePlugin. Keep request data out of shared plugin instance fields. Use invocation-scoped context and durable counters keyed by tenant, zone, revision and job. Never persist bearer tokens in ADK state.
 
 **Ordering matters.** For hooks that accept a replacement, the first non-None result skips remaining plugins at that hook. Return None for normal continuation. A guard must durably record its own denial before returning it. Do not place caches or retry plugins ahead of mandatory checks. Revalidate the final arguments at the gateway after any role callback. A denied model tool call is skipped without ending the run.
 
@@ -120,7 +120,7 @@ A synchronous function can continue running after its waiter times out. Track it
 
 ## Emergency stop and recovery
 
-1. An authorized operator pauses one task, tenant, zone or all AEGIS dispatch. Store the reason and advance the revocation version in a trusted service.
+1. An authorized operator pauses one task, tenant, zone or all mutex-ai dispatch. Store the reason and advance the revocation version in a trusted service.
 2. Reject new work at admission, A2A dispatch, model and tool gateways and the executor. Invalidate outstanding grants and queued retries. Keep independent infrastructure protections running.
 3. Request CancelTask for remote children and cancel local async work. Track still-running operations. Discard late results from the active workflow and preserve their audit records.
 4. Reconcile provider receipts, lease owners, outstanding spend and unresolved actions. Require explicit operator release with fresh authorization. Resume read-only first.

@@ -141,7 +141,7 @@ def main() -> int:
     }
     errors = check_handbook(pages, files)
     check_settings(
-        (ROOT / "aegis_runtime/config.py").read_text(encoding="utf-8"),
+        (ROOT / "mutex_ai/config.py").read_text(encoding="utf-8"),
         pages.get(CONFIG, ""),
         errors,
     )

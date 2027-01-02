@@ -1,20 +1,20 @@
-# Central authorization for AEGIS
+# Central authorization for mutex-ai
 
-[Service](../aegis_runtime/policy.py) · [PostgreSQL migration](../db/003_policy.sql) · [Tests](../tests/test_policy.py) · [Safety hooks](agent-safety.md)
+[Service](../mutex_ai/policy.py) · [PostgreSQL migration](../db/003_policy.sql) · [Tests](../tests/test_policy.py) · [Safety hooks](agent-safety.md)
 
 This is an internal Python service shared by ADK and the A2A/MCP gateway. PostgreSQL is the central decision store for all workers within one deployment. There is no unauthenticated admin HTTP endpoint. Run operations and lab in independent databases with different credentials.
 
 ## Integration
 
-1. Apply 001_common, the appropriate 002 migration, 003_policy, 004_supervisor and 005_effects once per database. Apply 006_cases in operations only. Seed the matching registry per tenant. Install aegis_runtime/requirements.txt. Keep the migration owner separate.
+1. Apply 001_common, the appropriate 002 migration, 003_policy, 004_supervisor and 005_effects once per database. Apply 006_cases in operations only. Seed the matching registry per tenant. Install mutex_ai/requirements.txt. Keep the migration owner separate.
 2. Assign trusted principals to roles via memberships. The task initiator needs invoke:ROLE for the receiver, for example invoke:B1. The protected admission service resolves the authenticated operator identity with policy.issue. Emergency operators require policy.stop, and recovery operators require policy.resume. Do not accept an actor UUID from request data. Do not give agents these administrative permissions or SQL credentials.
 3. Register work, revision, task and session mapping before execution. Active work states are open, active, investigating, review and verifying. Tasks must be submitted or working. The ADK user ID must match the opaque initiator subject. Keep parent tasks active during delegation. The registry and database tool grants form the maximum role permissions.
 4. Resolve allowed object IDs from trusted evidence membership, including approved output references, cursor IDs and the scope reference. Validate time windows and record contents at the source gateway. Child grants must be a subset of parent resources. References are exact matches, never wildcards. Scope generated object IDs before use. The service cannot infer ownership from arbitrary text.
 5. For supervised tenants, use the [worker adapter](supervisor.md). The direct binding example below is for tenants without scheduler limits. Bind one authority per admitted task. Pass it into the guarded factory and the gateway. The trusted builder and executor come from the deployment. No model receives a grant or signing key.
 
 ```python
-from aegis_runtime.policy import Policy, PolicyPorts, Limits
-from aegis_runtime.factory import create
+from mutex_ai.policy import Policy, PolicyPorts, Limits
+from mutex_ai.factory import create
 from contracts.gateway import Gateway
 
 policy = Policy(pool, "operations", tenant_id)

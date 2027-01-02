@@ -1,6 +1,6 @@
 # Code of conduct
 
-Everyone participating in AEGIS issues, reviews, discussions and project events should be able to contribute safely.
+Everyone participating in mutex-ai issues, reviews, discussions and project events should be able to contribute safely.
 
 Be respectful, explain technical disagreements with evidence, give credit and welcome questions. Harassment, discrimination, intimidation, unwanted sexual attention, publishing private information and unauthorized testing of other systems are unacceptable.
 

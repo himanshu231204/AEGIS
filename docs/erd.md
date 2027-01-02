@@ -1,4 +1,4 @@
-# AEGIS entity relationships
+# mutex-ai entity relationships
 
 [Database guide](database.md) · [Agent registry](agent-registry.json)
 

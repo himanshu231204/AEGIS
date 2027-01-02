@@ -1,4 +1,4 @@
-"""PostgreSQL worker coordination for trusted AEGIS services."""
+"""PostgreSQL worker coordination for trusted mutex-ai services."""
 
 import asyncio
 import logging

@@ -1,6 +1,6 @@
 # PostgreSQL callback cost
 
-[Benchmark](../tests/benchmark_callbacks.py) · [Policy service](policy.md) · [Guard implementation](../aegis_runtime/safety.py)
+[Benchmark](../tests/benchmark_callbacks.py) · [Policy service](policy.md) · [Guard implementation](../mutex_ai/safety.py)
 
 On 2 January 2027 the final local run completed 1,300 guarded callbacks across 50 synthetic investigations. Each callback waited for authorization and a separate audit transaction. The slowest investigation spent 540.98 ms on these checks, about 0.90% of the proposed 60-second investigation deadline. No callback timed out. Keep both checks enabled.
 
@@ -19,7 +19,7 @@ This isolates the callback cost. It excludes task setup, actual model inference,
 
 ## Reproduce
 
-Install the [runtime dependencies](../aegis_runtime/requirements.txt) and set AEGIS_TEST_ADMIN_DSN for a disposable PostgreSQL cluster with permission to create databases and roles. Never use production. The test skips without both settings.
+Install the [runtime dependencies](../mutex_ai/requirements.txt) and set AEGIS_TEST_ADMIN_DSN for a disposable PostgreSQL cluster with permission to create databases and roles. Never use production. The test skips without both settings.
 
 ```bash
 AEGIS_BENCHMARK=1 python -m unittest discover -s tests -p benchmark_callbacks.py -v

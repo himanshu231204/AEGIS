@@ -9,9 +9,9 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.workflow import Workflow
 from google.genai import types
 
-from aegis_runtime.factory import create, guarded_runner
-from aegis_runtime.safety import DENIED, Blocked
 from contracts.models import AGENTS
+from mutex_ai.factory import create, guarded_runner
+from mutex_ai.safety import DENIED, Blocked
 
 
 class FakeAuthority:

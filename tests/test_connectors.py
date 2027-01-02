@@ -14,14 +14,14 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from psycopg import sql
 from test_supervisor import WorkerCase
 
-from aegis_runtime.connectors import (
+from contracts.gateway import Gateway
+from mutex_ai.connectors import (
     ConnectorManager,
     IdentityReader,
     Rejected,
     SignedFile,
 )
-from aegis_runtime.policy import PolicyPorts
-from contracts.gateway import Gateway
+from mutex_ai.policy import PolicyPorts
 
 
 class ConnectorTests(WorkerCase):

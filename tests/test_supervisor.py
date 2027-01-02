@@ -4,10 +4,10 @@ from uuid import uuid4
 
 from test_policy import DatabaseCase
 
-from aegis_runtime.policy import Limits
-from aegis_runtime.safety import Subject
-from aegis_runtime.supervisor import Supervisor
 from contracts.models import AGENTS
+from mutex_ai.policy import Limits
+from mutex_ai.safety import Subject
+from mutex_ai.supervisor import Supervisor
 
 
 class WorkerCase(DatabaseCase):
@@ -138,7 +138,7 @@ class SupervisorTests(WorkerCase):
         from google.genai import types
         from test_safety import ScriptedModel
 
-        from aegis_runtime.factory import create, guarded_runner
+        from mutex_ai.factory import create, guarded_runner
 
         self.setup_zone()
         root = self.job(resources=["a"], shared=Limits(models=20, attempts=20))
@@ -390,7 +390,7 @@ class SupervisorTests(WorkerCase):
         child = """
 import os,sys
 from psycopg_pool import ConnectionPool
-from aegis_runtime.supervisor import Supervisor,Policy
+from mutex_ai.supervisor import Supervisor,Policy
 pool=ConnectionPool(sys.stdin.read(),kwargs={"options":"-c role="+sys.argv[1]})
 worker=Supervisor(Policy(pool,"operations",sys.argv[2]),sys.argv[3])
 assert worker.claim(["C0"]).fence==1
@@ -454,7 +454,7 @@ os._exit(42)
             handler = self.bot.adk_handler(build, execute)
             await asyncio.wait_for(self.bot.serve(["C0"], handler, stop), 5)
 
-        with self.assertLogs("aegis_runtime.supervisor", level="ERROR"):
+        with self.assertLogs("mutex_ai.supervisor", level="ERROR"):
             asyncio.run(exercise())
         self.assertEqual(self.state(first), "failed")
         self.assertEqual(self.state(second), "completed")

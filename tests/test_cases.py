@@ -10,7 +10,8 @@ from uuid import uuid4
 from psycopg import sql
 from test_supervisor import WorkerCase
 
-from aegis_runtime.cases import (
+from contracts.gateway import Grant
+from mutex_ai.cases import (
     MAX_EVIDENCE,
     SIGNIN_FAILURES,
     CaseService,
@@ -18,9 +19,8 @@ from aegis_runtime.cases import (
     Rule,
     Target,
 )
-from aegis_runtime.connectors import PROVIDER, IdentityReader
-from aegis_runtime.policy import Policy
-from contracts.gateway import Grant
+from mutex_ai.connectors import PROVIDER, IdentityReader
+from mutex_ai.policy import Policy
 
 RULE = replace(SIGNIN_FAILURES, threshold=3, delay=timedelta(0))
 TARGET = Target("c0-endpoint", "card-digest")
@@ -254,7 +254,7 @@ class CaseTests(WorkerCase):
         self.assertEqual((status["omitted"], status["waiting"]), (5, 0))
 
     def test_flood_is_read_in_batches_and_keeps_rare_kinds(self):
-        with patch("aegis_runtime.cases.BATCH", 50):
+        with patch("mutex_ai.cases.BATCH", 50):
             self.burst(70)
             success = self.event("signin.success", at=5)
             self.burst(70)
@@ -282,7 +282,7 @@ class CaseTests(WorkerCase):
             patch.object(
                 self.service.supervisor, "_enqueue", side_effect=RuntimeError("crash")
             ),
-            self.assertLogs("aegis_runtime.cases", level="ERROR"),
+            self.assertLogs("mutex_ai.cases", level="ERROR"),
         ):
             self.service.tick()
         for table in ("tasks", "sessions", "execution_grants", "execution_queue"):

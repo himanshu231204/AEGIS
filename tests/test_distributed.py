@@ -14,10 +14,10 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from failover_worker import ARGS, identity
 from test_supervisor import WorkerCase
 
-from aegis_runtime.cancellation import CancelClient, Endpoint, cancellation_app
-from aegis_runtime.effects import TransactionalPorts, checkpoint, publish_prepared
 from contracts.gateway import Failure, Gateway
 from contracts.models import AGENTS
+from mutex_ai.cancellation import CancelClient, Endpoint, cancellation_app
+from mutex_ai.effects import TransactionalPorts, checkpoint, publish_prepared
 
 
 class DistributedTests(WorkerCase):
@@ -32,7 +32,7 @@ class DistributedTests(WorkerCase):
                 "-oStrictHostKeyChecking=yes",
                 "--",
                 host,
-                "aegis-failover-worker",
+                "mutex-ai-failover-worker",
             ]
             if host
             else [sys.executable, "-m", "tests.failover_worker"]

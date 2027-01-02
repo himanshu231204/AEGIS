@@ -1,8 +1,8 @@
 # Implementation roadmap
 
-Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/AEGIS/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
+Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/mutex-ai/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
 
-See the [contributor backlog](contributor-backlog.md) for 100 linked tasks across 10 [GitHub milestones](https://github.com/himanshu231204/AEGIS/milestones), including prerequisites and starter issues.
+See the [contributor backlog](contributor-backlog.md) for 100 linked tasks across 10 [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones), including prerequisites and starter issues.
 
 ## Phase 0 · Repository engineering
 
@@ -23,7 +23,7 @@ The [development foundation](development.md) includes a locked Python 3.12 works
 | --- | --- |
 | M01–M05 | Guarded ADK roles, authenticated A2A, persistent sessions and the first reproducible read-only investigation |
 | M06–M09 | Authorized source qualification, independent verification, isolated lab evaluation and reviewed decision quality |
-| M10 | [Release gates](production-readiness.md), measured [recovery](disaster-recovery.md), reviewed [objectives](slo-sla.md) and a revision-specific [qualification report](https://github.com/himanshu231204/AEGIS/issues/109) |
+| M10 | [Release gates](production-readiness.md), measured [recovery](disaster-recovery.md), reviewed [objectives](slo-sla.md) and a revision-specific [qualification report](https://github.com/himanshu231204/mutex-ai/issues/109) |
 
 The documentation standard does not close runtime or release issues. Complete the [deployment decisions](decisions.md#unresolved-before-deployment) before live use.
 

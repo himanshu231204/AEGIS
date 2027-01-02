@@ -13,9 +13,9 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from pydantic import ValidationError
 
-from aegis_runtime.config import ROOT, Settings
-from aegis_runtime.migrations import SQL, migrate, seed
-from aegis_runtime.telemetry import Telemetry
+from mutex_ai.config import ROOT, Settings
+from mutex_ai.migrations import SQL, migrate, seed
+from mutex_ai.telemetry import Telemetry
 
 DSN = os.getenv("AEGIS_TEST_ADMIN_DSN")
 
@@ -127,7 +127,7 @@ class MigrationTests(unittest.TestCase):
     def test_rollback(self):
         with (
             patch(
-                "aegis_runtime.migrations.plan",
+                "mutex_ai.migrations.plan",
                 return_value=[("broken", "digest", "CREATE SCHEMA aegis; SELECT 1/0")],
             ),
             self.assertRaises(psycopg.errors.DivisionByZero),

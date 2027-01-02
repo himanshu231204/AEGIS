@@ -1,6 +1,6 @@
 # Distributed execution supervisor
 
-[Service](../aegis_runtime/supervisor.py) · [Migration](../db/004_supervisor.sql) · [Tests](../tests/test_supervisor.py) · [Policy](policy.md)
+[Service](../mutex_ai/supervisor.py) · [Migration](../db/004_supervisor.sql) · [Tests](../tests/test_supervisor.py) · [Policy](policy.md)
 
 Each worker process polls the same PostgreSQL primary for its tenant and zone. Operations and lab have separate databases. The registry defines all 17 eligible roles. Start workers only for the roles their authenticated service accounts may handle.
 
@@ -43,7 +43,7 @@ The host supplies authenticated IDs, a policy pool, a trusted role builder and a
 
 ```python
 import asyncio
-from aegis_runtime.supervisor import Supervisor
+from mutex_ai.supervisor import Supervisor
 
 admission = Supervisor(policy, submitter_id)
 accepted = await asyncio.to_thread(admission.enqueue, task_id, priority=3)
