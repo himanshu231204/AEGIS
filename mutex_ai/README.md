@@ -2,12 +2,14 @@
 
 Guarded runtime for scoped, multi-agent security investigations, built on Google ADK, A2A and MCP.
 
-> **Pre-alpha development snapshot.** It supports offline and local development only. No production agents, live models or hosted service are included. Interfaces change without notice. Do not connect it to live systems.
+> **Pre-alpha developer preview (0.1.0a1).** It supports offline and local development only. No production agents, live models or hosted service are included. Interfaces change without notice. Do not connect it to live systems.
 
 The package contains the guarded ADK application factory and safety plugins, the PostgreSQL policy service, supervisor and case service, remote cancellation, a signed sign-in connector, typed contracts and SQL migrations.
 
+After this version is published to PyPI:
+
 ```bash
-pip install --pre mutex-ai
+pip install mutex-ai==0.1.0a1
 python -m mutex_ai check
 ```
 
