@@ -9,10 +9,15 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+# Pydantic's regex engine never matches $ before a trailing newline. Python's re does,
+# so use re.fullmatch there.
 ID = r"^[A-Z][0-9]$"
 ROOTS = {"C0": "operations", "R0": "lab"}
 PROBLEMS = {"missing": "is missing", "extra_forbidden": "is not allowed"}
-Text = Annotated[str, Field(min_length=1)]
+RoleId = Annotated[str, Field(pattern=ID)]
+Name = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_.]*$")]
+# No prefix, because ADK gives app:, user: and temp: state a different scope.
+SessionKey = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
 
 
 class RegistryError(ValueError):
@@ -25,16 +30,16 @@ class Role(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     # IDs and names become directory and app names.
-    id: Annotated[str, Field(pattern=ID)]
+    id: RoleId
     name: Annotated[str, Field(pattern=r"^[A-Za-z]+( [A-Za-z]+)*$")]
     kind: Literal["llm", "workflow"]
     zone: Literal["operations", "lab"]
-    skill: Text
-    tools: list[Text]
-    session_keys: list[Text]
-    input: Text
-    output: Text
-    delegates: list[Text]
+    skill: Name
+    tools: list[Name]
+    session_keys: list[SessionKey]
+    input: Name
+    output: Name
+    delegates: list[RoleId]
 
 
 def load_registry(path: Path) -> object:

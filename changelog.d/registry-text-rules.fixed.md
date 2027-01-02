@@ -1,0 +1,1 @@
+The role registry checks now reject blank, padded or otherwise malformed skills, tools, session keys, delegates, inputs and outputs. Session keys allow only lowercase letters, digits and underscores, so a role cannot be granted ADK's `app:`, `user:` or `temp:` state. (#149) (@himanshu231204)
