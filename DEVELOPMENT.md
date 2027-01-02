@@ -53,7 +53,13 @@ Start one that listens only on your computer:
 docker run --rm -d --name mutex-ai-test -p 127.0.0.1:55433:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.12
 ```
 
-Wait a few seconds for it to start, then run the suite. It fails if any test is skipped.
+Wait until it accepts connections:
+
+```bash
+until docker exec mutex-ai-test pg_isready -h 127.0.0.1 -U postgres; do sleep 1; done
+```
+
+Run the suite. It fails if any test is skipped.
 
 ```bash
 MUTEX_AI_TEST_ADMIN_DSN="postgresql://postgres@127.0.0.1:55433/postgres" make integration
