@@ -148,6 +148,12 @@ Pushing a `v*` tag is the single action that starts a release. Starting it when 
 
 The `pypi` environment has no required reviewer, so a pushed tag publishes once the checks pass. The full CI run, the version match, the commit on main and the release notes are all checked first, and only `v*` tags can use the environment. The trade-off is that anyone who can push a tag can publish, and a mistaken tag can only be stopped by canceling the run. Add a required reviewer before granting write access to more people. Affected documents: [release process](release-process.md) and [RELEASE.md](../RELEASE.md).
 
+## 2027-01-02 · D38 · Proposed shared Integration Platform
+
+Prefer a standalone customer-facing integration gateway with a versioned REST contract and thin SDK/CLI, over embedding the runtime in each application or introducing independent privileged APIs per connector. Share tenant-scoped enrollment, deterministic normalization, durable receipts, source health, reviewed output and outbox delivery across ten modes. Reuse the existing case service, policy, supervisor, guarded ADK roles and A2A routes. External A2A/MCP are narrow facades, not direct internal agents; preserve the isolated lab. The [HLD](integration-platform-hld.md), [LLD](integration-platform-lld.md) and [plan](../.superpowers/plans/2027-01-02-integration-platform.md) define the proposed interfaces. New adapters, public contracts and deployment infrastructure remain unimplemented and require qualification; no grants change.
+
+Design review settled these points. Only the identity slice is a v1 contract. Event writers hold the tenant lock, while public reads do not. Sources that cannot keep a counter deduplicate by delivery ID and give up gap detection. Only events are evidence until a reviewed schema change. An investigation request joins the one open case for its asset and rule, and cancelling it does not stop shared work. Case reviews and customer reports get their own tables, because approvals authorizes actions and exports releases lab fixtures. The client is a separate package, mutex_ai_client.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

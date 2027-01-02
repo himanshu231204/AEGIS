@@ -16,6 +16,10 @@ All rows below are open. Evaluate one immutable revision, environment and scope 
 | G6 Operations | On-call lead | Named service owner, real read-only source qualification under separate authorization, tested disconnect alarm, signed [objectives](slo-sla.md), load report and incident exercise |
 | G7 Decision | Release lead and service owner | Accepted residual risks, scoped rollout and rollback rehearsal, explicit expiry, reviewed evidence from G1–G6 |
 
+## Integration platform scope
+
+Future customer-facing APIs and connectors additionally require the contract, source, isolation, recovery and operability evidence in the [Integration Platform HLD](integration-platform-hld.md#8-standards-and-quality-gates) and [LLD test matrix](integration-platform-lld.md#10-test-and-delivery-matrix). Release gates G1–G7 are unchanged; a passing local interface test or connector dry run grants no live access. The first pilot remains a single read-only, owner-approved source.
+
 ## Evidence record
 
 Copy this block into the private release record for each gate. Publish only a redacted summary. Never use production data in repository tests.

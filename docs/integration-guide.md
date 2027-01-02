@@ -2,7 +2,9 @@
 
 This guide is for platform engineers, security engineers and service owners adopting mutex-ai alongside an existing application, identity service, cloud account or network. It explains the integration boundary, a reproducible local evaluation and the proposed path to a qualified read-only deployment.
 
-> **Availability:** mutex-ai is pre-release. Today you can run the offline ADK/A2A probe, local PostgreSQL services, policy and connector integration tests. A hosted agent fleet, live source scheduler, provider-specific adapters and production installer are still being developed. No supported production API key, hosted endpoint or general-purpose agent installation command exists yet. See the [release gates](production-readiness.md).
+> **Availability:** mutex-ai 0.1.0a1 is a published developer preview; supported use remains offline and local development. Today you can run the offline ADK/A2A probe, local PostgreSQL services, policy and connector integration tests. A hosted agent fleet, live source scheduler, provider-specific adapters and production installer are still being developed. No supported production API key, hosted endpoint or general-purpose agent installation command exists yet. See the [release gates](production-readiness.md).
+
+The proposed [Integration Platform HLD](integration-platform-hld.md) and [LLD](integration-platform-lld.md) expand this guide into a shared adoption architecture: REST, SDK, CLI, webhook, connector, collector, CI/CD, external A2A/MCP, Compose and Helm interfaces. They are future designs and do not change the local-only availability below.
 
 ## Choose your integration
 

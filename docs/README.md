@@ -53,6 +53,8 @@ Start with [local development](development.md) and the [contributor backlog](con
 ## Operations and security
 
 - [Integrating mutex-ai with your infrastructure](integration-guide.md)
+- [Integration Platform high-level design](integration-platform-hld.md)
+- [Integration Platform low-level design](integration-platform-lld.md)
 - [Configuration reference](configuration-reference.md)
 - [Deployment guide](deployment.md)
 - [Threat model](threat-model.md)

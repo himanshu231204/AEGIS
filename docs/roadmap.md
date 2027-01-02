@@ -43,6 +43,12 @@ Stage 1 has a [read-only connector and coverage manager](connector-manager.md). 
 | 4. Response | Policy service, restricted executor, audit trail and kill switch | Expired approvals, cross-tenant requests and repeated actions are rejected or safely deduplicated |
 | 5. Expansion | Additional operating systems, clouds, Kubernetes and enterprise identity | Every connector passes tenant isolation, freshness, redaction and outage tests before enablement |
 
+## Proposed integration platform workstream
+
+See the [Integration Platform HLD](integration-platform-hld.md), [LLD](integration-platform-lld.md) and [implementation plan](../.superpowers/plans/2027-01-02-integration-platform.md) for IP01–IP10. These are proposed work packages, not additional merged features or issue closures. Reuse M01–M05 for authenticated runtime/session/A2A and the first identity investigation; extend M06/M07 with connector and reviewed finding/release integrations; complete M10 for production qualification.
+
+First deliver public REST contracts, registry/receipt semantics, a thin SDK and CLI and a synthetic self-hosted rehearsal. Then connect the existing case service to the qualified C0 → B0 → B1 path. Add approved signed webhooks, native providers, collector and CI/CD adapters and external agent facades incrementally. Helm and any managed service require independently reviewed deployment evidence. No production response or source access is enabled by a design.
+
 ## Evaluation
 
 The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. The [remote cancellation and effect tests](distributed-execution.md) cover local HTTPS, stale credentials and crash recovery. Worker takeover passed across a VM and its host. Verify independent physical hosts, live identity binding, downstream providers and representative throughput before deployment. See the [callback benchmark](callback-benchmark.md).
