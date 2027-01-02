@@ -68,7 +68,7 @@ The deadline is at most 300 seconds, the lifetime of a grant, so waiting is boun
 If a revision is created while work is running, the runtime behaves as follows:
 
 - A started root task and its children finish on their pinned revision. Retries keep that revision.
-- A root task that has not started is canceled. New root work needs the latest revision.
+- A queued root task that has not started is canceled. New root work needs the latest revision.
 - Superseded work can still read its pinned evidence and save a case.route checkpoint. Other write tools are refused.
 - The database rejects an authorization for a proposal from an older revision. Generate a new proposal instead.
 

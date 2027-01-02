@@ -191,13 +191,17 @@ class PolicyTests(DatabaseCase):
                 )
                 hidden = {"function_call": {"args": foreign}}
                 for stage in ("model.request", "model.result", "event"):
-                    for response in (foreign, hidden):
-                        self.assertFalse(
-                            auth.decide(
-                                stage,
-                                part("function_response", {"response": response}),
-                                who,
-                            )
+                    # The harmless control proves that only the reference is refused.
+                    for response, allowed in (
+                        ({}, True),
+                        (foreign, False),
+                        (hidden, False),
+                    ):
+                        payload = part("function_response", {"response": response})
+                        if stage == "model.request":
+                            payload = {**request, "contents": [payload["content"]]}
+                        self.assertEqual(
+                            auth.decide(stage, payload, who), allowed, (stage, response)
                         )
                 key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
                 calls = []

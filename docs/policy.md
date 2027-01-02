@@ -45,7 +45,8 @@ A task stays on the revision it was created for. After a newer revision is commi
 | --- | --- |
 | Root task already working, including its retries | Continues until its deadline or grant expiry |
 | Child of a live parent | Can be admitted and finish |
-| Root task not started | Refused, and canceled by the supervisor |
+| Root task queued but not started | Refused, and canceled by the supervisor |
+| Root task not queued yet | Enqueue refuses it and leaves it submitted. The caller must cancel it or admit in one transaction, as the [case service](case-service.md#transactions) does |
 | Write tools other than case.route | Refused with audit reason superseded |
 | Authorization for its proposal | Rejected by the database |
 
