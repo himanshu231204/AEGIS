@@ -8,7 +8,15 @@ Milestones group parallel work after Phase 0. The product stages in the roadmap 
 
 The [case service](case-service.md) is implemented as an experimental library. Its [remaining work](case-service.md#not-built) has no issues yet. The M05 demo needs a host that runs it.
 
-The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The shared interfaces and connector catalog await review; this plan neither creates additional GitHub issues nor closes any existing work.
+The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The shared interfaces and connector catalog await review; this plan neither creates additional GitHub issues nor closes any existing work. These issues carry a design note:
+
+| Issues | What the design affects |
+| --- | --- |
+| [#55](https://github.com/himanshu231204/mutex-ai/issues/55) | Needs a case service host, which has no issue yet |
+| [#61](https://github.com/himanshu231204/mutex-ai/issues/61), [#62](https://github.com/himanshu231204/mutex-ai/issues/62) | Event writes hold the tenant lock. The coverage view also feeds the proposed API |
+| [#65](https://github.com/himanshu231204/mutex-ai/issues/65) | Findings cannot be cited as evidence until the schema changes |
+| [#72](https://github.com/himanshu231204/mutex-ai/issues/72), [#91](https://github.com/himanshu231204/mutex-ai/issues/91) | Case reviews stay separate from action approvals |
+| [#107](https://github.com/himanshu231204/mutex-ai/issues/107), [#108](https://github.com/himanshu231204/mutex-ai/issues/108) | Add gateway load and integration health once the gateway exists |
 
 ## [M01 · Runtime and role registry](https://github.com/himanshu231204/mutex-ai/milestone/1)
 
