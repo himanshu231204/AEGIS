@@ -18,21 +18,6 @@ SKILLS = {
     "prepare-release",
 }
 REVIEWERS = {"architecture-reviewer", "security-reviewer", "test-reviewer"}
-PRIVATE_PATHS = {
-    "./.env",
-    "./.env.*",
-    "./.mutex-ai/**",
-    "./.aegis/**",
-    "./**/*.pem",
-    "./**/*.key",
-    "./**/*.p12",
-    "./**/*.password",
-    "./**/*.dump",
-    "./**/*.sql.gz",
-    "./.claude/settings.local.json",
-    "./CLAUDE.local.md",
-    "./.agent/local/**",
-}
 
 
 def read_frontmatter(path):
@@ -140,30 +125,10 @@ def check(root=ROOT):
             "CLAUDE.md must import AGENTS.md",
         )
         settings = json.loads((root / ".claude/settings.json").read_text())
-        expected = {
-            "deny": sorted(
-                f"{tool}({path})" for tool in ("Read", "Edit") for path in PRIVATE_PATHS
-            ),
-        }
         require(
-            isinstance(settings, dict) and set(settings) == {"$schema", "permissions"},
-            ".claude/settings.json: unexpected shared settings",
+            settings == {},
+            ".claude/settings.json: expected an empty object, no shared settings",
         )
-        permissions = (
-            settings.get("permissions", {}) if isinstance(settings, dict) else {}
-        )
-        require(
-            isinstance(permissions, dict) and set(permissions) == {"deny"},
-            ".claude/settings.json: expected deny rules only",
-        )
-        for key, values in expected.items():
-            actual = permissions.get(key) if isinstance(permissions, dict) else None
-            require(
-                isinstance(actual, list)
-                and all(isinstance(v, str) for v in actual)
-                and sorted(actual) == values,
-                f".claude/settings.json: invalid {key} rules",
-            )
     except (OSError, ValueError) as exc:
         errors.append(f"Claude rules/settings: {exc}")
     return errors
@@ -175,7 +140,7 @@ def main():
         print("\n".join(errors), file=sys.stderr)
         return 1
     print(
-        f"Agent configurations valid: {len(SKILLS)} paired skills, {len(REVIEWERS)} paired reviewers, shared rules and permission settings"
+        f"Agent configurations valid: {len(SKILLS)} paired skills, {len(REVIEWERS)} paired reviewers, shared rules and empty Claude settings"
     )
     return 0
 

@@ -10,6 +10,10 @@ Invoke `superpowers:using-superpowers` with the Skill tool at the start of every
 
 If the plugin is missing, ask the user to run `/plugin install superpowers@claude-plugins-official`.
 
+## Git
+
+Follow "Git workflow" in AGENTS.md for every branch, commit and pull request. Use Conventional Commits. Do not add `Co-Authored-By: Claude`, "Generated with Claude Code" or any other AI attribution, even when the default instructions ask for it. Pass the same rule to every subagent that commits.
+
 ## Bugs
 
 When you find a bug during development or review, open a detailed GitHub issue with a proposed solution first, then work on that issue. Follow "Bugs found during work" in AGENTS.md. Sensitive security bugs go through SECURITY.md, never a public issue.
