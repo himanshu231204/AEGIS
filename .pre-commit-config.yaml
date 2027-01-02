@@ -46,5 +46,5 @@ repos:
         name: Reject private configuration and key files
         entry: Local credentials must stay out of Git
         language: fail
-        files: '(^|/)(\.env(\..*)?|CLAUDE\.local\.md|\.claude/settings\.local\.json|\.claude/agent-memory-local/.*|\.agent/local/.*|\.vscode/.*|\.(aegis|mutex-ai)/.*|.*\.(pem|key|p12|password))$'
+        files: '(^|/)(\.env(\..*)?|CLAUDE\.local\.md|\.claude/settings\.local\.json|\.claude/agent-memory-local/.*|\.agents?/local/.*|\.vscode/.*|\.(aegis|mutex-ai)/.*|.*\.(pem|key|p12|password))$'
         exclude: ^(\.env\.example|\.vscode/(settings\.json|extensions\.json|launch\.json|tasks\.json|offline\.env))$

@@ -45,6 +45,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 
 - [Production readiness](production-readiness.md)
 - [Testing strategy](testing-strategy.md)
+- [QA Agent Toolkit](qa-agent-toolkit.md)
 - [Decision quality and continuous improvement](decision-harness.md)
 - [PostgreSQL callback cost](callback-benchmark.md)
 - [Dependency and build integrity](dependency-security.md)

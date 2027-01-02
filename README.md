@@ -125,6 +125,7 @@ Use `make down` to stop services while preserving local volumes.
 | `make changelog` | Preview the notes for the next release |
 | `make audit` | Check locked dependencies for known vulnerabilities |
 | `make check` | Run lint, type checks, contracts and tests |
+| `make qa` | Run offline QA checks and emit a structured [evidence report](docs/qa-agent-toolkit.md) |
 | `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
 
 Start with [DEVELOPMENT.md](DEVELOPMENT.md) to work on the code. See the [detailed developer guide](docs/development.md), [configuration reference](docs/configuration-reference.md) and [testing strategy](docs/testing-strategy.md) for details. Never point integration tests at a live database.
@@ -173,7 +174,7 @@ Follow the [roadmap](docs/roadmap.md), [contributor backlog](docs/contributor-ba
 
 ## Contributing
 
-Contributions are welcome across agent engineering, backend systems, security controls, testing and documentation. Use the [agentic coding guide](docs/agentic-coding.md) to work with Google Antigravity or Claude Code, and the [VS Code setup](docs/vscode.md) for debugging and development tasks.
+Contributions are welcome across agent engineering, backend systems, security controls, testing and documentation. Use the [agentic coding guide](docs/agentic-coding.md) to work with Codex, Google Antigravity or Claude Code, and the [VS Code setup](docs/vscode.md) for debugging and development tasks.
 
 1. Browse the [good first issues](https://github.com/himanshu231204/mutex-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good%20first%20issue%22) or select a task from the backlog.
 2. Comment on the issue to coordinate work. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).

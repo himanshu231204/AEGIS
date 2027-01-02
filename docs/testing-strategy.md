@@ -6,6 +6,7 @@ Use synthetic cases, local doubles and disposable databases. Record commit, plat
 | --- | --- | --- |
 | Documentation | `make docs` | Required pages, local links, headings, handbook coverage and configuration keys agree |
 | Static and contract | `make check` | Lock, scoped type checks, Ruff, generated schema diff, contract tests and discovery |
+| Offline QA evidence | `make qa` | Structured command results for check, smoke and hooks; no integration or release qualification |
 | SDK | `make smoke` | Pinned Google ADK and A2A HTTP+JSON exchange without provider access |
 | Repository hooks | `uv run --locked pre-commit run --all-files` | All applicable hooks pass |
 | Database | `make integration` | Disposable PostgreSQL only, both zones, RLS, migrations, cancellation and benchmark with no skipped tests |
@@ -20,3 +21,7 @@ Run from a clean checkout after [setup](development.md). Local discovery can ski
 For new behavior cover success, denied scope, malformed input, repeated delivery and interrupted execution where relevant. For a new agent include zone, tools, session keys, model profile and A2A edge checks. For a migration cover fresh setup, repeat application and checksum mismatch. Add a failing regression case before correcting a defect.
 
 Inspect failures before retrying. Retain the failed run and identify fixes. Never hide flakiness by removing assertions or counting skips as qualification. Link release evidence to [the relevant gate](production-readiness.md#release-gates).
+
+## Coding-agent QA
+
+Use the [QA Agent Toolkit](qa-agent-toolkit.md) with Codex, Antigravity or Claude Code to plan and execute appropriate tests using the existing locked stack. Its offline report records command results and exclusions; a green report does not establish complete test coverage or close G1–G7.

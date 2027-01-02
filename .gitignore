@@ -36,6 +36,7 @@ site/data/
 .claude/settings.local.json
 CLAUDE.local.md
 .agent/local/
+.agents/local/
 .claude/agent-memory-local/
 
 # Superpowers specs, plans and session files stay local.

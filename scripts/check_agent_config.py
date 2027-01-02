@@ -1,4 +1,4 @@
-"""Validate repository-owned Antigravity and Claude Code configuration offline."""
+"""Validate repository-owned Codex, Antigravity and Claude Code configuration offline."""
 
 import json
 import sys
@@ -16,6 +16,14 @@ SKILLS = {
     "verify-change",
     "update-docs",
     "prepare-release",
+    "qa-test-plan",
+    "qa-unit-test",
+    "qa-integration-test",
+    "qa-security-test",
+    "qa-agent-evaluation",
+    "qa-regression-test",
+    "qa-performance-test",
+    "qa-release-quality-gate",
 }
 REVIEWERS = {"architecture-reviewer", "security-reviewer", "test-reviewer"}
 
@@ -48,7 +56,14 @@ def check(root=ROOT):
             errors.append(f"{path}: {exc}")
             return {}, ""
 
-    for config in (".agent", ".claude"):
+    legacy = root / ".agent"
+    require(
+        not legacy.exists()
+        or (legacy.is_dir() and all(path.name == "local" for path in legacy.iterdir())),
+        "legacy .agent customizations must be moved to .agents (local notes may remain)",
+    )
+
+    for config in (".agents", ".claude"):
         skills = {p.parent.name for p in (root / config / "skills").glob("*/SKILL.md")}
         reviewers = {p.stem for p in (root / config / "agents").glob("*.md")}
         require(
@@ -62,7 +77,7 @@ def check(root=ROOT):
 
     for skill in sorted(SKILLS):
         pair = []
-        for config in (".agent", ".claude"):
+        for config in (".agents", ".claude"):
             path = f"{config}/skills/{skill}/SKILL.md"
             meta, body = read(path)
             require(meta.get("name") == skill, f"{path}: name must match directory")
@@ -74,7 +89,7 @@ def check(root=ROOT):
         require(pair[0] == pair[1], f"{skill}: companion skills differ")
 
     for reviewer in sorted(REVIEWERS):
-        a_path = f".agent/agents/{reviewer}.md"
+        a_path = f".agents/agents/{reviewer}.md"
         c_path = f".claude/agents/{reviewer}.md"
         a, a_body = read(a_path)
         c, c_body = read(c_path)
@@ -110,10 +125,10 @@ def check(root=ROOT):
             f"{c_path}: reviewer must be read-only",
         )
 
-    a_rules, a_body = read(".agent/rules/engineering.md")
+    a_rules, a_body = read(".agents/rules/engineering.md")
     require(
         a_rules.get("trigger") == "always_on",
-        ".agent: engineering rule must always apply",
+        ".agents: engineering rule must always apply",
     )
     try:
         require(
@@ -140,7 +155,7 @@ def main():
         print("\n".join(errors), file=sys.stderr)
         return 1
     print(
-        f"Agent configurations valid: {len(SKILLS)} paired skills, {len(REVIEWERS)} paired reviewers, shared rules and empty Claude settings"
+        f"Agent configurations valid: {len(SKILLS)} shared/Claude skills, {len(REVIEWERS)} Antigravity/Claude reviewers, shared rules and empty Claude settings"
     )
     return 0
 

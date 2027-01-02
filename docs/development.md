@@ -67,6 +67,7 @@ Use `test_*.py` for discoverable suites and add an `__init__.py` when creating a
 | `make docs` | Offline handbook, local links, headings and configuration names |
 | `make format` | Apply Ruff fixes and formatting |
 | `make check` | Lock and compatibility files, Ruff, strict mypy on foundation modules, contract regeneration and unittest discovery |
+| `make qa` | Offline development checks, smoke and hooks with structured status; see [QA toolkit](qa-agent-toolkit.md) |
 | `make smoke` | Version, configuration and offline A2A exchange |
 | `make integration` | All runtime tests, SQL integrity and RLS in both zones, failover and callback benchmark. Fails on skips |
 | `make ci` | Locked sync, checks, contracts, smoke, full integration and pre-commit |
