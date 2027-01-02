@@ -1,6 +1,6 @@
 # Contributing to mutex-ai
 
-Start with the [development guide](docs/development.md) and [code of conduct](CODE_OF_CONDUCT.md). Report sensitive issues through [private disclosure](SECURITY.md). Keep examples synthetic.
+Start with [DEVELOPMENT.md](DEVELOPMENT.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report sensitive issues through [private disclosure](SECURITY.md). Keep examples synthetic.
 
 1. Look for an existing issue and discuss changes to public contracts or trust boundaries before implementation.
 2. Fork the repository, branch from main and run `make setup`. Review local hooks before installing them. Use `make dev` for local databases.

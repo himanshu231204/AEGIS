@@ -118,7 +118,7 @@ Use `make down` to stop services while preserving local volumes.
 | `make check` | Run lint, type checks, contracts and tests |
 | `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
 
-Follow the [developer setup](docs/development.md), [configuration reference](docs/configuration-reference.md) and [testing strategy](docs/testing-strategy.md) for details. Never point integration tests at a live database.
+Start with [DEVELOPMENT.md](DEVELOPMENT.md) to work on the code. See the [detailed developer guide](docs/development.md), [configuration reference](docs/configuration-reference.md) and [testing strategy](docs/testing-strategy.md) for details. Never point integration tests at a live database.
 
 ## Repository layout
 
@@ -130,6 +130,7 @@ mutex-ai/
 ├── db/              # PostgreSQL migrations, seeds and isolation tests
 ├── docs/            # Architecture, engineering and operations handbook
 ├── scripts/         # Verification tooling
+├── site/            # Project website
 ├── tests/           # Regression and integration tests
 └── .github/         # CI and contribution templates
 ```
