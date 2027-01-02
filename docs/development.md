@@ -1,5 +1,7 @@
 # mutex-ai development guide
 
+For quick setup and everyday commands start with [DEVELOPMENT.md](../DEVELOPMENT.md). This guide has the details.
+
 Use a trusted Git checkout, Python 3.12, uv (tested with 0.13.15), GNU Make and OpenSSL. Docker Compose v2 with `up --wait` is needed for local database services. Commands target Linux, macOS and WSL. Use a POSIX environment for the signed-file connector.
 
 ## Start without cloud credentials
@@ -62,6 +64,8 @@ Use simple heading text for anchors. This is a repository-specific check, not a 
 | `make smoke` | Version, configuration and offline A2A exchange |
 | `make integration` | All runtime tests, SQL integrity and RLS in both zones, failover and callback benchmark. Fails on skips |
 | `make ci` | Locked sync, checks, contracts, smoke, full integration and pre-commit |
+| `make package` | Wheel build, clean installation and tests outside the checkout |
+| `make audit` | Known vulnerabilities in every locked dependency |
 | `make benchmark` | Explicit policy benchmark |
 
 Database tests create temporary databases and roles. Supply MUTEX_AI_TEST_ADMIN_DSN only for an isolated disposable cluster with the privileges required by the SQL tests. Use neither live databases nor development volumes for this purpose. Without that variable local discovery skips integration checks. The [CI workflow](../.github/workflows/ci.yml) creates a separate disposable cluster on loopback port 55433. It uses a read-only GitHub token and no provider secrets.
