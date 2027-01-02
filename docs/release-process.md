@@ -10,6 +10,26 @@ The project is unreleased. A milestone, successful build or package version does
 4. Build immutable artifacts once. Produce a [dependency inventory](dependency-security.md), provenance and signatures. A second reviewer verifies the digest and signer independently. The release workflow builds the package and attaches PyPI attestations. The dependency inventory and independent verification remain manual.
 5. Record each [release gate](production-readiness.md). Require a separate reviewer and service owner before approving a pilot. Never promote on incomplete evidence.
 
+## First developer preview
+
+The prepared version is `0.1.0a1`. Its scope is experimental library functionality and offline checks. Full agent workflows, live provider integrations and production qualification remain open. Refer to the [release notes](../CHANGELOG.md) for the breaking naming, schema and contract changes from the development snapshots.
+
+Before creating a tag, verify the package name is available to the project owner and configure the pending PyPI Trusted Publisher with repository owner `himanshu231204`, repository `mutex-ai`, workflow `release.yml` and environment `pypi`. Configure environment approval and confirm the version has never been uploaded. Do not use a production data source to validate the package.
+
+```sh
+make package TAG=v0.1.0a1
+```
+
+After publication, users can install the exact preview in a fresh Python 3.12 environment.
+
+```sh
+uv venv --python 3.12
+uv pip install mutex-ai==0.1.0a1
+uv run --no-project python -m mutex_ai check
+```
+
+The check validates offline configuration and versions. It does not launch a production service.
+
 ## Publish to PyPI
 
 `make package` builds the source archive and wheel, installs the wheel in a clean environment and tests it outside the checkout. CI runs it on every pull request.

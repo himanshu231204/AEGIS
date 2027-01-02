@@ -1,1 +1,0 @@
-Removed the old name from settings, database schemas, contract IDs and token audiences. Rename `AEGIS_` settings to `MUTEX_AI_` in `.env`. The password folder is now `.mutex-ai`. Recreate any database from before this change, because it cannot be upgraded. See [D36](https://github.com/himanshu231204/mutex-ai/blob/main/docs/decisions.md). (@himanshu231204)

@@ -23,6 +23,8 @@ Open-source, agentic cybersecurity for evidence-driven investigation, remediatio
 
 </div>
 
+> **Developer preview:** Version `0.1.0a1` is prepared for PyPI. Publication requires a reviewed release tag and a configured Trusted Publisher. See the [release notes](CHANGELOG.md) and [release process](docs/release-process.md). This preview supports offline and local development only.
+
 > **Development status:** Phase 0 and Phase 0.5 are complete. The engineering foundation and offline ADK/A2A tests are available. Full agent workflows, live integrations and production qualification remain in progress. See the [release gates](docs/production-readiness.md) before connecting managed infrastructure.
 
 ## What is mutex-ai?

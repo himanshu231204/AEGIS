@@ -27,6 +27,10 @@ The [development foundation](development.md) includes a locked Python 3.12 works
 
 The documentation standard does not close runtime or release issues. Complete the [deployment decisions](decisions.md#unresolved-before-deployment) before live use.
 
+## Phase 0.6 · Python packaging and release engineering
+
+The first developer preview, `0.1.0a1`, packages the existing guarded runtime, role instructions, configuration and SQL resources. Use [release notes](../CHANGELOG.md) and [release instructions](release-process.md) for install and verification details. Hosted CI and clean-environment package checks are required before tagging. Publication requires maintainer approval and PyPI Trusted Publishing configuration. No production gate passes as a consequence of releasing this preview.
+
 ## Product milestones
 
 Stage 1 has a [read-only connector and coverage manager](connector-manager.md). Live source qualification remains open. Start with one authorized service and a named owner using the [integration guide](integration-guide.md).
