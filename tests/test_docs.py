@@ -26,6 +26,12 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertIn("docs/guide.md", indexed)
 
+    def test_nested_directory_link_on_any_platform(self):
+        errors = []
+        pages = {"docs/a.md": "# Guide\n[dir](../code/nested/)"}
+        check_links(pages, set(pages) | {"code/nested/a.py"}, errors)
+        self.assertEqual(errors, [])
+
     def test_invalid_structure(self):
         errors = []
         pages = {"docs/test.md": "# One\n# Two\n~~~python"}
