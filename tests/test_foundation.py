@@ -48,7 +48,7 @@ class Foundation(unittest.TestCase):
             "profile": "development",
             "issuer": "https://operations.localhost",
             "audience": "aegis:operations:agent",
-            "database_dsn": "host=127.0.0.1 port=55431 dbname=aegis_operations user=owner password=canary",
+            "database_dsn": "host=127.0.0.1 port=55431 dbname=mutex_ai_operations user=owner password=canary",
             "cards": {
                 "B1": {
                     "url": "https://operations.localhost/B1/.well-known/agent-card.json",

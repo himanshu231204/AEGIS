@@ -20,7 +20,7 @@
 
 Offline forbids a DSN, issuer, audience and nonempty cards. Development cards require HTTPS on the zone localhost name at `/ROLE/.well-known/agent-card.json` with no user information, query or fragment. Missing pins deny lookup. Configuration validation alone does not authenticate a peer.
 
-Development uses 127.0.0.1 with aegis_operations on 55431 or aegis_lab on 55432. Database commands take an explicit zone and construct local settings with [generated passwords](secrets-management.md). Do not store credentials in examples.
+Development uses 127.0.0.1 with mutex_ai_operations on 55431 or mutex_ai_lab on 55432. Database commands take an explicit zone and construct local settings with [generated passwords](secrets-management.md). Do not store credentials in examples.
 
 ## Test-only controls
 

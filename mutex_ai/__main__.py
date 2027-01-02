@@ -47,8 +47,8 @@ def local_settings(zone: Zone, folder: Path = LOCAL) -> Settings:
         database_dsn=SecretStr(
             make_conninfo(
                 host="127.0.0.1",
-                dbname="aegis_" + zone,
-                user="aegis_owner",
+                dbname="mutex_ai_" + zone,
+                user="mutex_ai_owner",
                 port=PORTS[zone],
                 password=password,
             )

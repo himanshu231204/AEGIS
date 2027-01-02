@@ -27,8 +27,8 @@ make down
 
 | Zone | Loopback port | Database | Seeded roles |
 | --- | ---: | --- | ---: |
-| operations | 55431 | aegis_operations | 13 |
-| lab | 55432 | aegis_lab | 4 |
+| operations | 55431 | mutex_ai_operations | 13 |
+| lab | 55432 | mutex_ai_lab | 4 |
 
 If you ran the databases before the project was renamed, run `docker compose -p aegis-dev down` first. The old containers use the same ports. The old volumes are kept but no longer used.
 

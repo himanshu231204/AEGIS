@@ -122,7 +122,7 @@ The [case service](case-service.md) is a library over the policy and supervisor 
 
 The name `aegis` is already used on PyPI. The project, repository and distribution are now `mutex-ai`, and the Python package is `mutex_ai` instead of `aegis_runtime`. There is no compatibility package because nothing has been released. Update imports and commands to `mutex_ai`.
 
-These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, database names and owner, `aegis.tenant_id`, `AEGIS_*` settings, the `.aegis` directory, `aegis.v1` and the role skill IDs, token audiences and telemetry names. Applied migrations are checksummed, and the rest are shared with deployed settings or peers. Renaming them was rejected for this change because it needs a data migration and a coordinated contract version. Affected documents: [configuration](configuration-reference.md), [database](database.md) and [A2A](a2a.md).
+These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, `aegis.tenant_id`, `AEGIS_*` settings, the `.aegis` directory, `aegis.v1` and the role skill IDs, token audiences and telemetry names. Applied migrations are checksummed, and the rest are shared with deployed settings or peers. Renaming them was rejected for this change because it needs a data migration and a coordinated contract version. Affected documents: [configuration](configuration-reference.md), [database](database.md) and [A2A](a2a.md).
 
 ## 2027-01-02 · D34 · Installable package and trusted publishing
 
@@ -130,9 +130,9 @@ The distribution ships one top-level package, `mutex_ai`. The contracts moved to
 
 Moving the data files into the package was rejected because it would change every handbook link for no runtime benefit. Stored PyPI tokens were rejected in favor of trusted publishing. Exact dependency pins are kept, so the package needs its own environment. Affected documents: [release process](release-process.md) and [API contracts](api.md).
 
-## 2027-01-02 · D35 · Compose project renamed
+## 2027-01-02 · D35 · Local Compose project and databases renamed
 
-The local Compose project is now `mutex-ai-dev` instead of `aegis-dev`. This supersedes the part of D33 that kept the old name. Compose prefixes containers, networks and volumes with the project name, so the next `make dev` creates new, empty databases. They hold only synthetic tenants. The old volumes are kept until a developer removes them. See [development](development.md).
+The local Compose project is now `mutex-ai-dev` instead of `aegis-dev`. Its databases are `mutex_ai_operations` and `mutex_ai_lab`, owned by `mutex_ai_owner`. This supersedes the part of D33 that kept the old names. The `aegis` schema inside each database is unchanged. Compose prefixes containers, networks and volumes with the project name, so the next `make dev` creates new, empty databases. They hold only synthetic tenants. The old volumes are kept until a developer removes them. See [development](development.md).
 
 ## Unresolved before deployment
 

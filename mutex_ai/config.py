@@ -60,7 +60,7 @@ class Settings(BaseSettings):
         if (
             params.get("host") != "127.0.0.1"
             or params.get("port") != str(PORTS[self.zone])
-            or params.get("dbname") != "aegis_" + self.zone
+            or params.get("dbname") != "mutex_ai_" + self.zone
             or set(params) - {"host", "port", "dbname", "user", "password"}
             or not params.get("user")
             or not params.get("password")

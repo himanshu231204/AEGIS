@@ -35,7 +35,7 @@ mutex-ai brings coordinated AI agents and deterministic security controls into a
 
 Work on authorized environments only. Automated exploitation of live systems, retaliation against external systems and unrestricted shell access are outside this design.
 
-Settings, database objects and contract IDs keep the `aegis` prefix so existing installations from before the rename continue to work. See [D33](docs/decisions.md).
+Settings, the database schema and contract IDs keep the `aegis` prefix so existing installations from before the rename continue to work. See [D33](docs/decisions.md).
 
 ## Architecture
 
