@@ -1,6 +1,6 @@
 # Distributed execution supervisor
 
-[Service](../mutex_ai/supervisor.py) · [Migration](../db/004_supervisor.sql) · [Tests](../tests/test_supervisor.py) · [Policy](policy.md)
+[Service](../mutex_ai/supervisor.py) · [Migration](../db/004_supervisor.sql) · [Tests](../tests/integration/test_supervisor.py) · [Policy](policy.md)
 
 Each worker process polls the same PostgreSQL primary for its tenant and zone. Operations and lab have separate databases. The registry defines all 17 eligible roles. Start workers only for the roles their authenticated service accounts may handle.
 

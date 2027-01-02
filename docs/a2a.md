@@ -6,7 +6,7 @@
 
 ## SDK compatibility
 
-[The offline probe](../tests/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for mutex-ai. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
+[The offline probe](../tests/adk/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for mutex-ai. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
 
 ## Transport profile
 

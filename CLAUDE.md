@@ -23,8 +23,8 @@ When you find a bug during development or review, open a detailed GitHub issue w
 Tests use `unittest`, not pytest. Run one file, or filter by test name:
 
 ```bash
-uv run --locked python -m unittest discover -s tests -p test_safety.py -v
-uv run --locked python -m unittest discover -s tests -p test_safety.py -k <test_name> -v
+uv run --locked python -m unittest tests.mutex_ai.test_safety -v
+uv run --locked python -m unittest tests.mutex_ai.test_safety -k <test_name> -v
 ```
 
 Without `MUTEX_AI_TEST_ADMIN_DSN`, database tests are **skipped**, so a green `make check` does not cover policy, supervisor, case or effect behavior. For those changes, use a throwaway server. The tests create and drop databases and roles, so never use the `make dev` databases:

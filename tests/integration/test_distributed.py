@@ -11,13 +11,13 @@ from uuid import uuid4
 import httpx
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
-from failover_worker import ARGS, identity
-from test_supervisor import WorkerCase
 
 from mutex_ai.cancellation import CancelClient, Endpoint, cancellation_app
 from mutex_ai.contracts.gateway import Failure, Gateway
 from mutex_ai.contracts.models import AGENTS
 from mutex_ai.effects import TransactionalPorts, checkpoint, publish_prepared
+from tests.support.failover_worker import ARGS, identity
+from tests.support.worker import WorkerCase
 
 
 class DistributedTests(WorkerCase):
@@ -35,7 +35,7 @@ class DistributedTests(WorkerCase):
                 "mutex-ai-failover-worker",
             ]
             if host
-            else [sys.executable, "-m", "tests.failover_worker"]
+            else [sys.executable, "-m", "tests.support.failover_worker"]
         )
         child = subprocess.run(
             cmd,

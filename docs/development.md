@@ -13,9 +13,9 @@ make check
 
 Setup syncs the locked environment, checks installed distributions, installs repository-local pre-commit hooks and runs a local ADK/A2A probe. To skip hook installation use `make sync smoke`. Run `uv run --locked pre-commit uninstall` to remove the hook. The first sync downloads packages. With Python and dependencies cached, set UV_OFFLINE=1 to prevent package downloads.
 
-The [ADK setup guide](https://adk.dev/setup.md) also describes an optional coding-assistant CLI installer. The project uses the Python ADK CLI from the locked environment. No global CLI installation, assistant skill installation, cloud sign-in or metadata credential discovery is required. Run `uv run --locked adk --version` to inspect this checkout.
+For Google ADK skills in your coding assistant, follow the [coding-agent setup](agentic-coding.md#google-adk-coding-skills). The runtime and CI use the Python ADK CLI from the locked environment. Run `uv run --locked adk --version` to inspect this checkout.
 
-The [interoperability test](../tests/test_adk_a2a.py) submits a message through a Starlette test client using A2A 1.0 HTTP+JSON, checks the actual ADK workflow input and retrieves the completed task. It uses no production tools. The next milestone is an authenticated C0 → B0 → B1 investigation with durable sessions.
+The [interoperability test](../tests/adk/test_adk_a2a.py) submits a message through a Starlette test client using A2A 1.0 HTTP+JSON, checks the actual ADK workflow input and retrieves the completed task. It uses no production tools. The next milestone is an authenticated C0 → B0 → B1 investigation with durable sessions.
 
 ## Development databases
 
@@ -52,7 +52,13 @@ Use one top-level heading on each guide, ATX headings and relative Markdown link
 
 The [offline validator](../scripts/check_docs.py) checks required pages, handbook inclusion, inline link and image destinations, reference definitions, simple heading fragments and fenced code blocks. It compares annotated Settings field names with the runtime table in the [configuration reference](configuration-reference.md). Keep the table format and document test-only variables separately.
 
-Use simple heading text for anchors. This is a repository-specific check, not a full Markdown renderer. Manually review external URLs, HTML, complex anchors, configuration defaults, diagrams and operational claims. Run `uv run --locked python -m unittest discover -s tests -p test_docs.py -v` when changing validation.
+Use simple heading text for anchors. This is a repository-specific check, not a full Markdown renderer. Manually review external URLs, HTML, complex anchors, configuration defaults, diagrams and operational claims. Run `uv run --locked python -m unittest tests.docs.test_docs -v` when changing validation.
+
+## Test layout
+
+Place offline runtime tests under `tests/mutex_ai/`, role instruction checks under `tests/agents/`, and SDK interoperability tests under `tests/adk/`. The `docs/`, `scripts/` and `site/` packages inside `tests/` cover their corresponding repository folders. Database suites live in `tests/integration/`, callback benchmarks in `tests/benchmarks/`, and reusable fixtures and worker processes in `tests/support/`. Contract tests stay beside the schemas and run through `make contracts`.
+
+Use `test_*.py` for discoverable suites and add an `__init__.py` when creating a test package. Run a module directly, for example `uv run --locked python -m unittest tests.adk.test_adk_a2a -v`. For full discovery use `make test`, which imports suites relative to the repository root.
 
 ## Verification
 

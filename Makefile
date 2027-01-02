@@ -17,7 +17,7 @@ hooks:
 smoke:
 	$(RUN) adk --version
 	$(PY) -m mutex_ai check
-	$(PY) -m unittest discover -s tests -p test_adk_a2a.py -v
+	$(PY) -m unittest tests.adk.test_adk_a2a -v
 docs:
 	$(PY) scripts/check_docs.py
 agent-config:
@@ -40,7 +40,7 @@ contracts:
 	git diff --exit-code -- mutex_ai/contracts/generated
 	$(PY) -m unittest mutex_ai.contracts.test_contracts -v
 test:
-	$(PY) -m unittest discover -s tests -p '*.py' -v
+	$(PY) -m unittest discover -s tests -t . -p "test_*.py" -v
 package:
 	rm -rf dist
 	uv build
@@ -62,7 +62,7 @@ integration:
 	MUTEX_AI_BENCHMARK=1 $(PY) scripts/integration.py
 benchmark:
 	@test -n "$$MUTEX_AI_TEST_ADMIN_DSN" || (echo 'Set a disposable MUTEX_AI_TEST_ADMIN_DSN'; exit 1)
-	MUTEX_AI_BENCHMARK=1 $(PY) -m unittest discover -s tests -p benchmark_callbacks.py -v
+	MUTEX_AI_BENCHMARK=1 $(PY) -m unittest tests.benchmarks.test_callbacks -v
 dev: setup
 	$(MAKE) up
 	$(MAKE) migrate

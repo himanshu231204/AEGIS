@@ -23,6 +23,8 @@ make check
 
 `make setup` installs the locked dependencies and the Git hooks, then runs an offline test. `make check` should pass before you change anything. It skips the database tests, which need the extra step below.
 
+For ADK development with a coding assistant, run `uvx google-agents-cli setup`. See [Google ADK coding skills](docs/agentic-coding.md#google-adk-coding-skills) for the install scope and preview command.
+
 For Visual Studio Code, see the [VS Code development setup](docs/vscode.md). Shared settings, debugger profiles and tasks use this same locked toolchain.
 
 ## Everyday commands
@@ -43,7 +45,7 @@ For Visual Studio Code, see the [VS Code development setup](docs/vscode.md). Sha
 Run one test file while you work:
 
 ```bash
-uv run --locked python -m unittest discover -s tests -p test_safety.py -v
+uv run --locked python -m unittest tests.mutex_ai.test_safety -v
 ```
 
 ## Run the full test suite

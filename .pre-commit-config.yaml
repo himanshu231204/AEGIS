@@ -38,9 +38,9 @@ repos:
         pass_filenames: false
       - id: registry
         name: Check all 17 ADK roles and A2A routes
-        entry: uv run --locked python -m unittest discover -s tests -p test_registry_docs.py
+        entry: uv run --locked python -m unittest tests.docs.test_registry_docs tests.agents.test_instructions
         language: system
-        files: ^(docs/|mutex_ai/contracts/|agents/|tests/test_registry_docs)
+        files: ^(docs/|mutex_ai/contracts/|agents/|tests/agents/|tests/docs/test_registry_docs)
         pass_filenames: false
       - id: private-files
         name: Reject private configuration and key files
