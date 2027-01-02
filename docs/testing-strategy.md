@@ -9,7 +9,7 @@ Use synthetic cases, local doubles and disposable databases. Record commit, plat
 | SDK | `make smoke` | Pinned Google ADK and A2A HTTP+JSON exchange without provider access |
 | Repository hooks | `uv run --locked pre-commit run --all-files` | All applicable hooks pass |
 | Database | `make integration` | Disposable PostgreSQL only, both zones, RLS, migrations, cancellation and benchmark with no skipped tests |
-| Continuous integration | `make ci` | Locked sync, checks, smoke, integration and hooks under the [workflow](../.github/workflows/ci.yml) |
+| Continuous integration | `make ci` | Locked sync, checks, smoke, integration and hooks. The [workflow](../.github/workflows/ci.yml) runs the same targets and the package test in parallel jobs. `verify` passes only when all of them pass |
 | Recovery | [Two-host exercise](distributed-execution.md) and [restore drills](disaster-recovery.md) | Distinct failure domains, fencing, committed receipts and measured recovery |
 | Scenario | [Evaluation harness](decision-harness.md) | Reviewed labels, exact required calls, grounded results, abstentions and policy outcomes |
 

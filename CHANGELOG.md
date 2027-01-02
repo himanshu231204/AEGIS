@@ -6,6 +6,8 @@
 - Renamed the local Compose project to `mutex-ai-dev`, its databases to `mutex_ai_operations` and `mutex_ai_lab`, and their owner to `mutex_ai_owner`. Update any `AEGIS_DATABASE_DSN`. Stop the old `aegis-dev` containers before running `make dev`. Local databases start empty.
 - Breaking: removed the old name from settings, database schemas, contract IDs and token audiences. Rename `AEGIS_` settings to `MUTEX_AI_` in `.env`. The password folder is now `.mutex-ai`. Recreate any database from before this change, because it cannot be upgraded. See [D36](docs/decisions.md).
 - Moved the `contracts` package to `mutex_ai.contracts`. This is a breaking import change.
+- Upgraded mcp and PyJWT to releases that fix 20 known vulnerabilities.
+- Split CI into parallel jobs, added CodeQL and a dependency audit, and made releases run the full CI and create a GitHub Release.
 - Added an installable package, `make package` and a tag-triggered PyPI release workflow. Nothing has been published.
 - Added the [Phase 0.5 handbook](docs/README.md), production qualification gates and offline documentation checks in Make, pre-commit and CI.
 
