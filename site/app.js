@@ -63,6 +63,8 @@
       title: 'Operations and security',
       docs: [
         ['Integration guide', 'integration-guide.md'],
+        ['Integration Platform high-level design', 'integration-platform-hld.md'],
+        ['Integration Platform low-level design', 'integration-platform-lld.md'],
         ['Configuration reference', 'configuration-reference.md'],
         ['Deployment guide', 'deployment.md'],
         ['Threat model', 'threat-model.md'],

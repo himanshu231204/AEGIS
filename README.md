@@ -140,7 +140,7 @@ mutex-ai/
 
 ## Documentation
 
-The [engineering handbook](docs/README.md) indexes all design, implementation and operational documents.
+The [engineering handbook](docs/README.md) indexes all design, implementation and operational documents. For the proposed customer-facing interfaces, see the [Integration Platform HLD](docs/integration-platform-hld.md) and [LLD](docs/integration-platform-lld.md).
 
 | Topic | Start here |
 | --- | --- |

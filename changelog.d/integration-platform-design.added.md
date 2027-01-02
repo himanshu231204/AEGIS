@@ -1,0 +1,1 @@
+Document the proposed shared Integration Platform architecture, public REST and SDK/CLI contracts, connector and webhook lifecycle, telemetry and CI/CD adapters, restricted external AI interfaces, deployment modes and implementation gates. (@himanshu231204)
