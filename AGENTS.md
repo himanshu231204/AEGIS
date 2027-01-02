@@ -17,6 +17,21 @@ Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imp
 - This file takes precedence over any skill. A skill never authorizes a commit, push, release or access to live systems.
 - If the skills are not installed, say so and follow the same spec, plan, test and verify steps by hand.
 
+## Bugs found during work
+
+When you find a bug during development or review, open a GitHub issue before you fix it, then work on that issue.
+
+1. Confirm the bug with a failing test, a command or a traced code path. Search open and closed issues first. If one already covers it, add any new evidence there instead of opening a duplicate.
+2. Open the issue with the `[Bug]` title prefix and the fields in .github/ISSUE_TEMPLATE/bug.yml: expected and observed behavior, reproduction steps with synthetic input, and commit, OS, Python and uv versions. Add the affected files and lines, the impact, the root cause and a proposed solution with the tests that will prove it. Say what is unconfirmed.
+3. Work on the issue with the implement-issue skill. Write the failing test first and link the pull request with `Fixes #<number>`. Keep a fix that is unrelated to the current task in its own pull request.
+
+- Never put a sensitive security bug in a public issue. Follow SECURITY.md, tell the maintainer privately and wait for direction.
+- During a review, finish the read-only review and report the findings with their issue links before starting a fix. Read-only reviewers return findings to the main session, which opens the issues.
+- Mistakes in your own unpushed work need no issue. Fix them directly.
+- If you cannot open issues, give the maintainer the full issue text and wait for an issue number before fixing.
+
+This rule authorizes opening and commenting on bug issues only. Pushing, merging, closing issues and releasing still need their own authorization.
+
 ## Architecture and safety
 
 - docs/agent-registry.json owns role IDs, instructions mapping, tools, session keys and delegates. Keep the 13 operations roles separate from the four lab roles. Check the matching SQL seed, model profiles and instruction files when changing the registry.

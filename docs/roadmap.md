@@ -2,7 +2,7 @@
 
 Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/mutex-ai/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
 
-See the [contributor backlog](contributor-backlog.md) for 100 linked tasks across 10 [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones), including prerequisites and starter issues.
+See the [contributor backlog](contributor-backlog.md) for 111 linked tasks across 11 [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones), including prerequisites and starter issues.
 
 ## Phase 0 · Repository engineering
 

@@ -28,6 +28,10 @@ Both assistants have matching instructions for these skills.
 | `/update-docs` | Update the handbook, changelog fragment and supported-behavior claims. |
 | `/prepare-release` | Check a requested release candidate without publishing or tagging it. |
 
+## Bugs found during work
+
+Assistants open a detailed GitHub issue with a proposed solution before they fix a bug found during development or review, then work on that issue. Sensitive security bugs follow [SECURITY.md](../SECURITY.md) instead. The full steps are in [AGENTS.md](../AGENTS.md).
+
 ## Spec-driven development
 
 Both assistants are instructed to use the Superpowers skills on every task. Superpowers is a separate plugin that each contributor installs. It is not bundled with this repository. In Claude Code run `/plugin install superpowers@claude-plugins-official`. Specs and plans are kept in [.superpowers](../.superpowers/README.md). Its scratch folders are ignored because they can hold local session tokens.
