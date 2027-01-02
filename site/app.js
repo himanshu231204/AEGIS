@@ -3,9 +3,10 @@
 
   const REPO_BLOB = 'https://github.com/himanshu231204/mutex-ai/blob/main/docs/';
 
+  // Keep in step with docs/README.md. tests/test_site.py checks this.
   const HANDBOOK_SECTIONS = [
     {
-      title: 'Contributing & planning',
+      title: 'Contributing and planning',
       docs: [
         ['Development guide', 'development.md'],
         ['Project governance', 'governance.md'],
@@ -16,23 +17,26 @@
       ],
     },
     {
-      title: 'Architecture & agents',
+      title: 'Architecture and agents',
       docs: [
         ['Architecture overview', 'architecture.md'],
         ['High-level design', 'high-level-design.md'],
         ['Low-level design (ADK & A2A)', 'low-level-design.md'],
         ['Red, Blue and Purple teams', 'teams.md'],
         ['Defining an ADK agent', 'agent-definition.md'],
+        ['ADK package layout', 'agent-layout.md'],
         ['Graph workflows', 'graph-workflows.md'],
         ['A2A communication contract', 'a2a.md'],
+        ['Security finding to verified fix', 'tools.md'],
         ['Agent API and MCP contracts', 'api.md'],
       ],
     },
     {
-      title: 'Data & execution',
+      title: 'Data and execution',
       docs: [
         ['PostgreSQL persistence design', 'database.md'],
         ['Entity relationships (ERD)', 'erd.md'],
+        ['Case service', 'case-service.md'],
         ['Context and memory', 'context-memory.md'],
         ['Read-only connector manager', 'connector-manager.md'],
         ['Model routing with LiteLLM', 'model-routing.md'],
@@ -43,30 +47,43 @@
       ],
     },
     {
-      title: 'Quality, release & operations',
+      title: 'Quality and release',
       docs: [
         ['Production readiness', 'production-readiness.md'],
         ['Testing strategy', 'testing-strategy.md'],
         ['Decision harness', 'decision-harness.md'],
         ['PostgreSQL callback cost', 'callback-benchmark.md'],
+        ['Dependency and build integrity', 'dependency-security.md'],
+        ['Release process', 'release-process.md'],
+      ],
+    },
+    {
+      title: 'Operations and security',
+      docs: [
         ['Integration guide', 'integration-guide.md'],
         ['Configuration reference', 'configuration-reference.md'],
         ['Deployment guide', 'deployment.md'],
         ['Threat model', 'threat-model.md'],
         ['Secrets management', 'secrets-management.md'],
+        ['Data governance', 'data-governance.md'],
+        ['Observability', 'observability.md'],
+        ['Service objectives and agreements', 'slo-sla.md'],
         ['Incident response', 'incident-response.md'],
+        ['Response and remediation', 'operations.md'],
         ['Disaster recovery', 'disaster-recovery.md'],
+        ['Troubleshooting', 'troubleshooting.md'],
       ],
     },
   ];
 
+  // The plugins that mutex_ai/safety.py requires, in their enforced order.
   const MANDATORY_GUARDS = [
-    'ADK App Factory',
-    'Policy Gate',
-    'Budget Check',
-    'Lease Check',
-    'Audit Log',
-    'Cancellation',
+    'Scope',
+    'Model Guard',
+    'Tool Guard',
+    'Event Guard',
+    'Recovery',
+    'Metrics',
   ];
 
   let agents = [];
@@ -89,7 +106,7 @@
   /* ---------- Navigation / Views ---------- */
   const views = ['overview', 'fleet', 'docs'];
 
-  function showView(name, pushHash = true) {
+  function showView(name) {
     const target = views.includes(name) ? name : 'overview';
     views.forEach((v) => {
       const section = document.getElementById(`view-${v}`);
@@ -98,29 +115,16 @@
     document.querySelectorAll('[data-nav]').forEach((el) => {
       el.classList.toggle('active', el.getAttribute('data-nav') === target && el.classList.contains('nav-link'));
     });
-    if (pushHash && window.location.hash !== `#${target}`) {
-      history.replaceState(null, '', `#${target}`);
-    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  document.querySelectorAll('[data-nav]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      const dest = el.getAttribute('data-nav');
-      if (dest) {
-        e.preventDefault();
-        showView(dest);
-      }
-    });
-  });
+  // Links change the hash themselves, so the Back button works.
+  function showCurrentView() {
+    showView(window.location.hash.replace(/^#/, ''));
+  }
 
-  window.addEventListener('hashchange', () => {
-    const h = window.location.hash.replace(/^#/, '');
-    if (views.includes(h)) showView(h, false);
-  });
-
-  const initialHash = window.location.hash.replace(/^#/, '');
-  if (views.includes(initialHash)) showView(initialHash, false);
+  window.addEventListener('hashchange', showCurrentView);
+  showCurrentView();
 
   /* ---------- Copy Quickstart ---------- */
   const copyBtn = document.getElementById('copy-cmd');
@@ -183,8 +187,7 @@
       <div class="agent-name">${escapeHtml(agent.name)}</div>
     `;
     btn.addEventListener('click', () => {
-      selectedId = agent.id;
-      renderFleet();
+      selectAgent(agent.id);
     });
     return btn;
   }
@@ -255,10 +258,17 @@
 
     panel.querySelectorAll('[data-jump]').forEach((el) => {
       el.addEventListener('click', () => {
-        selectedId = el.getAttribute('data-jump');
-        renderFleet();
+        selectAgent(el.getAttribute('data-jump'));
       });
     });
+  }
+
+  // Rendering replaces the buttons, so return focus to the selected one.
+  function selectAgent(id) {
+    selectedId = id;
+    renderFleet();
+    const node = document.querySelector(`[data-agent-id="${CSS.escape(id)}"]`);
+    if (node) node.focus();
   }
 
   function renderFleet() {
@@ -295,23 +305,20 @@
   });
 
   async function loadRegistry() {
-    const urls = ['data/agent-registry.json', '../docs/agent-registry.json'];
-    for (const url of urls) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.agents)) {
-            agents = data.agents;
-            renderFleet();
-            return;
-          }
+    try {
+      const res = await fetch('data/agent-registry.json');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.agents)) {
+          agents = data.agents;
+          renderFleet();
+          return;
         }
-      } catch (_err) {}
-    }
+      }
+    } catch (_err) {}
     const panel = document.getElementById('agent-inspector');
     if (panel) {
-      panel.innerHTML = '<p class="side-note">Serve <code>site/</code> over HTTP to load <code>data/agent-registry.json</code>.</p>';
+      panel.innerHTML = '<p class="side-note">Run <code>make site</code> to preview with the agent registry.</p>';
     }
   }
 

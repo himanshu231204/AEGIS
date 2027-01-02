@@ -1,6 +1,6 @@
 # mutex-ai GitHub Pages Design
 
-- **Repository:** `himanshu231204/mutex-ai` (formerly `AEGIS`, Apache-2.0)
+- **Repository:** `himanshu231204/mutex-ai` (Apache-2.0)
 - **Brand identity:** Segmented crimson shield (`#DC2626` / `#EF4444`) framing a geometric white `M` and overlapping 3-node triangle graph, paired with the `mutex-ai` wordmark.
 - **Theme:** Dark mode default (`#0B0D12` obsidian canvas, `#12151E` cards, `#232836` borders, `#F4F5F7` ink) with a crisp light mode toggle (`#F7F8FA` canvas, `#FFFFFF` cards, `#11141B` ink). No purple accents, no neon glow, no fabricated metrics or dates.
 
@@ -14,7 +14,7 @@ Give the open-source `mutex-ai` project a fast, maintainable GitHub Pages site t
 
 ## Non-Goals
 
-- Replacing `aegis_runtime/`, SQL migrations, contracts, or existing Markdown documentation.
+- Replacing `mutex_ai/`, SQL migrations, contracts, or existing Markdown documentation.
 - Claiming live production readiness or publishing fabricated star counts, version numbers, or milestone target dates.
 - Adding a JavaScript bundler or third-party CDN runtime dependency.
 
@@ -32,5 +32,10 @@ Give the open-source `mutex-ai` project a fast, maintainable GitHub Pages site t
   - **Overview:** Split hero, copyable `make setup` quickstart, Operations vs. Lab architecture diagram, 4-column capability strip, engineering stack, and honest status banner.
   - **Agent Fleet:** Side-by-side Operations Zone (13 roles: `C0`, `B0–B5`, `P0–P5`) and isolated Lab Zone (4 roles: `R0–R3`) with clickable role inspector (tools, session keys, skill version, data flow, delegates, and 6 mandatory runtime guards).
   - **Handbook & Roadmap:** Filterable handbook index linking to `docs/*.md` on GitHub, Phase 0 / 0.5 & M01–M10 milestone table, G1–G7 release gates summary, verification commands, and `good first issue` link.
-- `site/data/agent-registry.json` — Local snapshot of `docs/agent-registry.json` (refreshed from `docs/agent-registry.json` in CI).
+- `site/data/agent-registry.json` — Copied from `docs/agent-registry.json` by `make site` and the deploy workflow. It is not committed, so it cannot go stale.
 - `.github/workflows/pages.yml` — Deploys `site/` to GitHub Pages on pushes to `main` touching `site/**` or `docs/agent-registry.json`, or manual dispatch.
+- `tests/test_site.py` — Keeps the handbook list and guard names in step with `docs/README.md` and `mutex_ai/safety.py`.
+
+## Publishing
+
+Before the first deploy, a repository administrator sets **Settings → Pages → Source** to **GitHub Actions**. Preview locally with `make site`.

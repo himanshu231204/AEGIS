@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="mutex-ai shield emblem">
+  <title>mutex-ai</title>
+  <!-- Outer segmented crimson shield frame -->
+  <g fill="#DC2626">
+    <!-- Top-left chevron segment -->
+    <polygon points="62,10 62,18 22,34 15,28"/>
+    <!-- Top-right chevron segment -->
+    <polygon points="66,10 113,28 106,34 66,18"/>
+    <!-- Upper-left side segment -->
+    <polygon points="14,32 21,37 25,68 18,71"/>
+    <!-- Upper-right side segment -->
+    <polygon points="114,32 110,71 103,68 107,37"/>
+    <!-- Lower-left curved segment -->
+    <path d="M19,75 L26,72 Q32,93 62,110 L62,118 Q26,99 19,75 Z"/>
+    <!-- Lower-right curved segment -->
+    <path d="M109,75 Q102,99 66,118 L66,110 Q96,93 102,72 Z"/>
+  </g>
+  <!-- Bold geometric white M -->
+  <path fill="#F4F5F7" d="M34,42 L45,42 L64,63 L83,42 L94,42 L94,84 L83,84 L83,59 L64,79 L45,59 L45,84 L34,84 Z"/>
+  <!-- Overlapping deterministic 3-node triangle graph -->
+  <g stroke="#EF4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="64" y1="36" x2="39" y2="85"/>
+    <line x1="64" y1="36" x2="89" y2="85"/>
+    <line x1="39" y1="85" x2="89" y2="85"/>
+  </g>
+  <g fill="#EF4444">
+    <circle cx="64" cy="36" r="7.5"/>
+    <circle cx="39" cy="85" r="7.5"/>
+    <circle cx="89" cy="85" r="7.5"/>
+  </g>
+  <g fill="#0B0D12" opacity="0.18">
+    <circle cx="64" cy="36" r="2.6"/>
+    <circle cx="39" cy="85" r="2.6"/>
+    <circle cx="89" cy="85" r="2.6"/>
+  </g>
+</svg>
