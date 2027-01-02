@@ -61,7 +61,7 @@ Customer-facing means reachable only from authorized customers within an approve
 
 ## 3. Integration portfolio
 
-All ten types share enrollment, source identity, authorized asset binding, schema versions, status, scoped policy, audit, deduplication and reviewed output. Priority describes implementation sequence, not evidence of completion.
+The first contract covers only the slice needed for one read-only identity source. See the [contract scope](integration-platform-lld.md#contract-scope). The other types are design direction. All ten types share enrollment, source identity, authorized asset binding, schema versions, status, scoped policy, audit, deduplication and reviewed output. Priority describes implementation sequence, not evidence of completion.
 
 | Integration | Interface / direction | Primary adopters | Priority |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Install the published pre-alpha package and run the documented offline check. Th
 4. Normalize and store permitted observations. Show durable receipts, duplicates, freshness, rejection reasons and coverage gaps. Case correlation uses trusted rules; it does not create one agent run per incoming event.
 5. Case service creates the immutable revision and admits C0. C0 delegates through fixed A2A routes to Blue and Purple; specialists get only relevant evidence. No integration can choose arbitrary agent IDs or a privileged skill.
 6. Review advisory findings, export them to an approved destination, and record review decisions. Any future change requires separate authorization and independent verification; a finding, webhook or report never constitutes permission to execute.
-7. Pause/revoke the integration, fence old workers and deliveries, preserve audit/retention obligations, and show affected coverage as unavailable. Re-enable only via a new approved revision.
+7. Pause/revoke the integration, fence old workers and deliveries, preserve audit/retention obligations, and show affected coverage as unavailable. Resume a paused integration only on an unexpired approved revision. A revoked integration needs a new enrollment.
 
 ```mermaid
 sequenceDiagram
@@ -148,7 +148,7 @@ Current Compose provisions databases only. Do not label a future Compose/Helm ex
 - Use customer-approved OAuth/OIDC issuer for users and purpose-specific short-lived workload tokens or mTLS identities for services. Map tenant and principal from verified identity and membership, not client body. Separate customer API, agent, tool, collector and lab audiences. Enforce authorization at ingress, service and tool gateways; default deny; recheck before commit/dispatch.
 - Use per-source secrets or workload identity and server-owned endpoint allowlists. Store only secret references. Rotate and revoke without changing asset identity; never pass source credentials, untrusted log instructions, raw headers or unrestricted identifiers to a model. Normalize allowlisted data deterministically. Public result views redact by principal and retention; do not return internal prompts, tokens, sessions or tool traces.
 - Reject or quarantine unsupported content with bounded redacted reason codes; no auto asset registration from payloads, no arbitrary URL callbacks or SSRF paths, no unaudited effects. Use explicit approved scopes for staging; no production activation from documentation.
-- Delivery is at least once; enforce a unique logical idempotency key and digest per tenant/source, atomic DB receipt plus outbox, durable acknowledgments, stable replay IDs and lease fencing. External consumers deduplicate; do not claim exactly-once provider effects. On outage queue within bounded budgets, backpressure without silent loss, show stale/disconnected coverage, pause intake if policy/audit is unavailable. Native protections continue.
+- Delivery is at least once; enforce a unique sequence or delivery ID and digest per tenant/source, atomic DB receipt plus outbox, durable acknowledgments, stable replay IDs and lease fencing. External consumers deduplicate; do not claim exactly-once provider effects. On outage queue within bounded budgets, backpressure without silent loss, show stale/disconnected coverage, pause intake if policy/audit is unavailable. Native protections continue.
 - Use OpenTelemetry trace correlation with sanitized metrics and logs. No secret or high-cardinality payload labels. Alert on intake/queue lag, expiry, revoked credentials, delivery failures and coverage gaps. Set measurable targets after baselines, not promises.
 
 ## 8. Standards and quality gates
