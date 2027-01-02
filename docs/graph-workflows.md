@@ -78,7 +78,7 @@ Resolve approved nodes from the registry before startup. For each dispatch inter
 
 Use the [LLD limits](low-level-design.md). Give each child a deadline inside the parent budget. On a recoverable timeout record a gap and reconcile remote state. Abort on authorization or integrity failure. Never wait indefinitely for a branch. Preserve mandatory escalation of independently confirmed urgent signals even when some branches fail.
 
-Persist the expected branch set and child job keys before dispatch. Reuse a stable job key for a retry of the same revision, branch and input. On restart reuse completed artifacts and reconcile in-flight tasks. Never share private ADK state across A2A calls. Recheck revision before accepting late results.
+Persist the expected branch set and child job keys before dispatch. Reuse a stable job key for a retry of the same revision, branch and input. On restart reuse completed artifacts and reconcile in-flight tasks. Never share private ADK state across A2A calls. Recheck revision before accepting late results. A result from a superseded revision cannot support a new action.
 
 **Acceptance tests** cover B1 alone, B1 plus B3 in either order, all skipped, stale inputs, a child timeout, a changed revision, duplicate delivery, denied lab access and restart after one child completes. Verify both the result and the exact remote calls.
 

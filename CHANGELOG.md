@@ -7,5 +7,12 @@
 - Added a locked Python 3.12 workspace, offline ADK and A2A interoperability probe, isolated development databases and a migration ledger.
 - Added configuration checks, structured CLI logs with OpenTelemetry IDs, CI and contribution templates.
 - Existing experimental features include the guarded agent factory, authorization, execution supervisor, remote cancellation and signed sign-in connector.
+- Read tools return typed observations. This is a breaking change to the MCP result contract.
+- Denied model tool calls no longer end a run until the third denial. Lost authority still ends it immediately.
+- Fixed the policy service refusing every model request that offered a tool with a reference parameter.
+- The supervisor reserves slots for delegated work, and the default run budget covers all three attempts.
+- Started work finishes on its pinned revision. Superseded work cannot publish.
+- Added an experimental case service. It opens cases from sign-in events, creates revisions, admits C0 and supports review, closure and reopening. Operations databases need migration 006.
+- A failed policy check during a tool call now ends the run, and a tool can no longer imitate a denial to skip result validation.
 
 There is no supported production release yet.

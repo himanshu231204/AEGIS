@@ -8,6 +8,9 @@ from pydantic import Field
 from .models import AGENTS, Count, Counts, Outcome, Positive, Ref, Refs, Time, record
 
 TOOLS = {}
+# Normalized facts only. Connectors must never place provider free text in kind.
+Sighting = record("Sighting", evidenceRef=Ref, kind=Ref, observedAt=Time)
+Sightings = Annotated[list[Sighting], Field(max_length=100)]
 
 
 def tool(name, description, args, result, *, write=False):
@@ -44,6 +47,7 @@ for domain in ["asset", "identity", "endpoint", "workload", "flow", "service", "
         },
         {
             "evidenceRefs": Refs,
+            "observations": Sightings,
             "freshness": Literal["fresh", "stale", "unknown"],
             "asOf": Time | None,
             "nextCursor": Ref | None,

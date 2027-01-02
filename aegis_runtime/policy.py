@@ -16,7 +16,8 @@ from .factory import PROFILES
 
 class Limits(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    runs: int = Field(default=2, ge=0, le=100)
+    # One run per attempt. Matches scheduler_limits.max_attempts.
+    runs: int = Field(default=3, ge=0, le=100)
     models: int = Field(default=6, ge=0, le=100)
     attempts: int = Field(default=8, ge=0, le=100)
     tools: int = Field(default=8, ge=0, le=100)
@@ -42,22 +43,28 @@ STAGES = {
     "agent.finished",
     "run.finished",
 }
+# Request settings written by the trusted builder. They name fields, not resources.
+SCHEMAS = {"tools", "response_schema", "response_json_schema"}
 ERRORS = {"tool.error", "model.error", "agent.error", "run.error"}
 GATE = {"prepare", "dispatch", "execute", "response", "catalog"}
 
 
-def refs(value):
+def refs(value, proposals=True):
+    """Yield references. With proposals=False, omit calls a model merely proposed."""
     if isinstance(value, dict):
         for key, v in value.items():
+            if key == "function_call" and not proposals:
+                continue
             if v is not None and (
                 key.endswith(("Ref", "Refs")) or key in ("cursor", "nextCursor")
             ):
                 yield from (v if isinstance(v, list) else [v])
             else:
-                yield from refs(v)
+                # Nothing inside a tool result can claim to be a proposal.
+                yield from refs(v, proposals or key == "function_response")
     elif isinstance(value, list):
         for item in value:
-            yield from refs(item)
+            yield from refs(item, proposals)
 
 
 def one(c, sql, *params):
@@ -105,9 +112,12 @@ def live(c, tenant, t, zone):
         not t
         or t["work_state"]
         not in {"open", "active", "investigating", "review", "verifying"}
-        or not t["current_revision"]
         or t["status"] not in ("submitted", "working")
     ):
+        return False
+    # A started root keeps its pinned revision and carries its children with it.
+    # Superseded work that has not started is refused.
+    if not t["current_revision"] and not t["parent"] and t["status"] != "working":
         return False
     code = t["code"]
     if AGENTS.get(code, {}).get("zone") != zone or t["kind"] != AGENTS[code]["kind"]:
@@ -185,73 +195,74 @@ class Policy:
         if type(ttl) is not int or not 1 <= ttl <= 300:
             raise ValueError("ttl")
         with self.tx() as c:
-            switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")
-            t = task_row(c, self.tenant, task)
-            if (
-                not permitted(c, actor, "policy.issue")
-                or switch["paused"]
-                or not live(c, self.tenant, t, self.zone)
-            ):
-                record(c, self.tenant, actor, None, "grant", "denied")
-                return None
-            c.execute(
-                "SELECT tool FROM tool_grants WHERE tenant_id=%s AND agent=%s",
-                (self.tenant, t["agent_id"]),
+            return self._issue(
+                c, actor, task, tools, resources, limits, shared, ttl=ttl
             )
-            allowed = set(AGENTS[t["code"]]["tools"]) & {
-                v["tool"] for v in c.fetchall()
-            }
-            if t["parent"]:
-                parent_grant = one(
-                    c,
-                    "SELECT resources FROM execution_grants WHERE tenant_id=%s AND task=%s",
-                    self.tenant,
-                    t["parent"],
-                )
-                if not parent_grant or not set(resources) <= set(
-                    parent_grant["resources"]
-                ):
-                    record(c, self.tenant, actor, task, "grant", "scope_expansion")
-                    return None
-            if not set(tools) <= allowed or one(
+
+    def _issue(self, c, actor, task, tools, resources, limits, shared, *, ttl):
+        """Issue inside the caller's transaction. Arguments are already validated."""
+        switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")
+        t = task_row(c, self.tenant, task)
+        if (
+            not permitted(c, actor, "policy.issue")
+            or switch["paused"]
+            or not live(c, self.tenant, t, self.zone)
+            or (not t["parent"] and not t["current_revision"])
+        ):
+            record(c, self.tenant, actor, None, "grant", "denied")
+            return None
+        c.execute(
+            "SELECT tool FROM tool_grants WHERE tenant_id=%s AND agent=%s",
+            (self.tenant, t["agent_id"]),
+        )
+        allowed = set(AGENTS[t["code"]]["tools"]) & {v["tool"] for v in c.fetchall()}
+        if t["parent"]:
+            parent_grant = one(
                 c,
-                "SELECT 1 FROM execution_grants WHERE tenant_id=%s AND task=%s",
+                "SELECT resources FROM execution_grants WHERE tenant_id=%s AND task=%s",
                 self.tenant,
-                task,
-            ):
-                record(
-                    c, self.tenant, actor, task, "grant", "invalid_scope_or_duplicate"
-                )
-                return None
-            expiry = one(
-                c,
-                "SELECT least(%s::timestamptz,%s::timestamptz,clock_timestamp()+%s*interval '1 second') AS until",
-                t["deadline"],
-                t["session_end"],
-                ttl,
-            )["until"]
-            if expiry <= one(c, "SELECT clock_timestamp() AS ts")["ts"]:
-                record(c, self.tenant, actor, task, "grant", "expired")
-                return None
-            c.execute(
-                "INSERT INTO execution_budgets VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
-                (self.tenant, t["rev"], Jsonb(shared.model_dump())),
+                t["parent"],
             )
-            grant = one(
-                c,
-                """INSERT INTO execution_grants(tenant_id,task,issuer,expires_at,tools,resources,remaining,epoch)
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,agent_token,tool_token,expires_at""",
-                self.tenant,
-                task,
-                actor,
-                expiry,
-                tools,
-                resources,
-                Jsonb(limits.model_dump()),
-                switch["epoch"],
-            )
-            record(c, self.tenant, actor, task, "grant", "issued")
-            return grant
+            if not parent_grant or not set(resources) <= set(parent_grant["resources"]):
+                record(c, self.tenant, actor, task, "grant", "scope_expansion")
+                return None
+        if not set(tools) <= allowed or one(
+            c,
+            "SELECT 1 FROM execution_grants WHERE tenant_id=%s AND task=%s",
+            self.tenant,
+            task,
+        ):
+            record(c, self.tenant, actor, task, "grant", "invalid_scope_or_duplicate")
+            return None
+        expiry = one(
+            c,
+            "SELECT least(%s::timestamptz,%s::timestamptz,clock_timestamp()+%s*interval '1 second') AS until",
+            t["deadline"],
+            t["session_end"],
+            ttl,
+        )["until"]
+        if expiry <= one(c, "SELECT clock_timestamp() AS ts")["ts"]:
+            record(c, self.tenant, actor, task, "grant", "expired")
+            return None
+        c.execute(
+            "INSERT INTO execution_budgets VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
+            (self.tenant, t["rev"], Jsonb(shared.model_dump())),
+        )
+        grant = one(
+            c,
+            """INSERT INTO execution_grants(tenant_id,task,issuer,expires_at,tools,resources,remaining,epoch)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,agent_token,tool_token,expires_at""",
+            self.tenant,
+            task,
+            actor,
+            expiry,
+            tools,
+            resources,
+            Jsonb(limits.model_dump()),
+            switch["epoch"],
+        )
+        record(c, self.tenant, actor, task, "grant", "issued")
+        return grant
 
     def stop(self, actor, *, role=None, task=None, resume=False):
         if task is not None:
@@ -378,8 +389,26 @@ class BoundAuthority:
                 name,
             ):
                 return "tool"
+            # Superseded work may checkpoint and report. It cannot publish.
+            if (
+                stage in ("prepare", "execute")
+                and not t["current_revision"]
+                and TOOLS[name][3]
+                and name != "case.route"
+            ):
+                return "superseded"
         resources = set(g["resources"])
-        if not set(refs(data)) <= resources:
+        # A proposed call grants nothing. Its references are checked at tool.request
+        # and again at the gateway. Results and all other content are checked here.
+        proposals = stage not in ("model.request", "model.result", "event")
+        content = data
+        if stage == "model.request":
+            config = data.get("config") or {}
+            content = {
+                **data,
+                "config": {k: v for k, v in config.items() if k not in SCHEMAS},
+            }
+        if not set(refs(content, proposals)) <= resources:
             return "resource"
         if not one(
             c,

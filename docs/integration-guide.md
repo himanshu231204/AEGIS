@@ -33,7 +33,7 @@ flowchart TD
     X[Reviewed synthetic package] --> L[Separate lab deployment]
 ```
 
-This is the intended integration topology. The signed-file ingestion and evidence store exist; the complete case-service-to-agent path remains pending. Keep operations and lab credentials, databases and network access separate. Only the approved broker may transfer reviewed synthetic packages into the lab. Do not expose agent cards or internal tool APIs to the public internet.
+This is the intended integration topology. The signed-file ingestion and evidence store exist; the [case service](case-service.md) can admit C0 tasks, but the agents that run them remain pending. Keep operations and lab credentials, databases and network access separate. Only the approved broker may transfer reviewed synthetic packages into the lab. Do not expose agent cards or internal tool APIs to the public internet.
 
 ## Step 1 — Prepare an integration record
 

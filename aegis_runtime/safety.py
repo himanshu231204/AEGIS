@@ -3,7 +3,8 @@
 import asyncio
 import json
 import re
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from google.adk.plugins.base_plugin import BasePlugin
@@ -38,6 +39,10 @@ class Authority(Protocol):
 class Blocked(RuntimeError):
     """Only fixed reason codes may leave a guard."""
 
+
+# The only content a model sees for a denied call. The tool never runs.
+DENIED = {"error": "tool_denied"}
+MAX_DENIALS = 3
 
 # Only exempt a complete diagnostic. Never strip assignments or bearer tokens
 # from the middle of a string before deciding whether to block it.
@@ -83,12 +88,18 @@ def contains_secret(value, *, embedded=True):
     return False
 
 
-async def confirmed(fn, *args):
+async def answer(fn, *args):
+    """Return True or False as given. None means the check itself failed."""
     try:
         async with asyncio.timeout(2):
-            return await fn(*args) is True
+            result = await fn(*args)
     except Exception:  # noqa: BLE001 - fail closed without logging sensitive errors
-        return False
+        return None
+    return result if isinstance(result, bool) else None
+
+
+async def confirmed(fn, *args):
+    return await answer(fn, *args) is True
 
 
 @dataclass(frozen=True, repr=False)
@@ -101,35 +112,57 @@ class Controls:
     root: object
     tools: frozenset[str]
     session_keys: frozenset[str]
+    # Opaque invocation IDs only. Apps are built per attempt.
+    denials: Counter = field(default_factory=Counter)
+    denied_calls: set = field(default_factory=set)
 
-    async def check(self, ctx, stage, data=None, *, valid=True, terminal=False):
+    async def check(
+        self,
+        ctx,
+        stage,
+        data=None,
+        *,
+        valid=True,
+        terminal=False,
+        recoverable=False,
+    ):
+        """Return True when allowed. False only for a recoverable denial."""
         s = ctx.session
         who = Subject(
             self.zone, self.role, self.app, s.user_id, s.id, ctx.invocation_id
         )
-        valid = (
-            valid
-            and s.app_name == self.app
-            and all((who.user, who.session, who.invocation))
-        )
+        safe = s.app_name == self.app and all((who.user, who.session, who.invocation))
         try:
             payload = data if data is not None else {}
             encoded = json.dumps(payload, allow_nan=False, ensure_ascii=False)
-            valid = (
-                valid
-                and len(encoded.encode()) <= 65536
-                and not contains_secret(payload)
+            safe = (
+                safe and len(encoded.encode()) <= 65536 and not contains_secret(payload)
             )
         except (ValueError, TypeError, RecursionError):
-            valid = False
-        allowed = bool(valid) and await confirmed(
-            self.authority.authorize, who, stage, payload
-        )
+            safe = False
+        decision: bool | None = False
+        if safe and valid:
+            decision = await answer(self.authority.authorize, who, stage, payload)
+        allowed = decision is True
         outcome = "error" if terminal else "allow" if allowed else "deny"
         if not await confirmed(self.authority.audit, who, stage, outcome):
             raise Blocked("audit_unavailable")
-        if not allowed or terminal:
-            raise Blocked("operation_blocked")
+        if allowed and not terminal:
+            return True
+        # A live grant means the request was out of bounds, not that authority was
+        # lost. Revocation, fencing, pauses and policy outages still end the run.
+        if (
+            recoverable
+            and safe
+            and decision is False
+            and not terminal
+            and await confirmed(self.authority.ready, self.zone, self.role)
+        ):
+            key = (s.id, ctx.invocation_id)
+            self.denials[key] += 1
+            if self.denials[key] < MAX_DENIALS:
+                return False
+        raise Blocked("operation_blocked")
 
 
 class Guard(BasePlugin):
@@ -181,15 +214,22 @@ class ModelGuardPlugin(Guard):
 
 
 class ToolGuardPlugin(Guard):
+    @staticmethod
+    def call(ctx):
+        return ctx.session.id, ctx.invocation_id, getattr(ctx, "function_call_id", None)
+
     async def validate(self, ctx, tool, args, *, output=False, result=None):
         stage = "tool.result" if output else "tool.request"
         name = next(
             (n for n in self.controls.tools if tool.name in (n, n.replace(".", "_"))),
             None,
         )
+        # Only a model can correct its request. A workflow node cannot.
+        recoverable = bool(self.controls.route) and not output
         if name is None or name not in TOOLS:
-            await self.controls.check(ctx, stage, valid=False)
-            return
+            return await self.controls.check(
+                ctx, stage, {"args": args}, valid=False, recoverable=recoverable
+            )
         payload = {
             "tool": name,
             "args": args,
@@ -203,12 +243,23 @@ class ToolGuardPlugin(Guard):
                 payload["result"] = result
         except ValidationError:
             valid = False
-        await self.controls.check(ctx, stage, payload, valid=valid)
+        return await self.controls.check(
+            ctx, stage, payload, valid=valid, recoverable=recoverable
+        )
 
     async def before_tool_callback(self, *, tool, tool_args, tool_context):
-        await self.validate(tool_context, tool, tool_args)
+        if not await self.validate(tool_context, tool, tool_args):
+            self.controls.denied_calls.add(self.call(tool_context))
+            return dict(DENIED)
 
     async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
+        # Skip only a call this guard refused. A tool that ran is always checked,
+        # even if it returns the same content.
+        key = self.call(tool_context)
+        if key in self.controls.denied_calls:
+            self.controls.denied_calls.discard(key)
+            if result == DENIED:
+                return
         await self.validate(tool_context, tool, tool_args, output=True, result=result)
 
 

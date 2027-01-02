@@ -143,6 +143,35 @@
       },
       "name": "asset.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -186,10 +215,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"
@@ -242,6 +280,35 @@
       },
       "name": "identity.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -285,10 +352,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"
@@ -341,6 +417,35 @@
       },
       "name": "endpoint.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -384,10 +489,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"
@@ -440,6 +554,35 @@
       },
       "name": "workload.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -483,10 +626,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"
@@ -539,6 +691,35 @@
       },
       "name": "flow.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -582,10 +763,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"
@@ -638,6 +828,35 @@
       },
       "name": "service.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -681,10 +900,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"
@@ -737,6 +965,35 @@
       },
       "name": "cloud.read",
       "outputSchema": {
+        "$defs": {
+          "Sighting": {
+            "additionalProperties": false,
+            "properties": {
+              "evidenceRef": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Evidenceref",
+                "type": "string"
+              },
+              "kind": {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+                "title": "Kind",
+                "type": "string"
+              },
+              "observedAt": {
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,6})?Z$",
+                "title": "Observedat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "evidenceRef",
+              "kind",
+              "observedAt"
+            ],
+            "title": "Sighting",
+            "type": "object"
+          }
+        },
         "additionalProperties": false,
         "properties": {
           "asOf": {
@@ -780,10 +1037,19 @@
               }
             ],
             "title": "Nextcursor"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/$defs/Sighting"
+            },
+            "maxItems": 100,
+            "title": "Observations",
+            "type": "array"
           }
         },
         "required": [
           "evidenceRefs",
+          "observations",
           "freshness",
           "asOf",
           "nextCursor"

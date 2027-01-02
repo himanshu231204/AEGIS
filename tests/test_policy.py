@@ -15,6 +15,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from psycopg_pool import ConnectionPool
 
+from aegis_runtime.factory import PROFILES
 from aegis_runtime.policy import Limits, Policy, PolicyPorts
 from aegis_runtime.safety import Subject
 from contracts.gateway import Failure, Gateway, Grant
@@ -44,6 +45,7 @@ class DatabaseCase(unittest.TestCase):
             "003_policy",
             "004_supervisor",
             "005_effects",
+            *(["006_cases"] if zone == "operations" else []),
         ):
             db.execute((ROOT / (file + ".sql")).read_text())
         db.execute("SET search_path=aegis,pg_catalog")
@@ -164,6 +166,43 @@ class PolicyTests(DatabaseCase):
                 )
             )
             if k == "B1":
+                # Proposing a foreign reference is not access. Returning one is.
+                def part(kind, value):
+                    return {"content": {"parts": [{kind: value}]}}
+
+                foreign = {"assetRef": "outside"}
+                self.assertTrue(
+                    auth.decide(
+                        "model.result", part("function_call", {"args": foreign}), who
+                    )
+                )
+                # Field names in a tool schema are not references. Content still is.
+                request = {
+                    "model": next(
+                        "openai/" + p["alias"] for p in PROFILES if k in p["agents"]
+                    ),
+                    "config": {"tools": [{"properties": {"assetRef": {}}}]},
+                }
+                self.assertTrue(auth.decide("model.request", request, who))
+                self.assertFalse(
+                    auth.decide(
+                        "model.request", {**request, "contents": [foreign]}, who
+                    )
+                )
+                hidden = {"function_call": {"args": foreign}}
+                for stage in ("model.request", "model.result", "event"):
+                    # The harmless control proves that only the reference is refused.
+                    for response, allowed in (
+                        ({}, True),
+                        (foreign, False),
+                        (hidden, False),
+                    ):
+                        payload = part("function_response", {"response": response})
+                        if stage == "model.request":
+                            payload = {**request, "contents": [payload["content"]]}
+                        self.assertEqual(
+                            auth.decide(stage, payload, who), allowed, (stage, response)
+                        )
                 key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
                 calls = []
 
@@ -171,6 +210,7 @@ class PolicyTests(DatabaseCase):
                     calls.append(op)
                     return {
                         "evidenceRefs": [],
+                        "observations": [],
                         "freshness": "unknown",
                         "asOf": None,
                         "nextCursor": None,
@@ -283,7 +323,7 @@ class PolicyTests(DatabaseCase):
         self.assertFalse(second.decide("agent", {}, sub))
 
         # New root tasks for revision, tenant and deployment stop tests.
-        def root_job(key):
+        def root_job(key, admitted=True):
             job = insert(
                 """tasks(tenant_id,rev,receiver,initiator,job_key,request_digest,endpoint_key,card_digest,deadline,status)
                 VALUES(%s,%s,%s,%s,%s,'hash','endpoint','digest',now()+interval '2 minutes','working')""",
@@ -299,19 +339,28 @@ class PolicyTests(DatabaseCase):
                 key,
             )
             token = service.issue(actor, job, [], [], Limits(), shared)
+            if not admitted:
+                self.assertIsNone(token)
+                return None
             bound = service.bind(job, token["id"])
             self.assertTrue(bound.decide("ready", [zone, codes[0]]))
             return bound
 
         old = root_job("old")
+        superseded = rev
         rev = insert(
             "revisions(tenant_id,scope,version,snapshot_ref) VALUES(%s,%s,2,'snap2')",
             work,
         )
-        self.assertFalse(old.decide("ready", [zone, codes[0]]))
+        # Started work keeps its pinned revision. New work must use the latest.
+        self.assertTrue(old.decide("ready", [zone, codes[0]]))
+        latest, rev = rev, superseded
+        root_job("late", admitted=False)
+        rev = latest
         third = root_job("third")
         db.execute("UPDATE deployment_switch SET paused=true")
         db.execute("UPDATE deployment_switch SET paused=false")
+        self.assertFalse(old.decide("ready", [zone, codes[0]]))
         self.assertFalse(third.decide("ready", [zone, codes[0]]))
         fourth = root_job("fourth")
         self.assertTrue(service.stop(actor))

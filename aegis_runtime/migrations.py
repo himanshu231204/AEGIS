@@ -14,6 +14,8 @@ def plan(zone: Zone) -> list[tuple[str, str, str]]:
     if zone not in ("operations", "lab"):
         raise ValueError("unknown zone")
     names = ["001_common", f"002_{zone}", "003_policy", "004_supervisor", "005_effects"]
+    if zone == "operations":
+        names.append("006_cases")
     steps = []
     for name in names:
         text = (SQL / f"{name}.sql").read_text(encoding="utf8")

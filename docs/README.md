@@ -28,6 +28,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 
 - [PostgreSQL persistence design](database.md)
 - [AEGIS entity relationships](erd.md)
+- [Case service](case-service.md)
 - [Context and memory in AEGIS](context-memory.md)
 - [Read-only connector manager](connector-manager.md)
 - [Model routing with LiteLLM](model-routing.md)
