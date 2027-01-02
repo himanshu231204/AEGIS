@@ -22,7 +22,7 @@ for module in pkgutil.walk_packages(mutex_ai.__path__, "mutex_ai."):
     if not module.name.endswith("__main__"):
         importlib.import_module(module.name)
 assert len(AGENTS) == 17 and PROFILES
-assert len(plan("operations")) == 6 and len(plan("lab")) == 5
+assert len(plan("operations")) == 7 and len(plan("lab")) == 5
 for role in AGENTS.values():
     name = role["id"].lower() + "_" + role["name"].lower().replace(" ", "_")
     assert (DATA / "agents" / role["zone"] / name / "instruction.md").read_text().strip()

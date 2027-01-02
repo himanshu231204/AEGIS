@@ -165,6 +165,12 @@ class Policy:
             raise ValueError("zone")
         self.pool, self.zone, self.tenant = pool, zone, UUID(str(tenant))
 
+    def _scope(self, c):
+        c.execute("SET LOCAL search_path = mutex_ai,pg_catalog")
+        c.execute("SET LOCAL lock_timeout='600ms'")
+        c.execute("SET LOCAL statement_timeout='1s'")
+        one(c, "SELECT set_config('mutex_ai.tenant_id',%s,true)", str(self.tenant))
+
     @contextmanager
     def tx(self):
         with (
@@ -172,16 +178,25 @@ class Policy:
             db.transaction(),
             db.cursor(row_factory=dict_row) as c,
         ):
-            c.execute("SET LOCAL search_path = mutex_ai,pg_catalog")
-            c.execute("SET LOCAL lock_timeout='600ms'")
-            c.execute("SET LOCAL statement_timeout='1s'")
-            one(c, "SELECT set_config('mutex_ai.tenant_id',%s,true)", str(self.tenant))
+            self._scope(c)
             # Short tenant-local critical section. Never hold across provider calls.
             one(
                 c,
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
                 str(self.tenant),
             )
+            yield c
+
+    @contextmanager
+    def read(self):
+        """Read one snapshot without the tenant lock. Never use it to authorize a write."""
+        with (
+            self.pool.connection(timeout=1) as db,
+            db.transaction(),
+            db.cursor(row_factory=dict_row) as c,
+        ):
+            c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            self._scope(c)
             yield c
 
     def issue(

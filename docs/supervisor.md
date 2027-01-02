@@ -6,7 +6,7 @@ Each worker process polls the same PostgreSQL primary for its tenant and zone. O
 
 ## Enable a tenant
 
-1. Drain existing direct runners and apply migrations 001 through 005 in order, selecting the right 002 profile. Operations also needs 006 for the [case service](case-service.md). Upgrade all policy clients before admitting new work. Migration 004 is required even for direct runners.
+1. Drain existing direct runners and apply migrations 001 through 005 in order, selecting the right 002 profile. Operations also needs 006 and 007 for the [case service](case-service.md). Upgrade all policy clients before admitting new work. Migration 004 is required even for direct runners.
 2. Assign the [policy service privileges](policy.md) to the trusted service. For scheduling, also grant SELECT, INSERT and UPDATE on execution_queue and execution_effects, UPDATE(tool_token) on execution_grants and UPDATE(tenant_id) on scheduler_limits for row locking. Keep limit configuration with the operator. Use a non-owner role without BYPASSRLS. Do not expose SQL, lease keys, grants or service identities to models.
 3. Under the operator's tenant context, insert one row in mutex_ai.scheduler_limits with the tenant_id. This activates mandatory lease checks for the tenant. Without this row the supervisor refuses work and direct policy bindings retain their previous behavior. Never delete the row to bypass a stop.
 4. Assign scheduler.submit to admission, scheduler.cancel to cancellation operators and scheduler.recover to scheduled recovery. Workers need worker:ROLE for each role they poll. The task initiator still needs invoke:ROLE. Derive principals from trusted authentication.

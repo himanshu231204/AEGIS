@@ -2,11 +2,13 @@
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
+import psycopg
 from psycopg import sql
 
 from mutex_ai.cases import (
@@ -19,7 +21,7 @@ from mutex_ai.cases import (
 )
 from mutex_ai.connectors import PROVIDER, IdentityReader
 from mutex_ai.contracts.gateway import Grant
-from mutex_ai.policy import Policy
+from mutex_ai.policy import Policy, permitted
 from tests.support.worker import WorkerCase
 
 RULE = replace(SIGNIN_FAILURES, threshold=3, delay=timedelta(0))
@@ -200,6 +202,80 @@ class CaseTests(WorkerCase):
         self.assertEqual(self.listed(asset=self.asset), ["old"])
         closed = self.listed(state="closed")
         self.assertEqual((len(closed), closed[0]), (100, "closed99"))
+
+    def test_list_cases_does_not_wait_for_the_tenant_lock(self):
+        self.stored("a")
+        with self.policy.tx():
+            self.assertEqual(self.listed(), ["a"])
+            with self.assertRaises(psycopg.errors.LockNotAvailable):
+                self.service.status("a")
+
+    def test_policy_read_cannot_write(self):
+        with (
+            self.assertRaises(psycopg.errors.ReadOnlySqlTransaction),
+            self.policy.read() as c,
+        ):
+            c.execute("UPDATE work SET state='closed'")
+
+    def test_policy_read_uses_one_snapshot(self):
+        with self.policy.read() as c:
+            self.assertTrue(permitted(c, self.manager, "case.manage"))
+            self.db.execute(
+                "DELETE FROM memberships WHERE principal=%s", (self.manager,)
+            )
+            self.assertTrue(permitted(c, self.manager, "case.manage"))
+        with self.assertRaises(PermissionError):
+            self.service.list_cases()
+
+    def test_list_cases_does_not_scan_history(self):
+        self.db.execute(
+            """WITH w AS (INSERT INTO work(tenant_id,reference,owner,state,created_at)
+              SELECT %(tid)s,'h'||g,%(owner)s,'closed',now()+g*interval '1 second'
+              FROM generate_series(1,5000) g RETURNING tenant_id,id),
+            a AS (INSERT INTO assets(tenant_id,external_key,owner,criticality)
+              SELECT %(tid)s,'h'||g,%(owner)s,'high'
+              FROM generate_series(1,5000) g RETURNING id)
+            SELECT 1""",
+            {"tid": self.tid, "owner": self.manager},
+        )
+        self.db.execute(
+            """INSERT INTO cases(tenant_id,scope,category,priority)
+            SELECT tenant_id,id,'test','0' FROM work WHERE state='closed'"""
+        )
+        self.db.execute(
+            """INSERT INTO case_control(tenant_id,scope,asset,rule,revision_limit,closed_at)
+            SELECT w.tenant_id,w.id,a.id,'r',1,now() FROM work w JOIN assets a
+            ON (a.tenant_id,a.external_key)=(w.tenant_id,w.reference)"""
+        )
+        self.stored("a")
+        self.db.execute("ANALYZE work")
+        self.db.execute("ANALYZE case_control")
+        read = self.policy.read
+
+        @contextmanager
+        def explained():
+            with read() as c:
+                # Explain the case query only, as the restricted service role.
+                def execute(query, params=None):
+                    prefix = "EXPLAIN " if "FROM case_control" in query else ""
+                    return c.execute(prefix + query, params)
+
+                yield Mock(wraps=c, execute=execute)
+
+        for filters in (
+            {},
+            {"state": "review"},
+            {"state": "closed"},
+            {"asset": self.asset},
+            {"state": "closed", "asset": self.asset},
+        ):
+            with (
+                self.subTest(filters),
+                patch.object(self.policy, "read", explained),
+            ):
+                lines = [r["QUERY PLAN"] for r in self.service.list_cases(**filters)]
+                self.assertTrue(lines)
+                self.assertNotIn("Seq Scan", "\n".join(lines), lines)
 
     def test_list_cases_excludes_other_tenants(self):
         self.stored("mine")

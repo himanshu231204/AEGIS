@@ -20,7 +20,7 @@ Connectors only store events and evidence. Policy decides authority. The supervi
 
 ## Run the service
 
-1. Stop the connector collectors and apply [006_cases.sql](../db/006_cases.sql) after 005 in the operations database. It numbers existing events, which rewrites the events table and blocks it meanwhile. It does not apply to the lab. Use [make migrate](development.md) for ledger-managed databases.
+1. Stop the connector collectors and apply [006_cases.sql](../db/006_cases.sql) after 005 in the operations database. It numbers existing events, which rewrites the events table and blocks it meanwhile. It does not apply to the lab. Then apply [007_case_list.sql](../db/007_case_list.sql), which adds two indexes and blocks writes to work and case_control while it builds them. Use [make migrate](development.md) for ledger-managed databases.
 2. Use a dedicated non-owner role without BYPASSRLS. In addition to the [policy](policy.md) and [supervisor](supervisor.md) privileges, grant INSERT on work, cases, case_scan, case_control, case_inbox, revisions, case_evidence, tasks and sessions. Grant UPDATE(state) on work, UPDATE(closed_at, closed_seq, revision_limit, skipped) on case_control, UPDATE(rev, withdrawn_at) on case_inbox and UPDATE(position) on case_scan. Grant SELECT on the tables it reads.
 3. Give the service principal case.manage, policy.issue, scheduler.submit, scheduler.cancel and invoke:C0. Give reviewers case.review. A reviewer must be a human principal, and the host must authenticate them before calling the service.
 4. Call tick() on a schedule, for example every few seconds. Several instances may run. The tenant lock serializes them.
@@ -37,7 +37,9 @@ service.close(reviewer_id, reference, version)
 
 list_cases() requires case.manage and returns dictionaries containing reference, state and asset. Both keyword filters are optional and combine when supplied. Without a state filter it omits closed cases, so closed history cannot push open work out of the result. Pass state="closed" to list them. A state outside the [states table](#states) or a malformed asset ID raises ValueError.
 
-Results are limited to the newest 100 matching cases, ordered by creation time and then work ID descending. There is no cursor and no sign that older matches were left out, so narrow the filters when 100 cases are returned. The read holds the tenant lock, and with a state filter its cost grows with case history.
+Results are limited to the newest 100 matching cases, ordered by creation time and then work ID descending. There is no cursor and no sign that older matches were left out, so narrow the filters when 100 cases are returned.
+
+The list is informational. It reads one snapshot in a read-only transaction and does not take the tenant lock, so it cannot delay heartbeats, queue claims or policy stops. The permission check uses the same snapshot, so a revocation that commits during the call applies to the next one. Actions such as close() recheck authority under the lock.
 
 A C0 worker calls request(task) to rebuild its [A2A request](a2a.md) and check it against the digest stored at admission. Each step is a single short transaction. After a crash, the next tick continues from the last committed step.
 
@@ -128,7 +130,7 @@ Correlating a backlog of 100,000 synthetic events took at most 0.4 seconds per t
 
 ## Recovery
 
-To stop automatic work, stop calling tick(). Running tasks finish or reach their deadlines. Migration 006 is append-only. Earlier runtime versions do not use its tables, but their migrate and seed commands reject the newer ledger. Repair problems with a new migration instead of editing the applied one. Restore the database as a unit, because scan positions refer to event numbers.
+To stop automatic work, stop calling tick(). Running tasks finish or reach their deadlines. Migrations 006 and 007 are append-only. Earlier runtime versions do not use their tables and indexes, but their migrate and seed commands reject the newer ledger. Repair problems with a new migration instead of editing the applied one. Restore the database as a unit, because scan positions refer to event numbers.
 
 ## Open decisions
 

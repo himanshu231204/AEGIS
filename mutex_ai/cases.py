@@ -294,7 +294,7 @@ class CaseService:
 
     def list_cases(self, *, state=None, asset=None):
         """Return the newest 100 cases. Closed cases need state="closed"."""
-        with self.policy.tx() as c:
+        with self.policy.read() as c:
             self._manage(c)
             if state is not None and state not in STATES:
                 raise ValueError("state")
