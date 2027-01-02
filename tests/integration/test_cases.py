@@ -2,11 +2,13 @@
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
+import psycopg
 from psycopg import sql
 
 from mutex_ai.cases import (
@@ -19,7 +21,7 @@ from mutex_ai.cases import (
 )
 from mutex_ai.connectors import PROVIDER, IdentityReader
 from mutex_ai.contracts.gateway import Grant
-from mutex_ai.policy import Policy
+from mutex_ai.policy import Policy, permitted
 from tests.support.worker import WorkerCase
 
 RULE = replace(SIGNIN_FAILURES, threshold=3, delay=timedelta(0))
@@ -126,6 +128,175 @@ class CaseTests(WorkerCase):
 
     def finish(self, lease, result="summary"):
         self.assertTrue(self.bot.finish(lease, result))
+
+    def stored(self, reference, *, asset=None, state="review", at=0, tid=None):
+        """Insert a managed case directly, without a burst or an investigation."""
+        tid = tid or self.tid
+        owner, asset = self.manager, asset or self.asset
+        if tid != self.tid:
+            self.db.execute("INSERT INTO tenants(id,name) VALUES(%s,'other')", (tid,))
+            owner = self.db.execute(
+                """INSERT INTO principals(tenant_id,subject,kind)
+                VALUES(%s,'other','service') RETURNING id""",
+                (tid,),
+            ).fetchone()[0]
+            self.db.execute(
+                """INSERT INTO assets(tenant_id,id,external_key,owner,criticality)
+                VALUES(%s,%s,'other',%s,'high')""",
+                (tid, asset, owner),
+            )
+        scope = self.db.execute(
+            """INSERT INTO work(tenant_id,reference,owner,state,created_at)
+            VALUES(%s,%s,%s,%s,%s) RETURNING id""",
+            (tid, reference, owner, state, self.now + timedelta(seconds=at)),
+        ).fetchone()[0]
+        self.db.execute(
+            "INSERT INTO cases(tenant_id,scope,category,priority) VALUES(%s,%s,'test','0')",
+            (tid, scope),
+        )
+        # A unique rule name allows several open cases for one asset.
+        self.db.execute(
+            """INSERT INTO case_control(tenant_id,scope,asset,rule,revision_limit,closed_at)
+            VALUES(%s,%s,%s,%s,1,%s)""",
+            (tid, scope, asset, reference, self.now if state == "closed" else None),
+        )
+        return scope
+
+    def listed(self, **filters):
+        return [r["reference"] for r in self.service.list_cases(**filters)]
+
+    def test_list_cases_result(self):
+        self.assertEqual(self.service.list_cases(), [])
+        reference, _, _ = self.open()
+        state = self.service.status(reference)["state"]
+        self.assertEqual(
+            self.service.list_cases(),
+            [{"reference": reference, "state": state, "asset": self.asset}],
+        )
+
+    def test_list_cases_filters(self):
+        other, _ = self.register("other")
+        self.stored("a", state="review", at=3)
+        self.stored("b", state="open", at=2)
+        self.stored("c", state="review", at=1, asset=other)
+        self.assertEqual(self.listed(), ["a", "b", "c"])
+        self.assertEqual(self.listed(state="review"), ["a", "c"])
+        self.assertEqual(self.listed(asset=str(self.asset)), ["a", "b"])
+        self.assertEqual(self.listed(state="review", asset=other), ["c"])
+        self.assertEqual(self.listed(state="open", asset=other), [])
+        self.assertEqual(self.listed(asset=uuid4()), [])
+
+    def test_list_cases_order_and_limit(self):
+        for n in range(101):
+            self.stored(f"n{n}", at=n)
+        self.assertEqual(self.listed(), [f"n{n}" for n in range(100, 0, -1)])
+        ties = {self.stored(f"t{n}", at=200): f"t{n}" for n in range(5)}
+        newest = [ties[scope] for scope in sorted(ties, reverse=True)]
+        self.assertEqual(self.listed()[:5], newest)
+
+    def test_list_cases_omits_closed_by_default(self):
+        self.stored("old", state="open")
+        for n in range(100):
+            self.stored(f"closed{n}", state="closed", at=n + 1)
+        self.assertEqual(self.listed(), ["old"])
+        self.assertEqual(self.listed(asset=self.asset), ["old"])
+        closed = self.listed(state="closed")
+        self.assertEqual((len(closed), closed[0]), (100, "closed99"))
+
+    def test_list_cases_does_not_wait_for_the_tenant_lock(self):
+        self.stored("a")
+        with self.policy.tx():
+            self.assertEqual(self.listed(), ["a"])
+            with self.assertRaises(psycopg.errors.LockNotAvailable):
+                self.service.status("a")
+
+    def test_policy_read_cannot_write(self):
+        with (
+            self.assertRaises(psycopg.errors.ReadOnlySqlTransaction),
+            self.policy.read() as c,
+        ):
+            c.execute("UPDATE work SET state='closed'")
+
+    def test_policy_read_uses_one_snapshot(self):
+        with self.policy.read() as c:
+            self.assertTrue(permitted(c, self.manager, "case.manage"))
+            self.db.execute(
+                "DELETE FROM memberships WHERE principal=%s", (self.manager,)
+            )
+            self.assertTrue(permitted(c, self.manager, "case.manage"))
+        with self.assertRaises(PermissionError):
+            self.service.list_cases()
+
+    def test_list_cases_does_not_scan_history(self):
+        self.db.execute(
+            """WITH w AS (INSERT INTO work(tenant_id,reference,owner,state,created_at)
+              SELECT %(tid)s,'h'||g,%(owner)s,'closed',now()+g*interval '1 second'
+              FROM generate_series(1,5000) g RETURNING tenant_id,id),
+            a AS (INSERT INTO assets(tenant_id,external_key,owner,criticality)
+              SELECT %(tid)s,'h'||g,%(owner)s,'high'
+              FROM generate_series(1,5000) g RETURNING id)
+            SELECT 1""",
+            {"tid": self.tid, "owner": self.manager},
+        )
+        self.db.execute(
+            """INSERT INTO cases(tenant_id,scope,category,priority)
+            SELECT tenant_id,id,'test','0' FROM work WHERE state='closed'"""
+        )
+        self.db.execute(
+            """INSERT INTO case_control(tenant_id,scope,asset,rule,revision_limit,closed_at)
+            SELECT w.tenant_id,w.id,a.id,'r',1,now() FROM work w JOIN assets a
+            ON (a.tenant_id,a.external_key)=(w.tenant_id,w.reference)"""
+        )
+        self.stored("a")
+        self.db.execute("ANALYZE work")
+        self.db.execute("ANALYZE case_control")
+        read = self.policy.read
+
+        @contextmanager
+        def explained():
+            with read() as c:
+                # Explain the case query only, as the restricted service role.
+                def execute(query, params=None):
+                    prefix = "EXPLAIN " if "FROM case_control" in query else ""
+                    return c.execute(prefix + query, params)
+
+                yield Mock(wraps=c, execute=execute)
+
+        for filters in (
+            {},
+            {"state": "review"},
+            {"state": "closed"},
+            {"asset": self.asset},
+            {"state": "closed", "asset": self.asset},
+        ):
+            with (
+                self.subTest(filters),
+                patch.object(self.policy, "read", explained),
+            ):
+                lines = [r["QUERY PLAN"] for r in self.service.list_cases(**filters)]
+                self.assertTrue(lines)
+                self.assertNotIn("Seq Scan", "\n".join(lines), lines)
+
+    def test_list_cases_excludes_other_tenants(self):
+        self.stored("mine")
+        self.stored("theirs", asset=uuid4(), tid=uuid4())
+        self.assertEqual(self.listed(), ["mine"])
+
+    def test_list_cases_checks_permission_then_input(self):
+        denied = CaseService(self.policy, self.reviewer, [RULE], TARGET)
+        for filters in ({}, {"asset": "x"}, {"state": "x"}):
+            with self.subTest(denied=filters), self.assertRaises(PermissionError):
+                denied.list_cases(**filters)
+        for filters in (
+            {"asset": "x"},
+            {"asset": ""},
+            {"state": "opne"},
+            {"state": ""},
+            {"state": 5},
+            {"state": ["review"]},
+        ):
+            with self.subTest(invalid=filters), self.assertRaises(ValueError):
+                self.service.list_cases(**filters)
 
     def test_threshold_and_benign_control(self):
         self.burst(2)

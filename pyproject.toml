@@ -77,6 +77,7 @@ exclude = ["/mutex_ai/contracts/generated", "/mutex_ai/contracts/test_contracts.
 "db/004_supervisor.sql" = "mutex_ai/_data/db/004_supervisor.sql"
 "db/005_effects.sql" = "mutex_ai/_data/db/005_effects.sql"
 "db/006_cases.sql" = "mutex_ai/_data/db/006_cases.sql"
+"db/007_case_list.sql" = "mutex_ai/_data/db/007_case_list.sql"
 "db/seed_lab.sql" = "mutex_ai/_data/db/seed_lab.sql"
 "db/seed_operations.sql" = "mutex_ai/_data/db/seed_operations.sql"
 

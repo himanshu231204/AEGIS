@@ -20,6 +20,16 @@ MAX_EVIDENCE = 100  # One read tool page and the contract limit for reference li
 BATCH = 1000  # Events read per transaction, so a flood cannot hold the tenant lock.
 MAX_BATCHES = 20  # Per tick. The position is saved, so the next tick continues.
 AUTOMATIC = ("open", "investigating", "review")
+# Every work.state value documented in docs/case-service.md.
+STATES = (
+    *AUTOMATIC,
+    "authorized",
+    "executing",
+    "reconciling",
+    "verifying",
+    "recovery",
+    "closed",
+)
 FINAL = ("completed", "failed", "rejected", "canceled")
 # One investigation: C0, B0, five analysts and one Purple review, each retried.
 SHARED = Limits(runs=39, models=80, attempts=100, tools=100, dispatches=39)
@@ -281,6 +291,27 @@ class CaseService:
             self._state(c, case, "closed", "closed_benign", reviewer)
 
     # Reads
+
+    def list_cases(self, *, state=None, asset=None):
+        """Return the newest 100 cases. Closed cases need state="closed"."""
+        with self.policy.read() as c:
+            self._manage(c)
+            if state is not None and state not in STATES:
+                raise ValueError("state")
+            c.execute(
+                """SELECT w.reference,w.state,k.asset FROM case_control k
+                JOIN work w ON (w.tenant_id,w.id)=(k.tenant_id,k.scope)
+                WHERE k.tenant_id=%(tid)s AND (w.state=%(state)s
+                  OR (%(state)s::text IS NULL AND k.closed_at IS NULL))
+                AND (%(asset)s::uuid IS NULL OR k.asset=%(asset)s)
+                ORDER BY w.created_at DESC,w.id DESC LIMIT 100""",
+                {
+                    "tid": self.tid,
+                    "state": state,
+                    "asset": None if asset is None else UUID(str(asset)),
+                },
+            )
+            return c.fetchall()
 
     def status(self, reference):
         with self.policy.tx() as c:

@@ -37,7 +37,7 @@ class DatabaseCase(unittest.TestCase):
             "003_policy",
             "004_supervisor",
             "005_effects",
-            *(["006_cases"] if zone == "operations" else []),
+            *(["006_cases", "007_case_list"] if zone == "operations" else []),
         ):
             db.execute((ROOT / (file + ".sql")).read_text())
         db.execute("SET search_path=mutex_ai,pg_catalog")

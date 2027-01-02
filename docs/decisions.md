@@ -154,6 +154,12 @@ Prefer a standalone customer-facing integration gateway with a versioned REST co
 
 Design review settled these points. Only the identity slice is a v1 contract. Event writers hold the tenant lock, while public reads do not. Sources that cannot keep a counter deduplicate by delivery ID and give up gap detection. Only events are evidence until a reviewed schema change. An investigation request joins the one open case for its asset and rule, and cancelling it does not stop shared work. Case reviews and customer reports get their own tables, because approvals authorizes actions and exports releases lab fixtures. The client is a separate package, mutex_ai_client.
 
+## 2027-01-02 · D39 · Case list reads without the tenant lock
+
+CaseService.list_cases() is the first use of Policy.read(), a read-only, repeatable-read transaction with the same tenant context and timeouts as Policy.tx() but no tenant lock. This applies the read path chosen in D38 to an internal read. Migration 007 adds indexes by state and by asset, so the list does not scan closed history.
+
+Keeping the lock was rejected because a slow list could delay heartbeats and policy stops. The trade-off is that a list can return data under a permission revoked during the call. Use Policy.read() only for informational results, never to authorize a write. Affected documents: [case service](case-service.md) and [database](database.md).
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

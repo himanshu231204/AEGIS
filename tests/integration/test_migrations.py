@@ -29,7 +29,7 @@ class MigrationTests(unittest.TestCase):
 
     def exercise(self, zone):
         db = self.db
-        steps = 6 if zone == "operations" else 5
+        steps = 7 if zone == "operations" else 5
         self.assertEqual(len(migrate(db, zone, check=True)), steps)
         self.assertEqual(len(migrate(db, zone)), steps)
         self.assertEqual(migrate(db, zone), [])

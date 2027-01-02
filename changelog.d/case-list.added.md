@@ -1,0 +1,1 @@
+List up to 100 recent managed cases for a tenant, with optional state and asset filters. Closed cases are listed only on request. The list does not take the tenant lock. Operations databases need migration 007. (@himanshu231204)
