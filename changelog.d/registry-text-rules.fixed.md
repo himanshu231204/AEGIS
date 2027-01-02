@@ -1,1 +1,1 @@
-Services now refuse to start when a registry role has a blank skill, input or output, or a session key that is not a plain lowercase name. This keeps ADK's shared `app:` and `user:` state out of role permissions. (#149) (@himanshu231204)
+The role registry checks now reject blank, padded or otherwise malformed skills, tools, session keys, delegates, inputs and outputs. Session keys allow only lowercase letters, digits and underscores, so a role cannot be granted ADK's `app:`, `user:` or `temp:` state. (#149) (@himanshu231204)

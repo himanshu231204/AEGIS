@@ -112,33 +112,6 @@ STRUCTURE_CASES = {
         "registry role B1: tools is invalid",
     ),
     "invalid list item": (add("B1", "tools", 7), "registry role B1: tools is invalid"),
-    "blank skill": (put("B1", "skill", "  "), "registry role B1: skill is invalid"),
-    "blank input": (put("B1", "input", "  "), "registry role B1: input is invalid"),
-    "blank output": (put("B1", "output", "  "), "registry role B1: output is invalid"),
-    "blank session key": (
-        add("B1", "session_keys", " "),
-        "registry role B1: session_keys is invalid",
-    ),
-    "shared app session key": (
-        add("B1", "session_keys", "app:notes"),
-        "registry role B1: session_keys is invalid",
-    ),
-    "shared user session key": (
-        add("B1", "session_keys", "user:notes"),
-        "registry role B1: session_keys is invalid",
-    ),
-    "session key with a trailing newline": (
-        add("B1", "session_keys", "notes\n"),
-        "registry role B1: session_keys is invalid",
-    ),
-    "session key starting with a digit": (
-        add("B1", "session_keys", "1_notes"),
-        "registry role B1: session_keys is invalid",
-    ),
-    "session key in capitals": (
-        add("B1", "session_keys", "Notes"),
-        "registry role B1: session_keys is invalid",
-    ),
     # Entries 0 and 1 are C0 and B0. Checking rule by rule would report entry 1.
     "lowest entry first": (
         both(put("C0", "zone", "prod"), put_at(1, None)),
@@ -245,6 +218,15 @@ FILE_CASES = {
 }
 
 
+# Blank, padded, multiline, invisible and prefixed text. "\x1c" is whitespace in
+# Python but not in the regex engine, and "\u0430" looks like a Latin "a".
+BAD_TEXT = (
+    *("", " ", "\t\n", "\x1c", "\x00", "\u00a0", "\u200b"),
+    *("notes ", " notes", "notes\n", "\nnotes", "no\ntes", "notes\u200b"),
+    *("Notes", "1_notes", "_notes", "notes-1", "app:notes", "\u0430notes"),
+)
+
+
 class ValidatorTests(unittest.TestCase):
     def test_current_registry(self):
         before = copy.deepcopy(REGISTRY)
@@ -273,6 +255,35 @@ class ValidatorTests(unittest.TestCase):
                     with self.assertRaises(RegistryError) as caught:
                         validate_registry(changed(change), TOOLS)
                     self.assertEqual(str(caught.exception), message)
+
+    def assert_invalid(self, field, value):
+        # Without tool names, only the field's own rule can reject a tool.
+        for tools in (None, TOOLS):
+            with self.subTest(field=field, value=value, tools=tools is not None):
+                with self.assertRaises(RegistryError) as caught:
+                    validate_registry(changed(put("B1", field, value)), tools)
+                self.assertEqual(
+                    str(caught.exception), f"registry role B1: {field} is invalid"
+                )
+
+    def test_text_must_be_a_plain_name(self):
+        for text in BAD_TEXT:
+            for field in ("skill", "input", "output"):
+                self.assert_invalid(field, text)
+            for field in ("tools", "session_keys", "delegates"):
+                self.assert_invalid(field, [text])
+
+    def test_session_keys_cannot_use_shared_or_temporary_state(self):
+        for key in ("app:notes", "user:notes", "temp:notes", "notes.1"):
+            self.assert_invalid("session_keys", [key])
+
+    def test_session_keys_allow_digits_and_single_letters(self):
+        keys = ["a", "notes_1"]
+        roles = validate_registry(changed(put("B1", "session_keys", keys)), TOOLS)
+        self.assertEqual(roles["B1"]["session_keys"], keys)
+
+    def test_padding_cannot_hide_a_duplicate_skill(self):
+        self.assert_invalid("skill", "mutex_ai.b2.v1 ")
 
     def test_registry_must_be_a_list(self):
         # A mapping proxy cannot be copied, so the type is checked first.
