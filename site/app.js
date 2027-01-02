@@ -368,6 +368,140 @@
     searchInput.addEventListener('input', (e) => renderHandbook(e.target.value));
   }
 
+  /* ---------- Interactive 64s Explainer Player ---------- */
+  function initExplainer() {
+    const shell = document.getElementById('player-shell');
+    const frame = document.getElementById('player-frame');
+    const overlay = document.getElementById('player-overlay');
+    const playBtn = document.getElementById('player-play');
+    const fsBtn = document.getElementById('player-fs');
+    const scrub = document.getElementById('player-scrub');
+    const tc = document.getElementById('player-tc');
+    const chBox = document.getElementById('player-chapters');
+    if (!shell || !frame || !playBtn || !scrub || !tc || !chBox) return;
+
+    const DURATION = 64.0;
+    const SCENES = [
+      { label: '1. Hook', t: 0 },
+      { label: '2. Separation', t: 6 },
+      { label: '3. Integration & Use', t: 14 },
+      { label: '4. 17 Roles', t: 23 },
+      { label: '5. 6 Plugins', t: 33 },
+      { label: '6. Gateway & PG', t: 43 },
+      { label: '7. Preview Status', t: 52 },
+      { label: '8. Try Locally', t: 58 },
+    ];
+
+    const pills = SCENES.map((s) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter-pill';
+      btn.textContent = s.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        render(s.t);
+        if (overlay) overlay.classList.add('hidden');
+      });
+      chBox.appendChild(btn);
+      return { ...s, el: btn };
+    });
+
+    let curT = 21.5;
+    let playing = false;
+    let rafId = 0;
+    let lastTs = 0;
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.min(DURATION, Math.floor(sec)));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function fit() {
+      const w = shell.clientWidth || 960;
+      frame.style.transform = `scale(${w / 1920})`;
+    }
+    window.addEventListener('resize', fit);
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(fit).observe(shell);
+    }
+    fit();
+
+    function render(t) {
+      curT = Math.max(0, Math.min(DURATION, t));
+      try {
+        if (frame.contentWindow && typeof frame.contentWindow.seek === 'function') {
+          frame.contentWindow.seek(curT);
+        }
+      } catch (_err) {}
+      scrub.value = String(curT);
+      tc.textContent = `${fmt(curT)} / 01:04`;
+      let activeIdx = 0;
+      for (let i = 0; i < pills.length; i += 1) {
+        if (curT >= pills[i].t) activeIdx = i;
+      }
+      pills.forEach((p, idx) => p.el.classList.toggle('active', idx === activeIdx));
+    }
+
+    function setPlaying(next) {
+      playing = next;
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+      if (overlay) overlay.classList.toggle('hidden', playing);
+      if (playing) {
+        if (curT >= DURATION - 0.1) curT = 0;
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function tick(now) {
+      if (!playing) return;
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      const nextT = curT + dt;
+      if (nextT >= DURATION) {
+        render(DURATION);
+        setPlaying(false);
+        return;
+      }
+      render(nextT);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    frame.addEventListener('load', () => {
+      fit();
+      render(curT);
+    });
+    shell.addEventListener('click', () => setPlaying(!playing));
+    playBtn.addEventListener('click', () => setPlaying(!playing));
+    scrub.addEventListener('input', (e) => {
+      render(parseFloat(e.target.value));
+      if (overlay) overlay.classList.add('hidden');
+    });
+    if (fsBtn) {
+      fsBtn.addEventListener('click', () => {
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.();
+        } else {
+          shell.requestFullscreen?.();
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-jump-explainer]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        showView('overview');
+        const target = document.getElementById('explainer');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!playing) setPlaying(true);
+      });
+    });
+  }
+
   renderHandbook();
   loadRegistry();
+  initExplainer();
 })();
