@@ -45,6 +45,8 @@ The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all 
 
 Run the [plugin probe and safety acceptance checks](agent-safety.md#example-and-release-checks) before granting access to a live source.
 
+Build the [case service](case-service.md) admission path before the end-to-end demo. It opens cases, creates revisions and starts C0. It is designed but not implemented.
+
 Implement the [four approved ADK graphs](graph-workflows.md) in the runtime factory. Verify C0 → B0 → B1 first, then parallel branches, Purple review phases and separate lab execution.
 
 Verify [LiteLLM routing](model-routing.md) with two offline backend configurations and a denied cross-boundary fallback before live model qualification.

@@ -16,7 +16,8 @@ from .factory import PROFILES
 
 class Limits(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-    runs: int = Field(default=2, ge=0, le=100)
+    # One run per attempt. Matches scheduler_limits.max_attempts.
+    runs: int = Field(default=3, ge=0, le=100)
     models: int = Field(default=6, ge=0, le=100)
     attempts: int = Field(default=8, ge=0, le=100)
     tools: int = Field(default=8, ge=0, le=100)
@@ -42,22 +43,28 @@ STAGES = {
     "agent.finished",
     "run.finished",
 }
+# Request settings written by the trusted builder. They name fields, not resources.
+SCHEMAS = {"tools", "response_schema", "response_json_schema"}
 ERRORS = {"tool.error", "model.error", "agent.error", "run.error"}
 GATE = {"prepare", "dispatch", "execute", "response", "catalog"}
 
 
-def refs(value):
+def refs(value, proposals=True):
+    """Yield references. With proposals=False, omit calls a model merely proposed."""
     if isinstance(value, dict):
         for key, v in value.items():
+            if key == "function_call" and not proposals:
+                continue
             if v is not None and (
                 key.endswith(("Ref", "Refs")) or key in ("cursor", "nextCursor")
             ):
                 yield from (v if isinstance(v, list) else [v])
             else:
-                yield from refs(v)
+                # Nothing inside a tool result can claim to be a proposal.
+                yield from refs(v, proposals or key == "function_response")
     elif isinstance(value, list):
         for item in value:
-            yield from refs(item)
+            yield from refs(item, proposals)
 
 
 def one(c, sql, *params):
@@ -105,9 +112,12 @@ def live(c, tenant, t, zone):
         not t
         or t["work_state"]
         not in {"open", "active", "investigating", "review", "verifying"}
-        or not t["current_revision"]
         or t["status"] not in ("submitted", "working")
     ):
+        return False
+    # A started root keeps its pinned revision and carries its children with it.
+    # Superseded work that has not started is refused.
+    if not t["current_revision"] and not t["parent"] and t["status"] != "working":
         return False
     code = t["code"]
     if AGENTS.get(code, {}).get("zone") != zone or t["kind"] != AGENTS[code]["kind"]:
@@ -191,6 +201,7 @@ class Policy:
                 not permitted(c, actor, "policy.issue")
                 or switch["paused"]
                 or not live(c, self.tenant, t, self.zone)
+                or (not t["parent"] and not t["current_revision"])
             ):
                 record(c, self.tenant, actor, None, "grant", "denied")
                 return None
@@ -378,8 +389,26 @@ class BoundAuthority:
                 name,
             ):
                 return "tool"
+            # Superseded work may checkpoint and report. It cannot publish.
+            if (
+                stage in ("prepare", "execute")
+                and not t["current_revision"]
+                and TOOLS[name][3]
+                and name != "case.route"
+            ):
+                return "superseded"
         resources = set(g["resources"])
-        if not set(refs(data)) <= resources:
+        # A proposed call grants nothing. Its references are checked at tool.request
+        # and again at the gateway. Results and all other content are checked here.
+        proposals = stage not in ("model.request", "model.result", "event")
+        content = data
+        if stage == "model.request":
+            config = data.get("config") or {}
+            content = {
+                **data,
+                "config": {k: v for k, v in config.items() if k not in SCHEMAS},
+            }
+        if not set(refs(content, proposals)) <= resources:
             return "resource"
         if not one(
             c,

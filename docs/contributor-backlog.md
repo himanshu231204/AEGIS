@@ -6,6 +6,8 @@ Choose an unassigned [good first issue](https://github.com/himanshu231204/AEGIS/
 
 Milestones group parallel work after Phase 0. The product stages in the roadmap describe release outcomes. Follow the issue links for current status and acceptance criteria. A dash means the task has no prerequisite issues.
 
+The [case service work breakdown](case-service.md#work-breakdown) has no issues yet. The M05 demo depends on its first three tasks.
+
 ## [M01 · Runtime and role registry](https://github.com/himanshu231204/AEGIS/milestone/1)
 
 Start all 17 guarded ADK roles from validated configuration and versioned instructions.

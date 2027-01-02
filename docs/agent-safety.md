@@ -22,7 +22,7 @@ Use the [PostgreSQL policy service](policy.md) to supply the Authority protocol.
 - authorize(subject, stage, payload) must bind authenticated principal and session to the correct tenant, current task, revision, zone and grant. Check revocation, deadline and resource scope, enforce provider and output restrictions, and atomically reserve applicable budgets. Treat payloads as sensitive in-process data. Never export them to telemetry.
 - audit(subject, stage, outcome) must acknowledge durable recording. The subject carries role, app, zone, user, session and invocation identifiers. Store protected references only. Correlate actual tool names, calls and effects at the independent gateway. An allow decision alone does not mean a tool executed.
 
-Authority calls require explicit True within two seconds. A guard raises a fixed error on denial and does not retry. The tool guard checks input and result schemas. The local content filter rejects serialized payloads over 64 KiB and some common credential patterns. It examines nested values and credential keys, including JSON in text, and allows a complete sign-in diagnostic such as “Invalid password: user alice”. The [sign-in connector](connector-manager.md) discards free text before storage. Apply source-specific redaction before each additional provider enters ADK. The event guard checks state delta keys. The recovery plugin records errors and stops. The metrics plugin records completion markers via the audit port. Derive durations from timestamps in the sink.
+Authority calls require explicit True within two seconds. A guard raises a fixed error on denial and does not retry. Tool requests from a model are the one exception, described under [denied tool calls](#denied-tool-calls). The tool guard checks input and result schemas. The local content filter rejects serialized payloads over 64 KiB and some common credential patterns. It examines nested values and credential keys, including JSON in text, and allows a complete sign-in diagnostic such as “Invalid password: user alice”. The [sign-in connector](connector-manager.md) discards free text before storage. Apply source-specific redaction before each additional provider enters ADK. The event guard checks state delta keys. The recovery plugin records errors and stops. The metrics plugin records completion markers via the audit port. Derive durations from timestamps in the sink.
 
 ### Verification and deployment gaps
 
@@ -75,14 +75,30 @@ Build an ADK App per role with mandatory plugins supplied by the shared factory.
 | --- | --- | --- |
 | ScopePlugin | on_user_message_callback, before_run_callback, before_agent_callback | Check current grant and cancellation status. Ingress must already have sanitized the message |
 | ModelGuardPlugin | before_model_callback, after_model_callback | Check final context, remaining budget and provider boundary. Inspect returned calls and outputs |
-| ToolGuardPlugin | before_tool_callback, after_tool_callback | Validate canonical tool and arguments. Abort denied calls before invocation. Check result size and content |
+| ToolGuardPlugin | before_tool_callback, after_tool_callback | Validate canonical tool and arguments. Answer denied model calls with a fixed result before invocation. Check result size and content |
 | EventGuardPlugin | on_event_callback | Check event and state changes before forwarding. Also filter at persistence and response boundaries |
 | RecoveryPlugin | on_tool_error_callback, on_model_error_callback, on_agent_error_callback, on_run_error_callback | Classify transient failures, stop denied retries and reconcile uncertain effects |
 | MetricsPlugin | after_agent_callback, after_run_callback | Emit completion markers for the audit sink. Durable decisions must already be recorded |
 
 These are AEGIS subclasses of BasePlugin. Keep request data out of shared plugin instance fields. Use invocation-scoped context and durable counters keyed by tenant, zone, revision and job. Never persist bearer tokens in ADK state.
 
-**Ordering matters.** For hooks that accept a replacement, the first non-None result skips remaining plugins at that hook. Return None for normal continuation. A guard must durably record its own denial before returning it. Do not place caches or retry plugins ahead of mandatory checks. Revalidate the final arguments at the gateway after any role callback. A denial skips that tool call but does not terminate the whole run. Repeated prohibited requests should end the task through the supervisor.
+**Ordering matters.** For hooks that accept a replacement, the first non-None result skips remaining plugins at that hook. Return None for normal continuation. A guard must durably record its own denial before returning it. Do not place caches or retry plugins ahead of mandatory checks. Revalidate the final arguments at the gateway after any role callback. A denied model tool call is skipped without ending the run.
+
+### Denied tool calls
+
+A model can ask for a wrong limit, an unknown tool or a reference outside its grant. The guard records the denial, does not run the tool and returns only `{"error":"tool_denied"}`. The model can then correct itself. The third denial in one invocation ends the run.
+
+These cases still end the run at once:
+
+- The grant is no longer live, or the policy service does not confirm it. This covers revocation, a lost lease, a pause and expiry.
+- The denial cannot be audited.
+- The arguments contain credential patterns or exceed 64 KiB.
+- The caller is a workflow role. Code cannot correct itself.
+- A tool result fails validation.
+
+The policy service does not check references inside a proposed function call at the model.result and event stages, because a proposal grants no access. It checks them at tool.request and again at the gateway. It still checks function results and all other content at every stage.
+
+At model.request it also skips tool and response schemas in the request config. The trusted builder writes them, and a parameter named assetRef is not a reference. Instructions and message content are still checked.
 
 Role-specific callbacks can enforce extra rules. A direct ADK ToolNode uses plugin tool hooks without an owning LLM agent's tool callbacks. Arbitrary Python functions can perform work outside tool hooks. Keep function nodes free of direct provider access, enforce network restrictions and require scoped adapters. Treat optional content classifiers as advisory filters. Do not send private inputs to an external classifier without approval.
 

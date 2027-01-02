@@ -13,7 +13,7 @@
 
 1. A tenant enrolls a source and asset. A coverage row represents the expected pair even before the first event. Compare heartbeat and expected interval to identify stale sources.
 2. In one transaction ingest the provider event, evidence metadata and outbox job. Deduplicate by tenant, source and external key. Reuse an identical event on retry and quarantine conflicting content. Findings track a particular build. Join tables allow one finding to participate in multiple cases.
-3. Create a work row and its cases extension together. Lock the work row before assigning the next revision. Link the evidence set to that revision. A materially different scope, evidence set or plan creates a new revision. The highest committed version is current.
+3. Create a work row and its cases extension together. Lock the work row before assigning the next revision. Link the evidence set to that revision. A materially different scope, evidence set or plan creates a new revision. The highest committed version is current. Batch evidence under the [revision rules](case-service.md#when-to-create-a-revision).
 4. C0 receives a root task on that revision. Each child references a parent with the same revision and the caller must match the parent receiver. A route authorizes the pair. Each receiver can create one private session per task. Messages, status history and artifacts remain distinct from ADK events.
 5. A proposal references the originating task, revision, policy, asset, normalized parameter digest, recovery procedure and expiry. An independent reviewer records a decision. Only the policy service issues authorizations. An authorization can have one action. Reconcile retries by idempotency key. A rollback is a separately authorized action referencing the original.
 6. The verifier records fresh observations and evidence. Retain pending and failed attempts. Use a new task for each new verification. Only the case service can close after confirming scope, actual build and health. An incident closing does not resolve its linked findings.
@@ -35,7 +35,7 @@ The trusted application resolves these identifiers before calling the ADK Runner
 
 | ADK identifier | Trusted mapping |
 | --- | --- |
-| app_name | Deployment zone and receiving role, for example aegis_ops_B1 |
+| app_name | Deployment zone and receiving role, for example b1_identity_analyst. Zones use separate databases |
 | user_id | Opaque principal derived from tenant and authenticated task initiator |
 | session_id | Random sessions.adk_session, resolved under tenant, receiver and assigned task |
 | invocation_id | One execution within the session. Several events can share this ID |

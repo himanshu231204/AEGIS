@@ -245,6 +245,10 @@ class ConnectorManager:
             )
 
 
+def utc(value):
+    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
 class IdentityReader:
     """B1 read port for the authenticated Gateway, bound to a trusted time window."""
 
@@ -298,7 +302,7 @@ class IdentityReader:
             if not binding:
                 raise Failure(403)
             c.execute(
-                """SELECT e.object_ref FROM evidence e JOIN events i ON (e.tenant_id,e.event)=(i.tenant_id,i.id)
+                """SELECT e.object_ref,i.kind,i.observed_at FROM evidence e JOIN events i ON (e.tenant_id,e.event)=(i.tenant_id,i.id)
                 JOIN case_evidence ce ON (ce.tenant_id,ce.evidence_id)=(e.tenant_id,e.id)
                 JOIN tasks t ON (t.tenant_id,t.rev)=(ce.tenant_id,ce.rev)
                 JOIN execution_grants g ON (g.tenant_id,g.task)=(t.tenant_id,t.id)
@@ -316,12 +320,19 @@ class IdentityReader:
                     args.limit,
                 ),
             )
+            rows = c.fetchall()
             beat = binding["heartbeat"]
             return {
-                "evidenceRefs": [r["object_ref"] for r in c.fetchall()],
+                "evidenceRefs": [r["object_ref"] for r in rows],
+                "observations": [
+                    {
+                        "evidenceRef": r["object_ref"],
+                        "kind": r["kind"],
+                        "observedAt": utc(r["observed_at"]),
+                    }
+                    for r in rows
+                ],
                 "freshness": binding["freshness"],
-                "asOf": beat.astimezone(UTC).isoformat().replace("+00:00", "Z")
-                if beat
-                else None,
+                "asOf": utc(beat) if beat else None,
                 "nextCursor": None,
             }

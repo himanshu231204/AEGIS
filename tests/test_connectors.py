@@ -166,16 +166,30 @@ class ConnectorTests(WorkerCase):
                 )
             )
             self.assertFalse(result.isError, result.content)
-            return result.structuredContent["evidenceRefs"]
+            content = result.structuredContent
+            self.assertEqual(
+                [o["evidenceRef"] for o in content["observations"]],
+                content["evidenceRefs"],
+            )
+            return content
 
-        self.assertEqual(read(), [])
+        self.assertEqual(read()["evidenceRefs"], [])
         self.db.execute(
             "INSERT INTO case_evidence(tenant_id,rev,evidence_id) SELECT tenant_id,%s,id FROM evidence",
             (self.rev,),
         )
-        self.assertEqual(read(), refs)
+        self.assertEqual(
+            read()["observations"],
+            [
+                {
+                    "evidenceRef": refs[0],
+                    "kind": "signin.invalid_password",
+                    "observedAt": self.stamp(0),
+                }
+            ],
+        )
         self.db.execute("UPDATE evidence SET retain_until=now()")
-        self.assertEqual(read(), [])
+        self.assertEqual(read()["observations"], [])
 
     def test_heartbeat_without_events_and_disconnect(self):
         self.write(events=[])

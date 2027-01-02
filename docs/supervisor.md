@@ -19,9 +19,23 @@ Each worker process polls the same PostgreSQL primary for its tenant and zone. O
 | role_slots | 4 | Each receiver |
 | sibling_slots | 4 | Direct children of one parent |
 | lease_seconds | 15 | Capped by task, session and grant expiry |
-| max_attempts | 3 | Includes initial claim |
+| max_attempts | 3 | Includes initial claim. Keep Limits.runs at least this high |
 
-Claims use the policy transaction's tenant advisory lock and PostgreSQL time. The highest eligible priority from 9 to 0 wins, then oldest queue time and task ID. A retry moves to the back of its priority. Limit changes affect future claims. Keep coordinators active until children finish and leave slots available for child workers. Load-test lock contention and long waits at lower priorities.
+### Slots reserved for children
+
+A coordinator holds its slot while it waits, so coordinators could otherwise fill every slot and block the children they wait for. A claim must leave room for the longest delegation chain below its role:
+
+| Role | Slots that must stay free |
+| --- | ---: |
+| C0 | 2 |
+| B0, P0, R0 | 1 |
+| Specialists | 0 |
+
+With 16 tenant slots, C0 tasks can use at most 14. The rule also applies to worker_slots, counting only roles that the worker principal may claim. A principal limited to C0 can use all its slots. A principal shared by every operations role runs at most two C0 tasks with the default of four.
+
+Admission raises an error if tenant_slots cannot hold a role's chain. The minimum is three for C0. Worker limits are not checked at admission: a principal shared across a full C0 chain needs at least three slots, or it never claims C0. role_slots and sibling_slots have no reservation.
+
+Claims use the policy transaction's tenant advisory lock and PostgreSQL time. The highest eligible priority from 9 to 0 wins, then oldest queue time and task ID. A retry moves to the back of its priority. Limit changes affect future claims. Keep coordinators active until children finish. Run workers for every role a coordinator can call. Load-test lock contention and long waits at lower priorities.
 
 ## Worker integration
 

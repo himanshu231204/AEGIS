@@ -3,7 +3,8 @@
 import asyncio
 import json
 import re
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from google.adk.plugins.base_plugin import BasePlugin
@@ -38,6 +39,10 @@ class Authority(Protocol):
 class Blocked(RuntimeError):
     """Only fixed reason codes may leave a guard."""
 
+
+# The only content a model sees for a denied call. The tool never runs.
+DENIED = {"error": "tool_denied"}
+MAX_DENIALS = 3
 
 # Only exempt a complete diagnostic. Never strip assignments or bearer tokens
 # from the middle of a string before deciding whether to block it.
@@ -101,35 +106,54 @@ class Controls:
     root: object
     tools: frozenset[str]
     session_keys: frozenset[str]
+    # Opaque invocation IDs only. Apps are built per attempt.
+    denials: Counter = field(default_factory=Counter)
 
-    async def check(self, ctx, stage, data=None, *, valid=True, terminal=False):
+    async def check(
+        self,
+        ctx,
+        stage,
+        data=None,
+        *,
+        valid=True,
+        terminal=False,
+        recoverable=False,
+    ):
+        """Return True when allowed. False only for a recoverable denial."""
         s = ctx.session
         who = Subject(
             self.zone, self.role, self.app, s.user_id, s.id, ctx.invocation_id
         )
-        valid = (
-            valid
-            and s.app_name == self.app
-            and all((who.user, who.session, who.invocation))
-        )
+        safe = s.app_name == self.app and all((who.user, who.session, who.invocation))
         try:
             payload = data if data is not None else {}
             encoded = json.dumps(payload, allow_nan=False, ensure_ascii=False)
-            valid = (
-                valid
-                and len(encoded.encode()) <= 65536
-                and not contains_secret(payload)
+            safe = (
+                safe and len(encoded.encode()) <= 65536 and not contains_secret(payload)
             )
         except (ValueError, TypeError, RecursionError):
-            valid = False
-        allowed = bool(valid) and await confirmed(
+            safe = False
+        allowed = bool(safe and valid) and await confirmed(
             self.authority.authorize, who, stage, payload
         )
         outcome = "error" if terminal else "allow" if allowed else "deny"
         if not await confirmed(self.authority.audit, who, stage, outcome):
             raise Blocked("audit_unavailable")
-        if not allowed or terminal:
-            raise Blocked("operation_blocked")
+        if allowed and not terminal:
+            return True
+        # A live grant means the request was out of bounds, not that authority was
+        # lost. Revocation, fencing, pauses and policy outages still end the run.
+        if (
+            recoverable
+            and safe
+            and not terminal
+            and await confirmed(self.authority.ready, self.zone, self.role)
+        ):
+            key = (s.id, ctx.invocation_id)
+            self.denials[key] += 1
+            if self.denials[key] < MAX_DENIALS:
+                return False
+        raise Blocked("operation_blocked")
 
 
 class Guard(BasePlugin):
@@ -187,9 +211,12 @@ class ToolGuardPlugin(Guard):
             (n for n in self.controls.tools if tool.name in (n, n.replace(".", "_"))),
             None,
         )
+        # Only a model can correct its request. A workflow node cannot.
+        recoverable = bool(self.controls.route) and not output
         if name is None or name not in TOOLS:
-            await self.controls.check(ctx, stage, valid=False)
-            return
+            return await self.controls.check(
+                ctx, stage, {"args": args}, valid=False, recoverable=recoverable
+            )
         payload = {
             "tool": name,
             "args": args,
@@ -203,12 +230,17 @@ class ToolGuardPlugin(Guard):
                 payload["result"] = result
         except ValidationError:
             valid = False
-        await self.controls.check(ctx, stage, payload, valid=valid)
+        return await self.controls.check(
+            ctx, stage, payload, valid=valid, recoverable=recoverable
+        )
 
     async def before_tool_callback(self, *, tool, tool_args, tool_context):
-        await self.validate(tool_context, tool, tool_args)
+        if not await self.validate(tool_context, tool, tool_args):
+            return dict(DENIED)
 
     async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
+        if result == DENIED:  # Already audited. Carries no provider data.
+            return
         await self.validate(tool_context, tool, tool_args, output=True, result=result)
 
 

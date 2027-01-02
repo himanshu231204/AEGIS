@@ -95,7 +95,7 @@ Use [Google ADK above 2.0](low-level-design.md) and [A2A](a2a.md) for all agent-
 
 The [three-team design](teams.md) assigns live investigations to Blue, remediation and verification to Purple, and isolated evaluation to Red. Only the policy-controlled executor can apply an approved change.
 
-One workflow runs per case revision. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.
+One workflow runs per case revision. The [case service](case-service.md) batches new evidence so a running investigation can finish. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.
 
 1. C0 loads scope, deadline, tool budget and a snapshot of evidence IDs.
 2. B0 dispatches relevant work to B1 (identity), B2 (host and workload), B3 (network and API) and B4 (cloud and exposure). Each returns observations, evidence IDs, uncertainties and alternative explanations in a separate output field.

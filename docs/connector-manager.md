@@ -35,7 +35,7 @@ reader = IdentityReader(authority, source, window_start, window_end)
 ports = PolicyPorts(authority, reader)
 ```
 
-Use this port only for the identity.read operation behind the [authenticated gateway](api.md). The collector never grants evidence access. The case service records case_evidence links and includes the asset UUID and approved evidence references in the task and parent grants. The reader intersects current revision membership, asset, source, grant resources, retention and the trusted half-open UTC time window. B1 receives the newest requested references with freshness and heartbeat time. This first adapter supports a single page, up to 100 records, with a null cursor. Narrow the window for larger investigations.
+Use this port only for the identity.read operation behind the [authenticated gateway](api.md). The collector never grants evidence access. The case service records case_evidence links and includes the asset UUID and approved evidence references in the task and parent grants. The reader intersects the task's pinned revision membership, asset, source, grant resources, retention and the trusted half-open UTC time window. B1 receives the newest requested references with freshness and heartbeat time. Each reference has an observation with its normalized kind and observed time. Kinds are signin.success, signin.failure and signin.invalid_password. Usernames and provider text are never stored or returned. This first adapter supports a single page, up to 100 records, with a null cursor. Narrow the window for larger investigations.
 
 ## Export format and processing
 

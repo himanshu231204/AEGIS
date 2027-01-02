@@ -105,6 +105,39 @@ class DistributedTests(WorkerCase):
         with self.assertRaises(Failure):
             fresh.commit(current, "tool:case.route", ARGS)
 
+    def test_superseded_work_cannot_publish(self):
+        self.setup_zone()
+        refs = ["checkpoint", "evidence", "synthetic"]
+        root = self.job(resources=refs)
+        lead = self.bot.claim(["C0"])
+        parent = self.job("P0", root, resources=refs)
+        self.job("P4", parent, resources=refs)
+        curator = self.bot.claim(["P4"])
+        self.db.execute(
+            """INSERT INTO revisions(tenant_id,scope,version,snapshot_ref)
+            SELECT tenant_id,scope,version+1,'next' FROM revisions"""
+        )
+        port = TransactionalPorts(self.bot, lead, "checkpoint", None)
+        self.assertEqual(
+            port.commit(identity(self.bot, lead), "tool:case.route", ARGS),
+            {"checkpointRef": "checkpoint"},
+        )
+        with self.assertRaises(Failure) as exc:
+            self.publish(
+                curator,
+                "fixture.redact",
+                "redaction",
+                {"evidenceRefs": ["evidence"]},
+                {"syntheticRef": "synthetic"},
+            )
+        self.assertEqual(exc.exception.status, 403)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM audit WHERE details_ref='superseded'"
+            ).fetchone()[0],
+            1,
+        )
+
     def test_writer_rollback(self):
         self.setup_zone()
         self.job(resources=["checkpoint"])

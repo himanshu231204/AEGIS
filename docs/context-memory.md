@@ -28,7 +28,7 @@ Keep user: and app: free of investigation data. Do not use session state for cre
 
 C0 stores scope, deadlines and task_map. B0 stores source_health and branches. B1 receives one scoped asset and time window and stores signin_refs and session_refs. These last two keys refer to sign-in evidence and observed authentication sessions. They do not identify another agent's ADK session.
 
-B1 returns an observation artifact with evidenceRefs, observations, alternatives and gaps. B0 aggregates that artifact without reading B1's history. C0 receives the assessment. A new case revision starts new tasks and sessions. After restart, reconcile completed jobs and receipts before resuming the same session. Missing history triggers review.
+B1 returns an observation artifact with evidenceRefs, observations, alternatives and gaps. B0 aggregates that artifact without reading B1's history. C0 receives the assessment. A new case revision starts new tasks and sessions. Work already running finishes on its pinned revision. After restart, reconcile completed jobs and receipts before resuming the same session. Missing history triggers review.
 
 ## Longer tasks and learning
 
