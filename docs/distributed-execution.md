@@ -1,6 +1,6 @@
 # Distributed cancellation and effect publication
 
-[Protocol](a2a.md) · [HTTP client and server](../aegis_runtime/cancellation.py) · [MCP adapter](../aegis_runtime/effects.py) · [Tests](../tests/test_distributed.py)
+[Protocol](a2a.md) · [HTTP client and server](../mutex_ai/cancellation.py) · [MCP adapter](../mutex_ai/effects.py) · [Tests](../tests/test_distributed.py)
 
 ## Rollout
 
@@ -12,10 +12,10 @@ In addition to the policy permissions, the scheduler needs UPDATE(tool_token) on
 
 Use the [A2A 1.0 HTTP+JSON binding](https://a2a-protocol.org/v1.0.0/specification/). Mount cancellation_app(supervisor, endpoint, gateway, verified_peer) at the registered HTTPS base of each receiving service. The supervisor principal needs scheduler.cancel. Configure a separate Endpoint(role, key, card_digest, url) from the reviewed directory. Persist remote_id, context_id, endpoint_key and card_digest at admission. Require mTLS and obtain verified_peer(request) from authenticated connection state. Never trust a caller-supplied identity header.
 
-The issuer authenticates the initiating principal and delegation before signing a short-lived RS256 JWT for audience aegis:ZONE:cancel. Match the original task's agent_token as jti, caller as sub, scope cancel:ROLE and the exact tenant, zone, scopeRef, revision and jobId. Only the original calling service can use the endpoint. The cancellation credential is independent of the MCP bearer, so a stop remains possible when execution is blocked.
+The issuer authenticates the initiating principal and delegation before signing a short-lived RS256 JWT for audience mutex_ai:ZONE:cancel. Match the original task's agent_token as jti, caller as sub, scope cancel:ROLE and the exact tenant, zone, scopeRef, revision and jobId. Only the original calling service can use the endpoint. The cancellation credential is independent of the MCP bearer, so a stop remains possible when execution is blocked.
 
 ```python
-from aegis_runtime.cancellation import CancelClient
+from mutex_ai.cancellation import CancelClient
 
 client = CancelClient(endpoint, ca=trust_bundle, cert=client_cert, key=client_key)
 task = await client.cancel(remote_id, context_id, cancellation_token, timeout=5)
@@ -31,8 +31,8 @@ The client retries transient failures twice within the timeout. GET /tasks/{id} 
 Use the same logical effect key after retries, including takeover. Derive it from trusted durable workflow state. A model, transport retry or lease number must never choose a new ID. Issue fresh MCP credentials after takeover. The issuer must verify current lease ownership before releasing the rotated credential.
 
 ```python
-from aegis_runtime.effects import TransactionalPorts, publish_prepared
-from contracts.gateway import Gateway
+from mutex_ai.effects import TransactionalPorts, publish_prepared
+from mutex_ai.contracts.gateway import Gateway
 
 # At the authenticated MCP service, bind the peer to its worker principal.
 grant = verifier.authenticate(token, "mcp")
@@ -59,10 +59,10 @@ Exactly-once means one committed database publication per tenant, task and stabl
 
 Install the runtime dependencies and OpenSSL CLI. Run the [disposable database suite](policy.md#reproduce). The default test starts a second Python process on the same machine, exits it immediately after commit, waits for lease expiry, reclaims on attempt two and verifies exactly one checkpoint and receipt. The HTTPS test creates temporary certificates and cancels a live handler on loopback.
 
-To run the same takeover test across two machines, use two isolated test hosts with distinct hostnames, identical checkouts and a shared disposable PostgreSQL primary. Configure AEGIS_TEST_ADMIN_DSN independently on both hosts with access to the temporary test databases and roles. Never use production credentials. On host B expose a test-only command named aegis-failover-worker on the SSH user's PATH that runs python -m tests.failover_worker from the checkout with its virtual environment. Use a pinned known_hosts entry on host A and an authorized noninteractive SSH alias. Run on host A from the project root.
+To run the same takeover test across two machines, use two isolated test hosts with distinct hostnames, identical checkouts and a shared disposable PostgreSQL primary. Configure MUTEX_AI_TEST_ADMIN_DSN independently on both hosts with access to the temporary test databases and roles. Never use production credentials. On host B expose a test-only command named mutex-ai-failover-worker on the SSH user's PATH that runs python -m tests.failover_worker from the checkout with its virtual environment. Use a pinned known_hosts entry on host A and an authorized noninteractive SSH alias. Run on host A from the project root.
 
 ```bash
-AEGIS_FAILOVER_SSH=worker-b python -m unittest discover -s tests -p test_distributed.py -k host_loss_after_commit -v
+MUTEX_AI_FAILOVER_SSH=worker-b python -m unittest discover -s tests -p test_distributed.py -k host_loss_after_commit -v
 ```
 
 Check that the test ran without skips. With the alias set, SSH failure or a matching hostname fails the test. The harness passes only database name, tenant and worker IDs over stdin. This exercises worker loss across hosts with a surviving primary. PostgreSQL primary promotion and network partitions need separate qualification.

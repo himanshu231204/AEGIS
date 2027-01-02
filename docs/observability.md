@@ -1,6 +1,6 @@
 # Observability
 
-The [current CLI](../aegis_runtime/telemetry.py) emits structured operation logs with trace and span identifiers. It has no default external exporter. The signals below are a proposed pilot contract. Dashboards, alert delivery and authenticated collection still require implementation and rehearsal.
+The [current CLI](../mutex_ai/telemetry.py) emits structured operation logs with trace and span identifiers. It has no default external exporter. The signals below are a proposed pilot contract. Dashboards, alert delivery and authenticated collection still require implementation and rehearsal.
 
 ## Signals and response
 

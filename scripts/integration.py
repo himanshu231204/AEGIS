@@ -7,8 +7,8 @@ from pathlib import Path
 
 if __name__ == "__main__":
     if (
-        not os.environ.get("AEGIS_TEST_ADMIN_DSN")
-        or os.environ.get("AEGIS_BENCHMARK") != "1"
+        not os.environ.get("MUTEX_AI_TEST_ADMIN_DSN")
+        or os.environ.get("MUTEX_AI_BENCHMARK") != "1"
     ):
         raise SystemExit("Disposable PostgreSQL and explicit benchmark opt-in required")
     root = Path(__file__).resolve().parents[1]

@@ -1,11 +1,11 @@
-# AEGIS high-level design
+# mutex-ai high-level design
 
 **Revision 1 · Proposed · 1 January 2027**  
 [Overview](../README.md) · [Component notes](architecture.md) · [Runbooks](operations.md) · [Decisions](decisions.md) · [Delivery plan](roadmap.md)
 
 ## 1. Purpose and boundaries
 
-AEGIS helps an operator answer three questions during a shift. Which assets are visible? Which findings require action now? What evidence shows that a change worked?
+mutex-ai helps an operator answer three questions during a shift. Which assets are visible? Which findings require action now? What evidence shows that a change worked?
 
 The design covers authorized production environments, including Linux and Windows, enterprise identity, web applications and APIs, AWS, Azure, Google Cloud, Docker and Kubernetes. It starts with fresh telemetry from enrolled systems. Existing reports are optional. Coverage depends on source configuration and cannot prove that every weakness has been found.
 
@@ -34,7 +34,7 @@ flowchart TD
     G --> L[Audit and notifications]
 ```
 
-The local firewall, WAF, endpoint controls and identity provider keep enforcing their existing rules independently. Model latency is outside the request path. AEGIS can coordinate later responses only when the operator enables them.
+The local firewall, WAF, endpoint controls and identity provider keep enforcing their existing rules independently. Model latency is outside the request path. mutex-ai can coordinate later responses only when the operator enables them.
 
 ## 3. Deployment and trust boundaries
 
@@ -95,7 +95,7 @@ Use [Google ADK above 2.0](low-level-design.md) and [A2A](a2a.md) for all agent-
 
 The [three-team design](teams.md) assigns live investigations to Blue, remediation and verification to Purple, and isolated evaluation to Red. Only the policy-controlled executor can apply an approved change.
 
-One workflow runs per case revision. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.
+One workflow runs per case revision. The [case service](case-service.md) batches new evidence so a running investigation can finish. Store durable progress in the case service. A model session can be discarded and rebuilt from approved evidence.
 
 1. C0 loads scope, deadline, tool budget and a snapshot of evidence IDs.
 2. B0 dispatches relevant work to B1 (identity), B2 (host and workload), B3 (network and API) and B4 (cloud and exposure). Each returns observations, evidence IDs, uncertainties and alternative explanations in a separate output field.

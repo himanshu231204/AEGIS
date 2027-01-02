@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-from contracts.models import AGENTS, REGISTRY
+from mutex_ai.contracts.models import AGENTS, REGISTRY
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 
@@ -41,7 +41,7 @@ class RegistryTests(unittest.TestCase):
             seen.add(role)
             agent = AGENTS[role]
             self.assertEqual(agent["zone"], zone)
-            self.assertEqual(agent["skill"], f"aegis.{role.lower()}.v1")
+            self.assertEqual(agent["skill"], f"mutex_ai.{role.lower()}.v1")
             for child in agent["delegates"]:
                 visit(child, zone)
 

@@ -1,4 +1,4 @@
--r ../contracts/requirements.txt
+-r contracts/requirements.txt
 google-adk[a2a]==2.17.1
 a2a-sdk[http-server]==1.4.1
 pydantic-settings>=2.12,<3

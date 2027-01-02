@@ -14,17 +14,17 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from failover_worker import ARGS, identity
 from test_supervisor import WorkerCase
 
-from aegis_runtime.cancellation import CancelClient, Endpoint, cancellation_app
-from aegis_runtime.effects import TransactionalPorts, checkpoint, publish_prepared
-from contracts.gateway import Failure, Gateway
-from contracts.models import AGENTS
+from mutex_ai.cancellation import CancelClient, Endpoint, cancellation_app
+from mutex_ai.contracts.gateway import Failure, Gateway
+from mutex_ai.contracts.models import AGENTS
+from mutex_ai.effects import TransactionalPorts, checkpoint, publish_prepared
 
 
 class DistributedTests(WorkerCase):
     def test_host_loss_after_commit(self):
         self.setup_zone()
         task = self.job(resources=["checkpoint"])
-        host = os.getenv("AEGIS_FAILOVER_SSH")
+        host = os.getenv("MUTEX_AI_FAILOVER_SSH")
         cmd = (
             [
                 "ssh",
@@ -32,7 +32,7 @@ class DistributedTests(WorkerCase):
                 "-oStrictHostKeyChecking=yes",
                 "--",
                 host,
-                "aegis-failover-worker",
+                "mutex-ai-failover-worker",
             ]
             if host
             else [sys.executable, "-m", "tests.failover_worker"]
@@ -105,6 +105,39 @@ class DistributedTests(WorkerCase):
         with self.assertRaises(Failure):
             fresh.commit(current, "tool:case.route", ARGS)
 
+    def test_superseded_work_cannot_publish(self):
+        self.setup_zone()
+        refs = ["checkpoint", "evidence", "synthetic"]
+        root = self.job(resources=refs)
+        lead = self.bot.claim(["C0"])
+        parent = self.job("P0", root, resources=refs)
+        self.job("P4", parent, resources=refs)
+        curator = self.bot.claim(["P4"])
+        self.db.execute(
+            """INSERT INTO revisions(tenant_id,scope,version,snapshot_ref)
+            SELECT tenant_id,scope,version+1,'next' FROM revisions"""
+        )
+        port = TransactionalPorts(self.bot, lead, "checkpoint", None)
+        self.assertEqual(
+            port.commit(identity(self.bot, lead), "tool:case.route", ARGS),
+            {"checkpointRef": "checkpoint"},
+        )
+        with self.assertRaises(Failure) as exc:
+            self.publish(
+                curator,
+                "fixture.redact",
+                "redaction",
+                {"evidenceRefs": ["evidence"]},
+                {"syntheticRef": "synthetic"},
+            )
+        self.assertEqual(exc.exception.status, 403)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT count(*) FROM audit WHERE details_ref='superseded'"
+            ).fetchone()[0],
+            1,
+        )
+
     def test_writer_rollback(self):
         self.setup_zone()
         self.job(resources=["checkpoint"])
@@ -164,7 +197,7 @@ class DistributedTests(WorkerCase):
                 "jti": str(jti),
                 "scope": "cancel:" + code,
                 "iss": "test",
-                "aud": "aegis:" + zone + ":cancel",
+                "aud": "mutex_ai:" + zone + ":cancel",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,
@@ -233,7 +266,7 @@ class DistributedTests(WorkerCase):
             {
                 **token.model_dump(),
                 "iss": "test",
-                "aud": "aegis:" + self.policy.zone + ":mcp",
+                "aud": "mutex_ai:" + self.policy.zone + ":mcp",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,
@@ -327,7 +360,7 @@ class DistributedTests(WorkerCase):
                 "jti": str(jti),
                 "scope": "cancel:C0",
                 "iss": "test",
-                "aud": "aegis:operations:cancel",
+                "aud": "mutex_ai:operations:cancel",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,

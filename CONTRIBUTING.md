@@ -1,4 +1,4 @@
-# Contributing to AEGIS
+# Contributing to mutex-ai
 
 Start with the [development guide](docs/development.md) and [code of conduct](CODE_OF_CONDUCT.md). Report sensitive issues through [private disclosure](SECURITY.md). Keep examples synthetic.
 

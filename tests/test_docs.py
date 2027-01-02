@@ -40,11 +40,15 @@ class DocumentationTests(unittest.TestCase):
 
     def test_runtime_table(self):
         source = "class Settings:\n    zone: str\n"
-        table = "## Runtime settings\n| AEGIS_ZONE | operations |\n"
+        table = "## Runtime settings\n| MUTEX_AI_ZONE | operations |\n"
         errors = []
-        check_settings(source, table + "## Test-only\n| AEGIS_TEST | x |", errors)
+        check_settings(source, table + "## Test-only\n| MUTEX_AI_TEST | x |", errors)
         self.assertEqual(errors, [])
-        for bad in ("", table + "| AEGIS_ZONE | lab |", table + "| AEGIS_NEW | x |"):
+        for bad in (
+            "",
+            table + "| MUTEX_AI_ZONE | lab |",
+            table + "| MUTEX_AI_NEW | x |",
+        ):
             with self.subTest(bad=bad):
                 errors = []
                 check_settings(source, bad, errors)

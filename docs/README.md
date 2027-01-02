@@ -1,10 +1,10 @@
-# AEGIS engineering handbook
+# mutex-ai engineering handbook
 
 Start with [local development](development.md) and the [contributor backlog](contributor-backlog.md). For deployment decisions use the [release gates](production-readiness.md). Designs describe intended behavior. The [changelog](../CHANGELOG.md) records delivered features.
 
 ## Contributing and planning
 
-- [AEGIS development guide](development.md)
+- [mutex-ai development guide](development.md)
 - [Project governance](governance.md)
 - [Glossary](glossary.md)
 - [Implementation roadmap](roadmap.md)
@@ -14,24 +14,25 @@ Start with [local development](development.md) and the [contributor backlog](con
 ## Architecture and agents
 
 - [Architecture](architecture.md)
-- [AEGIS high-level design](high-level-design.md)
-- [AEGIS low-level design · ADK and A2A](low-level-design.md)
+- [mutex-ai high-level design](high-level-design.md)
+- [mutex-ai low-level design · ADK and A2A](low-level-design.md)
 - [Red, Blue and Purple teams](teams.md)
-- [Defining an ADK agent in AEGIS](agent-definition.md)
+- [Defining an ADK agent in mutex-ai](agent-definition.md)
 - [ADK package layout](agent-layout.md)
 - [Dynamic delegation with Google ADK graphs](graph-workflows.md)
-- [AEGIS A2A communication contract](a2a.md)
+- [mutex-ai A2A communication contract](a2a.md)
 - [From a security finding to a verified fix](tools.md)
 - [Agent API and MCP contracts · v1](api.md)
 
 ## Data and execution
 
 - [PostgreSQL persistence design](database.md)
-- [AEGIS entity relationships](erd.md)
-- [Context and memory in AEGIS](context-memory.md)
+- [mutex-ai entity relationships](erd.md)
+- [Case service](case-service.md)
+- [Context and memory in mutex-ai](context-memory.md)
 - [Read-only connector manager](connector-manager.md)
 - [Model routing with LiteLLM](model-routing.md)
-- [Central authorization for AEGIS](policy.md)
+- [Central authorization for mutex-ai](policy.md)
 - [Distributed execution supervisor](supervisor.md)
 - [Distributed cancellation and effect publication](distributed-execution.md)
 - [Agent control and layered guardrails](agent-safety.md)
@@ -47,7 +48,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 
 ## Operations and security
 
-- [Integrating AEGIS with your infrastructure](integration-guide.md)
+- [Integrating mutex-ai with your infrastructure](integration-guide.md)
 - [Configuration reference](configuration-reference.md)
 - [Deployment guide](deployment.md)
 - [Threat model](threat-model.md)
@@ -55,7 +56,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 - [Data governance](data-governance.md)
 - [Observability](observability.md)
 - [Service objectives and agreements](slo-sla.md)
-- [AEGIS incident response](incident-response.md)
+- [mutex-ai incident response](incident-response.md)
 - [Response and remediation](operations.md)
 - [Disaster recovery](disaster-recovery.md)
 - [Troubleshooting](troubleshooting.md)

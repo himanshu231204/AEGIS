@@ -9,9 +9,9 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.workflow import Workflow
 from google.genai import types
 
-from aegis_runtime.factory import create, guarded_runner
-from aegis_runtime.safety import Blocked
-from contracts.models import AGENTS
+from mutex_ai.contracts.models import AGENTS
+from mutex_ai.factory import create, guarded_runner
+from mutex_ai.safety import DENIED, Blocked
 
 
 class FakeAuthority:
@@ -46,6 +46,29 @@ class LocalModel(BaseLlm):
         yield LlmResponse(content=types.Content(role="model", parts=[part]))
 
 
+class ScriptedModel(BaseLlm):
+    """Replay fixed tool calls, then answer."""
+
+    calls: list
+
+    async def generate_content_async(self, llm_request, stream=False):
+        done = sum(
+            bool(p.function_response)
+            for c in llm_request.contents
+            for p in c.parts or []
+        )
+        part = types.Part(text="done")
+        if done < len(self.calls):
+            name, args = self.calls[done]
+            part = types.Part.from_function_call(name=name, args=args)
+        yield LlmResponse(content=types.Content(role="model", parts=[part]))
+
+
+GOOD = ("asset_read", {"assetRef": "a", "limit": 1, "cursor": None})
+TOO_MANY = ("asset_read", {"assetRef": "a", "limit": 500, "cursor": None})
+UNKNOWN = ("account_disable", {"user": "alice"})
+
+
 class SafetyTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.auth = FakeAuthority()
@@ -66,6 +89,7 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             self.calls.append(assetRef)
             return {
                 "evidenceRefs": ["e"],
+                "observations": [],
                 "freshness": "fresh",
                 "asOf": None,
                 "nextCursor": None,
@@ -119,7 +143,14 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn((stage, "allow"), self.auth.log)
 
     async def test_revoked(self):
-        self.auth.deny = "tool.request"
+        original = self.auth.authorize
+
+        async def revoke(who, stage, data):
+            if stage == "tool.request":
+                self.auth.live = False
+            return await original(who, stage, data)
+
+        self.auth.authorize = revoke
         logging.disable(logging.CRITICAL)
         try:
             with self.assertRaises(RuntimeError):
@@ -128,6 +159,65 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             logging.disable(logging.NOTSET)
         self.assertEqual(self.calls, [])
         self.assertIn(("tool.request", "deny"), self.auth.log)
+
+    def script(self, *calls):
+        route = self.app.root_agent.model.model
+        self.app.root_agent.model = ScriptedModel(model=route, calls=list(calls))
+
+    async def test_denied_calls_do_not_end_the_investigation(self):
+        self.script(TOO_MANY, UNKNOWN, GOOD)
+        await self.invoke()
+        self.assertEqual(self.calls, ["a"])
+        self.assertEqual(self.auth.log.count(("tool.request", "deny")), 2)
+        self.assertIn(("run.finished", "allow"), self.auth.log)
+
+    async def test_out_of_scope_call_is_refused_without_running(self):
+        self.auth.deny = "tool.request"
+        self.script(GOOD)
+        await self.invoke()
+        self.assertEqual(self.calls, [])
+        self.assertIn(("tool.request", "deny"), self.auth.log)
+
+    async def test_repeated_denials_end_the_run(self):
+        self.script(UNKNOWN, TOO_MANY, UNKNOWN, GOOD)
+        logging.disable(logging.CRITICAL)
+        try:
+            with self.assertRaises(RuntimeError):
+                await self.invoke()
+        finally:
+            logging.disable(logging.NOTSET)
+        self.assertEqual(self.calls, [])
+
+    async def test_failed_policy_check_ends_the_run(self):
+        authorize = self.auth.authorize
+
+        async def outage(who, stage, data):
+            if stage == "tool.request":
+                raise TimeoutError
+            return await authorize(who, stage, data)
+
+        self.auth.authorize = outage
+        self.script(GOOD)
+        logging.disable(logging.CRITICAL)
+        try:
+            with self.assertRaises(RuntimeError):
+                await self.invoke()
+        finally:
+            logging.disable(logging.NOTSET)
+        self.assertEqual(self.calls, [])
+
+    async def test_tool_cannot_imitate_a_denial(self):
+        plugin = self.app.plugins[2]
+        args = {"assetRef": "a", "limit": 1, "cursor": None}
+        call = {
+            "tool": SimpleNamespace(name="asset_read"),
+            "tool_context": self.ctx,
+            "tool_args": args,
+        }
+        self.assertIsNone(await plugin.before_tool_callback(**call))
+        with self.assertRaises(Blocked):
+            await plugin.after_tool_callback(**call, result=dict(DENIED))
+        self.assertIn(("tool.result", "deny"), self.auth.log)
 
     async def test_all_roles(self):
         for role, a in AGENTS.items():
@@ -151,12 +241,33 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
     async def test_tool_contract(self):
         plugin = self.app.plugins[2]
         for name, args in [("mock_run", {}), ("asset_read", {"tenant": "x"})]:
-            with self.assertRaises(Blocked):
+            self.assertEqual(
                 await plugin.before_tool_callback(
                     tool=SimpleNamespace(name=name),
                     tool_context=self.ctx,
                     tool_args=args,
-                )
+                ),
+                DENIED,
+            )
+        # Credentials in arguments are never treated as a correctable mistake.
+        self.ctx.invocation_id = "secret"
+        with self.assertRaises(Blocked):
+            await plugin.before_tool_callback(
+                tool=SimpleNamespace(name="asset_read"),
+                tool_context=self.ctx,
+                tool_args={"assetRef": "password=canary"},
+            )
+        workflow = await create(
+            "C0", zone="operations", authority=self.auth, builder=self.builder
+        )
+        self.ctx.session.app_name = workflow.name
+        with self.assertRaises(Blocked):
+            await workflow.plugins[2].before_tool_callback(
+                tool=SimpleNamespace(name="mock_run"),
+                tool_context=self.ctx,
+                tool_args={},
+            )
+        self.ctx.session.app_name = self.app.name
         with self.assertRaises(Blocked):
             await plugin.after_tool_callback(
                 tool=SimpleNamespace(name="asset_read"),

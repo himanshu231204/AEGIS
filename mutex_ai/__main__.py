@@ -11,15 +11,16 @@ from psycopg.conninfo import make_conninfo
 from pydantic import SecretStr
 from pydantic_settings import SettingsConfigDict, SettingsError
 
-from .config import PORTS, ROOT, Settings, Zone
+from .config import PORTS, Settings, Zone
 from .migrations import migrate, seed
+from .paths import WORK
 from .telemetry import Telemetry
 
-LOCAL = ROOT / ".aegis"
+LOCAL = WORK / ".mutex-ai"
 
 
 class FileSettings(Settings):
-    model_config = SettingsConfigDict(env_file=ROOT / ".env")
+    model_config = SettingsConfigDict(env_file=WORK / ".env")
 
 
 def initialize() -> None:
@@ -42,12 +43,12 @@ def local_settings(zone: Zone, folder: Path = LOCAL) -> Settings:
         profile="development",
         zone=zone,
         issuer=f"https://{zone}.localhost",
-        audience=f"aegis:{zone}:agent",
+        audience=f"mutex_ai:{zone}:agent",
         database_dsn=SecretStr(
             make_conninfo(
                 host="127.0.0.1",
-                dbname="aegis_" + zone,
-                user="aegis_owner",
+                dbname="mutex_ai_" + zone,
+                user="mutex_ai_owner",
                 port=PORTS[zone],
                 password=password,
             )

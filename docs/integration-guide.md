@@ -1,12 +1,12 @@
-# Integrating AEGIS with your infrastructure
+# Integrating mutex-ai with your infrastructure
 
-This guide is for platform engineers, security engineers and service owners adopting AEGIS alongside an existing application, identity service, cloud account or network. It explains the integration boundary, a reproducible local evaluation and the proposed path to a qualified read-only deployment.
+This guide is for platform engineers, security engineers and service owners adopting mutex-ai alongside an existing application, identity service, cloud account or network. It explains the integration boundary, a reproducible local evaluation and the proposed path to a qualified read-only deployment.
 
-> **Availability:** AEGIS is pre-release. Today you can run the offline ADK/A2A probe, local PostgreSQL services, policy and connector integration tests. A hosted agent fleet, live source scheduler, provider-specific adapters and production installer are still being developed. No supported production API key, hosted endpoint or general-purpose agent installation command exists yet. See the [release gates](production-readiness.md).
+> **Availability:** mutex-ai is pre-release. Today you can run the offline ADK/A2A probe, local PostgreSQL services, policy and connector integration tests. A hosted agent fleet, live source scheduler, provider-specific adapters and production installer are still being developed. No supported production API key, hosted endpoint or general-purpose agent installation command exists yet. See the [release gates](production-readiness.md).
 
 ## Choose your integration
 
-The intended deployment is a separate security service connected to telemetry you authorize. Your application keeps its existing authentication, authorization, rate limiting, endpoint controls and incident response systems. AEGIS analyzes evidence and returns scoped findings to a human or case-management service.
+The intended deployment is a separate security service connected to telemetry you authorize. Your application keeps its existing authentication, authorization, rate limiting, endpoint controls and incident response systems. mutex-ai analyzes evidence and returns scoped findings to a human or case-management service.
 
 | Your environment | First candidate data | Intended analyst | Availability |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Neither deployment of an application SDK nor installation of an agent on every h
 flowchart TD
     S[Your application or identity service] --> E[Trusted read-only exporter]
     E --> F[Signed normalized batch]
-    F --> C[AEGIS collector]
+    F --> C[mutex-ai collector]
     C --> D[(Operations PostgreSQL)]
     D --> G[Authorized case service]
     G --> B[C0 and Blue via A2A]
@@ -33,7 +33,7 @@ flowchart TD
     X[Reviewed synthetic package] --> L[Separate lab deployment]
 ```
 
-This is the intended integration topology. The signed-file ingestion and evidence store exist; the complete case-service-to-agent path remains pending. Keep operations and lab credentials, databases and network access separate. Only the approved broker may transfer reviewed synthetic packages into the lab. Do not expose agent cards or internal tool APIs to the public internet.
+This is the intended integration topology. The signed-file ingestion and evidence store exist; the [case service](case-service.md) can admit C0 tasks, but the agents that run them remain pending. Keep operations and lab credentials, databases and network access separate. Only the approved broker may transfer reviewed synthetic packages into the lab. Do not expose agent cards or internal tool APIs to the public internet.
 
 ## Step 1 — Prepare an integration record
 
@@ -67,8 +67,8 @@ Keep actual identifiers and credentials in approved private configuration. See [
 Use a trusted Git checkout with Python 3.12, uv, GNU Make, OpenSSL and Docker Compose v2.
 
 ```sh
-git clone https://github.com/himanshu231204/AEGIS.git
-cd AEGIS
+git clone https://github.com/himanshu231204/mutex-ai.git
+cd mutex-ai
 make setup
 make docs
 make smoke
@@ -92,7 +92,7 @@ The [connector tests](../tests/test_connectors.py) create fictional tenants, sou
 ```sh
 (
   set -eu
-  name="aegis-connector-test-$(openssl rand -hex 6)"
+  name="mutex-ai-connector-test-$(openssl rand -hex 6)"
   pw="$(openssl rand -hex 24)"
   trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
   docker run -d --name "$name" -p 127.0.0.1:55433:5432 \
@@ -102,7 +102,7 @@ The [connector tests](../tests/test_connectors.py) create fictional tenants, sou
     sleep 2
   done
   docker exec "$name" pg_isready -h 127.0.0.1 -U postgres
-  AEGIS_TEST_ADMIN_DSN="host=127.0.0.1 port=55433 dbname=postgres user=postgres password=$pw" \
+  MUTEX_AI_TEST_ADMIN_DSN="host=127.0.0.1 port=55433 dbname=postgres user=postgres password=$pw" \
     uv run --locked python -m unittest discover -s tests -p test_connectors.py -v
 )
 ```
@@ -213,4 +213,4 @@ If the integration has exposed secrets or crossed a tenant boundary, follow [inc
 
 ## Integration roadmap
 
-Follow [M03](https://github.com/himanshu231204/AEGIS/milestone/3) for A2A transport, [M05](https://github.com/himanshu231204/AEGIS/milestone/5) for the first identity workflow, [M06](https://github.com/himanshu231204/AEGIS/milestone/6) for read-only coverage and [M10](https://github.com/himanshu231204/AEGIS/milestone/10) for release qualification. Use [support](../.github/SUPPORT.md) for questions and [private disclosure](../SECURITY.md) for sensitive findings. Do not include actual infrastructure identifiers or raw telemetry in public issues.
+Follow [M03](https://github.com/himanshu231204/mutex-ai/milestone/3) for A2A transport, [M05](https://github.com/himanshu231204/mutex-ai/milestone/5) for the first identity workflow, [M06](https://github.com/himanshu231204/mutex-ai/milestone/6) for read-only coverage and [M10](https://github.com/himanshu231204/mutex-ai/milestone/10) for release qualification. Use [support](../.github/SUPPORT.md) for questions and [private disclosure](../SECURITY.md) for sensitive findings. Do not include actual infrastructure identifiers or raw telemetry in public issues.

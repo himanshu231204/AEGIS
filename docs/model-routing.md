@@ -1,8 +1,8 @@
 # Model routing with LiteLLM
 
-[Runtime issue](https://github.com/himanshu231204/AEGIS/issues/1) · [Role map](model-routing.json) · [ADK runtime](low-level-design.md) · [Decision harness](decision-harness.md)
+[Runtime issue](https://github.com/himanshu231204/mutex-ai/issues/1) · [Role map](model-routing.json) · [ADK runtime](low-level-design.md) · [Decision harness](decision-harness.md)
 
-**Architecture decision, 2 January 2027.** AEGIS uses Google ADK for execution and A2A for delegation. The planned model gateway is LiteLLM. Gemini is optional. No provider, credential or network destination is enabled by this document.
+**Architecture decision, 2 January 2027.** mutex-ai uses Google ADK for execution and A2A for delegation. The planned model gateway is LiteLLM. Gemini is optional. No provider, credential or network destination is enabled by this document.
 
 ## Resolution
 
@@ -19,7 +19,7 @@
 | ops.review | P1, P5 | Unsupported claims and missed regressions |
 | lab.quality | R3 | Agreement with reviewed fixture labels |
 
-The JSON file is an AEGIS role map, not proxy configuration. Bind aliases to concrete versioned deployments in private configuration. Candidate backends include Gemini, GPT, Claude and locally served models. None is presumed interchangeable. An offline double must support the smoke workflow without any provider key.
+The JSON file is a mutex-ai role map, not proxy configuration. Bind aliases to concrete versioned deployments in private configuration. Candidate backends include Gemini, GPT, Claude and locally served models. None is presumed interchangeable. An offline double must support the smoke workflow without any provider key.
 
 ## Failure and evaluation
 

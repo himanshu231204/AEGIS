@@ -1,5 +1,5 @@
 BEGIN;
-SET LOCAL search_path = aegis, pg_catalog;
+SET LOCAL search_path = mutex_ai, pg_catalog;
 ALTER TABLE agents ADD CONSTRAINT deployment_zone CHECK (code IN ('R0', 'R1', 'R2', 'R3'));
 
 -- Lab only
@@ -101,9 +101,9 @@ BEGIN
     'scores',
     'verdicts'
   ] LOOP
-    EXECUTE format('ALTER TABLE aegis.%I ENABLE ROW LEVEL SECURITY', tab);
-    EXECUTE format('ALTER TABLE aegis.%I FORCE ROW LEVEL SECURITY', tab);
-    EXECUTE format($p$CREATE POLICY tenant_scope ON aegis.%I USING (%I = nullif(current_setting('aegis.tenant_id',true),'')::uuid)$p$, tab, CASE WHEN tab='tenants' THEN 'id' ELSE 'tenant_id' END);
+    EXECUTE format('ALTER TABLE mutex_ai.%I ENABLE ROW LEVEL SECURITY', tab);
+    EXECUTE format('ALTER TABLE mutex_ai.%I FORCE ROW LEVEL SECURITY', tab);
+    EXECUTE format($p$CREATE POLICY tenant_scope ON mutex_ai.%I USING (%I = nullif(current_setting('mutex_ai.tenant_id',true),'')::uuid)$p$, tab, CASE WHEN tab='tenants' THEN 'id' ELSE 'tenant_id' END);
   END LOOP;
 END $$;
 COMMIT;

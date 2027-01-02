@@ -1,6 +1,6 @@
 # Decision quality and continuous improvement
 
-**Design proposal** · [Runtime issue #1](https://github.com/himanshu231204/AEGIS/issues/1) · [Agent roles](low-level-design.md) · [A2A contract](a2a.md)
+**Design proposal** · [Runtime issue #1](https://github.com/himanshu231204/mutex-ai/issues/1) · [Agent roles](low-level-design.md) · [A2A contract](a2a.md)
 
 ## First decision
 

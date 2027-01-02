@@ -1,4 +1,4 @@
-# Defining an ADK agent in AEGIS
+# Defining an ADK agent in mutex-ai
 
 [Role registry](agent-registry.json) · [Routing](model-routing.md) · [Graphs](graph-workflows.md) · [Contracts](api.md)
 
@@ -20,7 +20,7 @@ from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.genai import types
 
-from contracts.models import PAYLOADS
+from mutex_ai.contracts.models import PAYLOADS
 
 
 def build_b1(*, proxy_url, gateway_key, identity_read, asset_read):
@@ -60,11 +60,11 @@ The proxy URL must be a trusted OpenAI-compatible LiteLLM endpoint. The openai/ 
 
 ## Definition and execution boundaries
 
-| Field | AEGIS rule |
+| Field | mutex-ai rule |
 | --- | --- |
-| name and description | Stable ADK identifier and concise routing guidance. Keep B1 and aegis.b1.v1 as registry ID and A2A skill. |
+| name and description | Stable ADK identifier and concise routing guidance. Keep B1 and mutex_ai.b1.v1 as registry ID and A2A skill. |
 | instruction | Describe evidence scope, allowed behavior, missing-data handling and expected result. Version changes with regression cases. |
-| tools and sub_agents | Expose only registered tools. B1 is a leaf. Native sub_agents build a local delegation tree. AEGIS uses authorized A2A nodes for peer tasks. |
+| tools and sub_agents | Expose only registered tools. B1 is a leaf. Native sub_agents build a local delegation tree. mutex-ai uses authorized A2A nodes for peer tasks. |
 | input_schema | ADK input when the agent is called as a tool. Independently validate A2A requests with IO["B1"][0]. |
 | output_schema | Validate the observation payload. The trusted adapter attaches job identity and checks the full envelope with IO["B1"][1]. |
 | output_key | Optional automatic state write. Omit for B1 because signin_refs and session_refs are its only allowed keys. Never bind the whole observation to either one. |

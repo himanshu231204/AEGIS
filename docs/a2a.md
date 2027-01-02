@@ -1,12 +1,12 @@
-# AEGIS A2A communication contract
+# mutex-ai A2A communication contract
 
 [Agent design](low-level-design.md) · [Registry](agent-registry.json) · [Protocol reference](https://a2a-protocol.org/latest/specification/)
 
-[CancelTask and GetTask implementation](distributed-execution.md) · [HTTP handlers](../aegis_runtime/cancellation.py)
+[CancelTask and GetTask implementation](distributed-execution.md) · [HTTP handlers](../mutex_ai/cancellation.py)
 
 ## SDK compatibility
 
-[The offline probe](../tests/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for AEGIS. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
+[The offline probe](../tests/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for mutex-ai. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
 
 ## Transport profile
 
@@ -63,7 +63,7 @@ Use separate import and export queues. Neither broker forwards arbitrary agent m
 
 ## Message example
 
-B0 sends B1 a SendMessage request. The body below uses the A2A envelope. The object inside data is the AEGIS application contract. All identifiers are fictional.
+B0 sends B1 a SendMessage request. The body below uses the A2A envelope. The object inside data is the mutex-ai application contract. All identifiers are fictional.
 
 ```json
 {
@@ -72,8 +72,8 @@ B0 sends B1 a SendMessage request. The body below uses the A2A envelope. The obj
     "role": "ROLE_USER",
     "parts": [{
       "data": {
-        "schema": "aegis.v1",
-        "skill": "aegis.b1.v1",
+        "schema": "mutex_ai.v1",
+        "skill": "mutex_ai.b1.v1",
         "jobId": "job-42-b1",
         "scopeRef": "scope-42",
         "revision": 7,
@@ -97,8 +97,8 @@ The receiver returns a Task and assigns its task and context IDs. Example comple
   "artifactId": "artifact-b1-42",
   "parts": [{
     "data": {
-      "schema": "aegis.v1",
-      "skill": "aegis.b1.v1",
+      "schema": "mutex_ai.v1",
+      "skill": "mutex_ai.b1.v1",
       "jobId": "job-42-b1",
       "scopeRef": "scope-42",
       "revision": 7,
@@ -140,8 +140,8 @@ Require schema, skill, jobId, scopeRef, revision, kind and payload on both direc
 
 1. Persist the outgoing logical job before SendMessage. Deduplicate on authenticated principal, zone, scope, revision, skill and jobId. Return the original task for an identical retry. Reject conflicting reuse. Distinct branches receive distinct jobs.
 2. Store the mapping from logical job to remote endpoint, task ID and context ID. Use GetTask with bounded backoff. Require task-backed results for this profile. Reject a bare text answer as an integration error.
-3. For input-required, send validated follow-up data with the same task and context IDs and a new message ID. For auth-required, suspend and route to the trusted identity service. No credential exchange in message parts.
-4. Accept completed artifacts only after matching the sender, job, schema, references and current revision. A completed task may report an incomplete assessment or failed check. Failed, rejected and canceled tasks are terminal. New work needs a new job.
+3. The supervised profile does not hold input-required or auth-required tasks. Its workers must complete with gaps listed, and the caller creates a new job. The supervisor cancels a leased task that enters either state. For other A2A profiles using input-required, send validated follow-up data with the same task and context IDs and a new message ID. For auth-required, suspend and route to the trusted identity service. No credential exchange in message parts.
+4. Accept completed artifacts only after matching the sender, job, schema, references and pinned revision. Treat a result from a superseded revision as context only. A completed task may report an incomplete assessment or failed check. Failed, rejected and canceled tasks are terminal. New work needs a new job.
 5. Retry transient transport failures at most twice within the deadline with jitter. On timeout request CancelTask and reconcile status. Cancellation is best effort. Quarantine late results and prevent stale changes. Persist task state across worker restarts.
 6. Audit references, routes, versions and outcomes without raw evidence. Agent output is never a policy decision or an approval.
 

@@ -10,9 +10,9 @@ from uuid import uuid4
 
 from test_supervisor import WorkerCase
 
-from aegis_runtime.policy import Limits
-from aegis_runtime.safety import Controls
-from contracts.models import AGENTS
+from mutex_ai.contracts.models import AGENTS
+from mutex_ai.policy import Limits
+from mutex_ai.safety import Controls
 
 
 def p95(samples):
@@ -20,7 +20,7 @@ def p95(samples):
 
 
 @unittest.skipUnless(
-    os.getenv("AEGIS_BENCHMARK") == "1", "opt in with AEGIS_BENCHMARK=1"
+    os.getenv("MUTEX_AI_BENCHMARK") == "1", "opt in with MUTEX_AI_BENCHMARK=1"
 )
 class CallbackBenchmark(WorkerCase):
     def prepare(self):

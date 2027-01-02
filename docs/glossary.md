@@ -1,6 +1,6 @@
 # Glossary
 
-| Term | Meaning in AEGIS |
+| Term | Meaning in mutex-ai |
 | --- | --- |
 | ADK | Google Agent Development Kit, the execution framework for all 17 roles |
 | A2A | Agent2Agent, the authenticated peer protocol using HTTP+JSON even on one host |

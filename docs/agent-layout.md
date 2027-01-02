@@ -11,8 +11,8 @@ For the standard Python AgentLoader in google-adk 2.17.1, use one direct child p
 | agents/operations/ | 13 private operations entry points |
 | agents/lab/ | Four isolated evaluation entry points |
 | [B1 instructions](../agents/operations/b1_identity_analyst/instruction.md) | Role-specific behavior checked into Git |
-| aegis_runtime/ | Guarded factory and planned, workflow builders, callbacks and A2A adapters |
-| contracts/ | Existing private API and MCP contracts |
+| mutex_ai/ | Guarded factory and planned, workflow builders, callbacks and A2A adapters |
+| mutex_ai/contracts/ | Existing private API and MCP contracts |
 | docs/agent-registry.json | One source of truth for tools, delegation and state keys |
 
 ### Planned Python package for B1
@@ -26,13 +26,13 @@ from . import agent
 At trusted service startup use the [guarded factory](agent-safety.md#implemented-boundary). Publish only the fully assembled ADK app, with its plugins attached. Do not export a raw root_agent as a fallback. The example below assumes the deployment supplies authenticated dependencies.
 
 ```python
-from aegis_runtime.factory import create
+from mutex_ai.factory import create
 
 async def build_app(authority, build_role):
     return await create("B1", zone="operations", authority=authority, builder=build_role)
 ```
 
-The factory is responsible for loading Markdown. ADK does not infer the role, tool grants or graph from these files. AEGIS uses Python entry points rather than the alternative native root_agent.yaml format. Select four coordinator graphs, four deterministic specialist implementations and nine LLM roles from the registry and approved graph design. Resolve model aliases from the routing profile. No secrets in the instruction files.
+The factory is responsible for loading Markdown. ADK does not infer the role, tool grants or graph from these files. mutex-ai uses Python entry points rather than the alternative native root_agent.yaml format. Select four coordinator graphs, four deterministic specialist implementations and nine LLM roles from the registry and approved graph design. Resolve model aliases from the routing profile. No secrets in the instruction files.
 
 ### Role directories
 

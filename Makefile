@@ -2,11 +2,11 @@
 RUN := uv run --locked
 PY := $(RUN) python
 COMPOSE ?= docker compose
-SOURCES := aegis_runtime contracts tests scripts
+SOURCES := mutex_ai tests scripts
 
-.PHONY: docs help setup sync hooks smoke check lint format typecheck contracts test integration benchmark dev up migrate seed status down ci
+.PHONY: audit docs help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
 help:
-	@echo 'make setup | dev | docs | check | integration | benchmark | format | migrate | status | down'
+	@echo 'make setup | dev | docs | check | package | audit | integration | benchmark | format | migrate | status | down'
 sync:
 	uv sync --locked
 	uv pip check
@@ -16,7 +16,7 @@ hooks:
 	$(RUN) pre-commit install --install-hooks
 smoke:
 	$(RUN) adk --version
-	$(PY) -m aegis_runtime check
+	$(PY) -m mutex_ai check
 	$(PY) -m unittest discover -s tests -p test_adk_a2a.py -v
 docs:
 	$(PY) scripts/check_docs.py
@@ -31,29 +31,37 @@ format:
 typecheck:
 	$(RUN) mypy
 contracts:
-	$(PY) -m contracts.export
-	git diff --exit-code -- contracts/generated
-	$(PY) -m unittest contracts.test_contracts -v
+	$(PY) -m mutex_ai.contracts.export
+	git diff --exit-code -- mutex_ai/contracts/generated
+	$(PY) -m unittest mutex_ai.contracts.test_contracts -v
 test:
 	$(PY) -m unittest discover -s tests -p '*.py' -v
+package:
+	rm -rf dist
+	uv build
+	$(PY) scripts/check_package.py $(TAG)
+audit:
+	@mkdir -p dist
+	uv export --locked --no-emit-project --quiet --output-file dist/audit-requirements.txt
+	uvx pip-audit@2.10.1 --strict --disable-pip --require-hashes -r dist/audit-requirements.txt
 check: lint typecheck contracts test
 integration:
-	@test -n "$$AEGIS_TEST_ADMIN_DSN" || (echo 'Set AEGIS_TEST_ADMIN_DSN for a disposable PostgreSQL cluster'; exit 1)
-	AEGIS_BENCHMARK=1 $(PY) scripts/integration.py
+	@test -n "$$MUTEX_AI_TEST_ADMIN_DSN" || (echo 'Set MUTEX_AI_TEST_ADMIN_DSN for a disposable PostgreSQL cluster'; exit 1)
+	MUTEX_AI_BENCHMARK=1 $(PY) scripts/integration.py
 benchmark:
-	@test -n "$$AEGIS_TEST_ADMIN_DSN" || (echo 'Set a disposable AEGIS_TEST_ADMIN_DSN'; exit 1)
-	AEGIS_BENCHMARK=1 $(PY) -m unittest discover -s tests -p benchmark_callbacks.py -v
+	@test -n "$$MUTEX_AI_TEST_ADMIN_DSN" || (echo 'Set a disposable MUTEX_AI_TEST_ADMIN_DSN'; exit 1)
+	MUTEX_AI_BENCHMARK=1 $(PY) -m unittest discover -s tests -p benchmark_callbacks.py -v
 dev: setup
 	$(MAKE) up
 	$(MAKE) migrate
 	$(MAKE) seed
 	$(MAKE) status
 up:
-	$(PY) -m aegis_runtime init
+	$(PY) -m mutex_ai init
 	$(COMPOSE) up --detach --wait
 migrate seed status:
-	$(PY) -m aegis_runtime $@ --zone operations
-	$(PY) -m aegis_runtime $@ --zone lab
+	$(PY) -m mutex_ai $@ --zone operations
+	$(PY) -m mutex_ai $@ --zone lab
 down:
 	$(COMPOSE) down
 ci: sync

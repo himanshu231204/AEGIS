@@ -1,4 +1,4 @@
-# AEGIS low-level design · ADK and A2A
+# mutex-ai low-level design · ADK and A2A
 
 [System design](high-level-design.md) · [Agent registry](agent-registry.json) · [Communication contract](a2a.md) · [Operations](operations.md)
 

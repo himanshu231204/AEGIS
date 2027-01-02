@@ -28,11 +28,11 @@ repos:
         name: Check all 17 ADK roles and A2A routes
         entry: uv run --locked python -m unittest discover -s tests -p test_registry_docs.py
         language: system
-        files: ^(docs/|contracts/|agents/|tests/test_registry_docs)
+        files: ^(docs/|mutex_ai/contracts/|agents/|tests/test_registry_docs)
         pass_filenames: false
       - id: private-files
         name: Reject private configuration and key files
         entry: Local credentials must stay out of Git
         language: fail
-        files: '(^|/)(\.env(\..*)?|\.aegis/.*|.*\.(pem|key|p12|password))$'
+        files: '(^|/)(\.env(\..*)?|\.(aegis|mutex-ai)/.*|.*\.(pem|key|p12|password))$'
         exclude: ^\.env\.example$

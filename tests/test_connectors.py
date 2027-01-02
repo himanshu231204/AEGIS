@@ -14,14 +14,14 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from psycopg import sql
 from test_supervisor import WorkerCase
 
-from aegis_runtime.connectors import (
+from mutex_ai.connectors import (
     ConnectorManager,
     IdentityReader,
     Rejected,
     SignedFile,
 )
-from aegis_runtime.policy import PolicyPorts
-from contracts.gateway import Gateway
+from mutex_ai.contracts.gateway import Gateway
+from mutex_ai.policy import PolicyPorts
 
 
 class ConnectorTests(WorkerCase):
@@ -148,7 +148,7 @@ class ConnectorTests(WorkerCase):
                 "jti": str(jti),
                 "scope": "tool:identity.read",
                 "iss": "test",
-                "aud": "aegis:operations:mcp",
+                "aud": "mutex_ai:operations:mcp",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,
@@ -166,16 +166,30 @@ class ConnectorTests(WorkerCase):
                 )
             )
             self.assertFalse(result.isError, result.content)
-            return result.structuredContent["evidenceRefs"]
+            content = result.structuredContent
+            self.assertEqual(
+                [o["evidenceRef"] for o in content["observations"]],
+                content["evidenceRefs"],
+            )
+            return content
 
-        self.assertEqual(read(), [])
+        self.assertEqual(read()["evidenceRefs"], [])
         self.db.execute(
             "INSERT INTO case_evidence(tenant_id,rev,evidence_id) SELECT tenant_id,%s,id FROM evidence",
             (self.rev,),
         )
-        self.assertEqual(read(), refs)
+        self.assertEqual(
+            read()["observations"],
+            [
+                {
+                    "evidenceRef": refs[0],
+                    "kind": "signin.invalid_password",
+                    "observedAt": self.stamp(0),
+                }
+            ],
+        )
         self.db.execute("UPDATE evidence SET retain_until=now()")
-        self.assertEqual(read(), [])
+        self.assertEqual(read()["observations"], [])
 
     def test_heartbeat_without_events_and_disconnect(self):
         self.write(events=[])

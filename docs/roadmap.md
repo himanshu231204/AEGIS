@@ -1,8 +1,8 @@
 # Implementation roadmap
 
-Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/AEGIS/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
+Track the [Google ADK runtime implementation in issue #1](https://github.com/himanshu231204/mutex-ai/issues/1). The first integration milestone runs C0 → B0 → B1 over A2A with PostgreSQL session persistence. Offline test evidence and live read-only connector qualification are separate acceptance gates.
 
-See the [contributor backlog](contributor-backlog.md) for 100 linked tasks across 10 [GitHub milestones](https://github.com/himanshu231204/AEGIS/milestones), including prerequisites and starter issues.
+See the [contributor backlog](contributor-backlog.md) for 100 linked tasks across 10 [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones), including prerequisites and starter issues.
 
 ## Phase 0 · Repository engineering
 
@@ -23,7 +23,7 @@ The [development foundation](development.md) includes a locked Python 3.12 works
 | --- | --- |
 | M01–M05 | Guarded ADK roles, authenticated A2A, persistent sessions and the first reproducible read-only investigation |
 | M06–M09 | Authorized source qualification, independent verification, isolated lab evaluation and reviewed decision quality |
-| M10 | [Release gates](production-readiness.md), measured [recovery](disaster-recovery.md), reviewed [objectives](slo-sla.md) and a revision-specific [qualification report](https://github.com/himanshu231204/AEGIS/issues/109) |
+| M10 | [Release gates](production-readiness.md), measured [recovery](disaster-recovery.md), reviewed [objectives](slo-sla.md) and a revision-specific [qualification report](https://github.com/himanshu231204/mutex-ai/issues/109) |
 
 The documentation standard does not close runtime or release issues. Complete the [deployment decisions](decisions.md#unresolved-before-deployment) before live use.
 
@@ -44,6 +44,8 @@ Stage 1 has a [read-only connector and coverage manager](connector-manager.md). 
 The [execution supervisor](supervisor.md) has local PostgreSQL coverage for all roles. The [remote cancellation and effect tests](distributed-execution.md) cover local HTTPS, stale credentials and crash recovery. Worker takeover passed across a VM and its host. Verify independent physical hosts, live identity binding, downstream providers and representative throughput before deployment. See the [callback benchmark](callback-benchmark.md).
 
 Run the [plugin probe and safety acceptance checks](agent-safety.md#example-and-release-checks) before granting access to a live source.
+
+The experimental [case service](case-service.md) opens cases, creates revisions and admits C0. The end-to-end demo still needs the C0, B0 and B1 agents, private task dispatch and a host that runs the service.
 
 Implement the [four approved ADK graphs](graph-workflows.md) in the runtime factory. Verify C0 → B0 → B1 first, then parallel branches, Purple review phases and separate lab execution.
 

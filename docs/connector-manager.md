@@ -1,6 +1,6 @@
 # Read-only connector manager
 
-[Implementation](../aegis_runtime/connectors.py) · [Integration tests](../tests/test_connectors.py) · [Coverage milestone](roadmap.md)
+[Implementation](../mutex_ai/connectors.py) · [Integration tests](../tests/test_connectors.py) · [Coverage milestone](roadmap.md)
 
 Stage 1 accepts signed sign-in batches from a local export mounted read-only. An existing identity service or approved exporter produces the file. No live provider account is configured. This deterministic service runs outside the 17-agent roster. Google ADK and A2A remain mandatory for the subsequent C0 → B0 → B1 investigation.
 
@@ -20,8 +20,8 @@ Both enrollment and collection also require membership and role reads. Assign ac
 
 ```python
 from pathlib import Path
-from aegis_runtime.connectors import ConnectorManager, SignedFile, IdentityReader
-from aegis_runtime.policy import PolicyPorts
+from mutex_ai.connectors import ConnectorManager, SignedFile, IdentityReader
+from mutex_ai.policy import PolicyPorts
 
 operator = ConnectorManager(policy, operator_id)
 asset, source = operator.enroll("login-api", owner_id, "high", "idp-login", interval=60)
@@ -37,7 +37,7 @@ reader = IdentityReader(authority, source, window_start, window_end)
 ports = PolicyPorts(authority, reader)
 ```
 
-Use this port only for the identity.read operation behind the [authenticated gateway](api.md). The collector never grants evidence access. The case service records case_evidence links and includes the asset UUID and approved evidence references in the task and parent grants. The reader intersects current revision membership, asset, source, grant resources, retention and the trusted half-open UTC time window. B1 receives the newest requested references with freshness and heartbeat time. This first adapter supports a single page, up to 100 records, with a null cursor. Narrow the window for larger investigations.
+Use this port only for the identity.read operation behind the [authenticated gateway](api.md). The collector never grants evidence access. The case service records case_evidence links and includes the asset UUID and approved evidence references in the task and parent grants. The reader intersects the task's pinned revision membership, asset, source, grant resources, retention and the trusted half-open UTC time window. B1 receives the newest requested references with freshness and heartbeat time. Each reference has an observation with its normalized kind and observed time. Kinds are signin.success, signin.failure and signin.invalid_password. Usernames and provider text are never stored or returned. This first adapter supports a single page, up to 100 records, with a null cursor. Narrow the window for larger investigations.
 
 ## Export format and processing
 

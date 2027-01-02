@@ -1,6 +1,7 @@
 .git
 .env*
 .aegis
+.mutex-ai
 .venv*
 __pycache__
 *.pem

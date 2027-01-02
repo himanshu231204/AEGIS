@@ -1,9 +1,9 @@
--- Disposable seeded tenant only. SET aegis.tenant_id before running.
+-- Disposable seeded tenant only. SET mutex_ai.tenant_id before running.
 BEGIN;
-SET LOCAL search_path=aegis,pg_catalog;
+SET LOCAL search_path=mutex_ai,pg_catalog;
 DO $$
 DECLARE
-  tid uuid := current_setting('aegis.tenant_id')::uuid;
+  tid uuid := current_setting('mutex_ai.tenant_id')::uuid;
   actor uuid; root_id uuid; rev_id uuid; scope_id uuid; task_id uuid; sess uuid;
   child_id uuid; key_name text; other uuid := gen_random_uuid();
   asset_id uuid; policy_id uuid; proposal_id uuid; reviewer_id uuid; approval_id uuid;
@@ -33,14 +33,14 @@ BEGIN
     INSERT INTO memory(tenant_id,session,key,value_ref,expires_at) VALUES(tid,sess,'forbidden','bad',now());
     RAISE EXCEPTION 'unknown key accepted';
   EXCEPTION WHEN check_violation THEN NULL; END;
-  PERFORM set_config('aegis.tenant_id',other::text,true);
+  PERFORM set_config('mutex_ai.tenant_id',other::text,true);
   INSERT INTO tenants(id,name) VALUES(other,'other');
   BEGIN
     INSERT INTO work(tenant_id,reference,owner,state) VALUES(other,'cross-tenant',actor,'open');
     RAISE EXCEPTION 'cross-tenant owner accepted';
   EXCEPTION WHEN foreign_key_violation THEN NULL; END;
-  PERFORM set_config('aegis.tenant_id',tid::text,true);
-  IF to_regclass('aegis.proposals') IS NOT NULL THEN
+  PERFORM set_config('mutex_ai.tenant_id',tid::text,true);
+  IF to_regclass('mutex_ai.proposals') IS NOT NULL THEN
     INSERT INTO principals(tenant_id,subject,kind) VALUES(tid,'reviewer','human') RETURNING id INTO reviewer_id;
     INSERT INTO assets(tenant_id,external_key,owner,criticality) VALUES(tid,'example',actor,'low') RETURNING id INTO asset_id;
     INSERT INTO policies(tenant_id,name,version,document_ref) VALUES(tid,'policy',1,'policy-ref') RETURNING id INTO policy_id;

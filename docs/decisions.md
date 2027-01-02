@@ -54,7 +54,7 @@ Use [LiteLLM](model-routing.md) for ADK chat models. Separate provider selection
 
 ## 2027-01-02 · D17 · Google ADK across the agent lifecycle
 
-Google ADK for Python is the framework for all 17 roles. Use its workflows, Runner, tools, callbacks, session and memory interfaces, A2A integration and evaluation facilities by default. Document a concrete gap before introducing a custom extension. Use DatabaseSessionService with PostgreSQL as the baseline for [issue #1](https://github.com/himanshu231204/AEGIS/issues/1). This supersedes the earlier custom session adapter plan. Retain independent policy checks, AEGIS case records, LiteLLM routing and separate lab credentials.
+Google ADK for Python is the framework for all 17 roles. Use its workflows, Runner, tools, callbacks, session and memory interfaces, A2A integration and evaluation facilities by default. Document a concrete gap before introducing a custom extension. Use DatabaseSessionService with PostgreSQL as the baseline for [issue #1](https://github.com/himanshu231204/mutex-ai/issues/1). This supersedes the earlier custom session adapter plan. Retain independent policy checks, mutex-ai case records, LiteLLM routing and separate lab credentials.
 
 ## 2027-01-02 · D18 · Proposed context and memory boundaries
 
@@ -93,6 +93,54 @@ Use two local PostgreSQL clusters to exercise isolation. Record SQL checksums tr
 ## 2027-01-02 · D26 · Documentation and qualification
 
 Keep the [handbook](README.md) next to the code and validate tracked local references and setting names offline. An external documentation service would introduce credentials and network dependencies into contributor checks. Review external references and operational claims manually. [Release evidence](production-readiness.md) stays separate from the documentation check. A passing check cannot approve deployment.
+
+## 2027-01-02 · D27 · Typed observations in read results
+
+Every domain read tool returns observations with an evidence reference, normalized kind and time. References alone could not tell B1 whether a sign-in failed. Returning provider text would expose credentials and injected instructions to the model. Consumers of [the MCP contract](api.md) must add this required field.
+
+## 2027-01-02 · D28 · Recoverable tool denials
+
+A denied model tool call returns a [fixed result](agent-safety.md#denied-tool-calls), and the third ends the run. Ending on the first mistake discarded valid investigations. Unlimited retries would allow probing. Lost authority, audit failure and credential content still end the run. This refines D21. References in a proposed call are checked at tool.request and the gateway, no longer at model.result. Tool and response schemas in a model request are also excluded. Their field names were read as references, so the policy service refused every request that offered a read tool.
+
+## 2027-01-02 · D29 · Slots reserved for delegated work
+
+Each claim [leaves room for its delegation chain](supervisor.md#slots-reserved-for-children). Releasing a waiting parent's slot would need durable suspend and resume, which does not exist. Reservation lowers the maximum number of concurrent roots. The default run budget is now three, so each allowed attempt can run.
+
+## 2027-01-02 · D30 · Work pinned to its revision
+
+Started work [finishes on its revision](policy.md#budget-and-revocation-semantics) after a newer one is committed. Canceling it on every change could prevent an investigation from finishing. The trade-off is that running work may use older evidence for up to its remaining deadline. Superseded work cannot publish, and its proposals cannot be authorized. Urgent changes need an explicit policy.stop.
+
+## 2027-01-02 · D31 · Case service
+
+A deterministic [case service](case-service.md) owns correlation, revisions, C0 admission and closure. It batches evidence while an investigation runs. D32 records its implementation.
+
+## 2027-01-02 · D32 · Case service implementation
+
+The [case service](case-service.md) is a library over the policy and supervisor transactions, not a new process or dependency. Correlation reads events by arrival number, because scanning by time grew with history and exceeded the statement limit during a flood. Admission is one transaction, so the partial state that the design expected to reconcile cannot occur. A case covers one asset and rule. Automatic revisions are limited, and every outcome goes to a person. The trade-off is that correlation shares the tenant lock with safety checks.
+
+## 2027-01-02 · D33 · Renamed from AEGIS to mutex-ai
+
+The name `aegis` is already used on PyPI. The project, repository and distribution are now `mutex-ai`, and the Python package is `mutex_ai` instead of `aegis_runtime`. There is no compatibility package because nothing has been released. Update imports and commands to `mutex_ai`.
+
+These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, `aegis.tenant_id`, `AEGIS_*` settings, the `.aegis` directory, `aegis.v1` and the role skill IDs, token audiences and telemetry names. Applied migrations are checksummed, and the rest are shared with deployed settings or peers. Renaming them was rejected for this change because it needs a data migration and a coordinated contract version. Affected documents: [configuration](configuration-reference.md), [database](database.md) and [A2A](a2a.md).
+
+## 2027-01-02 · D34 · Installable package and trusted publishing
+
+The distribution ships one top-level package, `mutex_ai`. The contracts moved to `mutex_ai.contracts` because a top-level `contracts` package could collide with other distributions. The registry, model routes, role instructions, migrations and seeds stay in their reviewed locations and are copied into the wheel as `mutex_ai/_data`. An installed copy reads `.env` and `.mutex-ai` from the working directory, never from site-packages.
+
+Moving the data files into the package was rejected because it would change every handbook link for no runtime benefit. Stored PyPI tokens were rejected in favor of trusted publishing. Exact dependency pins are kept, so the package needs its own environment. Affected documents: [release process](release-process.md) and [API contracts](api.md).
+
+## 2027-01-02 · D35 · Local Compose project and databases renamed
+
+The local Compose project is now `mutex-ai-dev` instead of `aegis-dev`. Its databases are `mutex_ai_operations` and `mutex_ai_lab`, owned by `mutex_ai_owner`. This supersedes the part of D33 that kept the old names. The `aegis` schema inside each database is unchanged. Compose prefixes containers, networks and volumes with the project name, so the next `make dev` creates new, empty databases. They hold only synthetic tenants. The old volumes are kept until a developer removes them. See [development](development.md).
+
+## 2027-01-02 · D36 · Old name removed everywhere
+
+The owner asked for the old name to be removed everywhere. The schemas are now `mutex_ai` and `mutex_ai_meta`, settings use `MUTEX_AI_` and the local directory is `.mutex-ai`. The tenant setting, contract and skill IDs, token audiences and telemetry names use `mutex_ai`. This supersedes the rest of D33.
+
+The existing migrations were edited in place. This is a one-time exception to the append-only rule, accepted because nothing has been released or deployed. A forward migration was rejected because it would keep the old name in the migration history. Append-only applies again from here.
+
+The trade-off is that migration checksums change. A database created before this change has no upgrade path and must be recreated. Local databases already start empty under D35. A signed connector export or token issued with the old IDs must be reissued. Affected documents: [configuration](configuration-reference.md), [database](database.md), [development](development.md) and [A2A](a2a.md).
 
 ## Unresolved before deployment
 

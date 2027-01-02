@@ -1,4 +1,4 @@
-"""PostgreSQL worker coordination for trusted AEGIS services."""
+"""PostgreSQL worker coordination for trusted mutex-ai services."""
 
 import asyncio
 import logging
@@ -6,8 +6,7 @@ import re
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from contracts.models import AGENTS
-
+from .contracts.models import AGENTS
 from .policy import Policy, live, one, permitted, record, task_row
 
 LOG = logging.getLogger(__name__)
@@ -19,6 +18,13 @@ def opaque(value):
     ):
         raise ValueError("expected opaque reference")
     return value
+
+
+def depth(role, counts=lambda code: True):
+    """Slots that must stay free for descendants while this role waits on them."""
+    return max(
+        (counts(k) + depth(k, counts) for k in AGENTS[role]["delegates"]), default=0
+    )
 
 
 @dataclass(frozen=True)
@@ -79,22 +85,27 @@ class Supervisor:
             raise ValueError("priority")
         task = UUID(str(task))
         with self.policy.tx() as c:
-            self._require(c, "scheduler.submit")
-            self._limits(c)
-            t = task_row(c, self.tid, task)
-            if not self._grant(c, t):
-                return False
-            row = one(
-                c,
-                """INSERT INTO execution_queue(tenant_id,task,priority)
-                VALUES(%s,%s,%s) ON CONFLICT DO NOTHING RETURNING task""",
-                self.tid,
-                task,
-                priority,
-            )
-            if row:
-                self._log(c, task, "enqueued")
-            return bool(row)
+            return self._enqueue(c, task, priority)
+
+    def _enqueue(self, c, task, priority):
+        self._require(c, "scheduler.submit")
+        limits = self._limits(c)
+        t = task_row(c, self.tid, task)
+        if not self._grant(c, t):
+            return False
+        if limits["tenant_slots"] <= depth(t["code"]):
+            raise ValueError("tenant_slots cannot hold the delegation chain")
+        row = one(
+            c,
+            """INSERT INTO execution_queue(tenant_id,task,priority)
+            VALUES(%s,%s,%s) ON CONFLICT DO NOTHING RETURNING task""",
+            self.tid,
+            task,
+            priority,
+        )
+        if row:
+            self._log(c, task, "enqueued")
+        return bool(row)
 
     def _end(self, c, task, state, reason, result=None):
         c.execute(
@@ -182,6 +193,7 @@ class Supervisor:
                 self._require(c, "worker:" + k)
             limits = self._limits(c)
             self._sweep(c, limits)
+            held = {k for k in AGENTS if permitted(c, self.actor, "worker:" + k)}
             c.execute(
                 """WITH active AS MATERIALIZED (
                 SELECT q.worker,t.receiver,t.parent FROM execution_queue q
@@ -190,16 +202,20 @@ class Supervisor:
               SELECT q.task FROM execution_queue q
               JOIN tasks t ON (q.tenant_id,q.task)=(t.tenant_id,t.id)
               JOIN agents a ON (a.tenant_id,a.id)=(t.tenant_id,t.receiver)
-              WHERE q.tenant_id=%s AND q.state='pending' AND a.code=ANY(%s)
-                AND (SELECT count(*) FROM active)<%s
-                AND (SELECT count(*) FROM active WHERE worker=%s)<%s
+              JOIN unnest(%s::text[],%s::int[],%s::int[])
+                AS r(code,tenant_reserve,worker_reserve) ON r.code=a.code
+              WHERE q.tenant_id=%s AND q.state='pending'
+                AND (SELECT count(*) FROM active)+r.tenant_reserve<%s
+                AND (SELECT count(*) FROM active WHERE worker=%s)+r.worker_reserve<%s
                 AND (SELECT count(*) FROM active WHERE receiver=t.receiver)<%s
                 AND (t.parent IS NULL OR (SELECT count(*) FROM active WHERE parent=t.parent)<%s)
               ORDER BY q.priority DESC,q.enqueued_at,q.task LIMIT 16 FOR UPDATE OF q""",
                 (
                     self.tid,
-                    self.tid,
                     roles,
+                    [depth(k) for k in roles],
+                    [depth(k, held.__contains__) for k in roles],
+                    self.tid,
                     limits["tenant_slots"],
                     self.actor,
                     limits["worker_slots"],

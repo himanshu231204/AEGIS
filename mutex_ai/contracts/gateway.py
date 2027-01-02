@@ -85,7 +85,7 @@ class Gateway:
                 self.key,
                 algorithms=["RS256"],
                 issuer=self.issuer,
-                audience="aegis:" + self.zone + ":" + service,
+                audience="mutex_ai:" + self.zone + ":" + service,
                 options={
                     "require": ["exp", "iat", "nbf", "iss", "aud"],
                     "strict_aud": True,
@@ -216,7 +216,7 @@ bearer_dependency = Depends(bearer)
 
 def create_app(gateway: Gateway):
     app = FastAPI(
-        title="AEGIS private " + gateway.zone,
+        title="mutex-ai private " + gateway.zone,
         version="1.0.0",
         docs_url=None,
         redoc_url=None,

@@ -7,9 +7,8 @@ from uuid import uuid4
 
 from psycopg.types.json import Jsonb
 
-from contracts.gateway import Failure
-from contracts.tools import TOOLS
-
+from .contracts.gateway import Failure
+from .contracts.tools import TOOLS
 from .policy import one
 from .supervisor import Lease, opaque
 
@@ -26,7 +25,7 @@ def checkpoint(c, lease, key, data):
     """Use a pre-authorized checkpoint reference as the durable operation key."""
     c.execute(
         """INSERT INTO artifacts(tenant_id,task,artifact_key,kind,object_ref,digest)
-        VALUES(current_setting('aegis.tenant_id')::uuid,%s,%s,'checkpoint',%s,%s)""",
+        VALUES(current_setting('mutex_ai.tenant_id')::uuid,%s,%s,'checkpoint',%s,%s)""",
         (lease.task, key, key, digest(data)),
     )
     return {"checkpointRef": key}
@@ -172,7 +171,7 @@ def publish_prepared(name, task, expected, output):
         if name == "fixture.redact":
             c.execute(
                 """INSERT INTO artifacts(tenant_id,task,artifact_key,kind,object_ref,digest)
-                VALUES(current_setting('aegis.tenant_id')::uuid,%s,%s,'synthetic',%s,%s)""",
+                VALUES(current_setting('mutex_ai.tenant_id')::uuid,%s,%s,'synthetic',%s,%s)""",
                 (task, key, result["syntheticRef"], fingerprint),
             )
         elif name == "fixture.stage":

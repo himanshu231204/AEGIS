@@ -1,4 +1,4 @@
-# AEGIS development guide
+# mutex-ai development guide
 
 Use a trusted Git checkout, Python 3.12, uv (tested with 0.13.15), GNU Make and OpenSSL. Docker Compose v2 with `up --wait` is needed for local database services. Commands target Linux, macOS and WSL. Use a POSIX environment for the signed-file connector.
 
@@ -23,22 +23,24 @@ make status
 make down
 ```
 
-`make dev` includes setup, generates separate random password files under ignored .aegis, starts two databases, waits for readiness, migrates and seeds synthetic tenants. Each PostgreSQL 17 service uses its own network, volume and password. The development owner account has administrative privileges. Never supply these credentials to application agents.
+`make dev` includes setup, generates separate random password files under ignored .mutex-ai, starts two databases, waits for readiness, migrates and seeds synthetic tenants. Each PostgreSQL 17 service uses its own network, volume and password. The development owner account has administrative privileges. Never supply these credentials to application agents.
 
 | Zone | Loopback port | Database | Seeded roles |
 | --- | ---: | --- | ---: |
-| operations | 55431 | aegis_operations | 13 |
-| lab | 55432 | aegis_lab | 4 |
+| operations | 55431 | mutex_ai_operations | 13 |
+| lab | 55432 | mutex_ai_lab | 4 |
 
-Use `make up`, `make migrate`, `make seed` and `make status` for separate steps. For one zone use `uv run --locked python -m aegis_runtime status --zone lab`. Status returns a failure for pending or inconsistent migrations. Keep the two password files while their volumes exist. Stopping with `make down` preserves data. To recover a stopped environment, rerun `make dev`. If authentication fails after a password file was lost, restore the original local secret or restore the corresponding database backup into a new environment.
+If you ran the databases before the project was renamed, run `docker compose -p aegis-dev down` first. The old containers use the same ports. The old volumes are kept but no longer used. If you already ran them as `mutex-ai-dev` before the schemas were renamed in [D36](decisions.md), run `docker compose down --volumes` once to delete those synthetic databases, then run `make dev`.
 
-The [migration runner](../aegis_runtime/migrations.py) takes a transaction advisory lock, verifies zone and history, strips each reviewed outer SQL transaction wrapper and commits the schema and ledger atomically. Existing unmanaged databases are rejected. Take a backup before changes and restore it to a separate fresh cluster if rollback is necessary. Never rewrite a shipped migration. Append a new numbered SQL file and update the plan and tests. Tenant seeding is a separate idempotent development step.
+Use `make up`, `make migrate`, `make seed` and `make status` for separate steps. For one zone use `uv run --locked python -m mutex_ai status --zone lab`. Status returns a failure for pending or inconsistent migrations. Keep the two password files while their volumes exist. Stopping with `make down` preserves data. To recover a stopped environment, rerun `make dev`. If authentication fails after a password file was lost, restore the original local secret or restore the corresponding database backup into a new environment.
+
+The [migration runner](../mutex_ai/migrations.py) takes a transaction advisory lock, verifies zone and history, strips each reviewed outer SQL transaction wrapper and commits the schema and ledger atomically. Existing unmanaged databases are rejected. Take a backup before changes and restore it to a separate fresh cluster if rollback is necessary. Never rewrite a shipped migration. Append a new numbered SQL file and update the plan and tests. Tenant seeding is a separate idempotent development step.
 
 ## Profiles and telemetry
 
-The default offline profile accepts no DSN, issuer, audience or peers. Optionally copy .env.example to .env and validate it with `uv run --locked python -m aegis_runtime check`. Environment values take precedence. The database commands construct development settings for the explicitly selected zone using local password files. The check command never connects to a database.
+The default offline profile accepts no DSN, issuer, audience or peers. Optionally copy .env.example to .env and validate it with `uv run --locked python -m mutex_ai check`. Environment values take precedence. The database commands construct development settings for the explicitly selected zone using local password files. The check command never connects to a database.
 
-[Pydantic settings](../aegis_runtime/config.py) define timeout, tool and model ceilings, log level, deployment zone and offline model mode. Development uses the issuer https://operations.localhost or https://lab.localhost and the matching aegis:ZONE:agent audience. AEGIS_CARDS accepts a JSON mapping from role ID to HTTPS card URL and SHA-256 digest. The allowed path is /ROLE/.well-known/agent-card.json on the zone's localhost name. Empty pins deny peer lookup. These are bootstrap settings. A live transport must independently verify fetched card contents, TLS identity, grants and the remaining budget.
+[Pydantic settings](../mutex_ai/config.py) define timeout, tool and model ceilings, log level, deployment zone and offline model mode. Development uses the issuer https://operations.localhost or https://lab.localhost and the matching mutex_ai:ZONE:agent audience. MUTEX_AI_CARDS accepts a JSON mapping from role ID to HTTPS card URL and SHA-256 digest. The allowed path is /ROLE/.well-known/agent-card.json on the zone's localhost name. Empty pins deny peer lookup. These are bootstrap settings. A live transport must independently verify fetched card contents, TLS identity, grants and the remaining budget.
 
 The CLI emits JSON events with zone, operation, outcome, trace ID and span ID to stderr. The process-local OpenTelemetry provider has no default exporter. Tests inject an in-memory exporter and verify that exception text is absent. Never log raw arguments, evidence, credentials or untrusted messages.
 
@@ -62,6 +64,6 @@ Use simple heading text for anchors. This is a repository-specific check, not a 
 | `make ci` | Locked sync, checks, contracts, smoke, full integration and pre-commit |
 | `make benchmark` | Explicit policy benchmark |
 
-Database tests create temporary databases and roles. Supply AEGIS_TEST_ADMIN_DSN only for an isolated disposable cluster with the privileges required by the SQL tests. Use neither live databases nor development volumes for this purpose. Without that variable local discovery skips integration checks. The [CI workflow](../.github/workflows/ci.yml) creates a separate disposable cluster on loopback port 55433. It uses a read-only GitHub token and no provider secrets.
+Database tests create temporary databases and roles. Supply MUTEX_AI_TEST_ADMIN_DSN only for an isolated disposable cluster with the privileges required by the SQL tests. Use neither live databases nor development volumes for this purpose. Without that variable local discovery skips integration checks. The [CI workflow](../.github/workflows/ci.yml) creates a separate disposable cluster on loopback port 55433. It uses a read-only GitHub token and no provider secrets.
 
-Use `uv run --locked python -m contracts.export` after deliberate contract changes. Review the generated diff. For failed lock checks compare pyproject.toml and the direct requirements files, run `uv lock` and review the resulting pins. For occupied ports stop the conflicting local service or use another development machine. Keep production and lab isolated.
+Use `uv run --locked python -m mutex_ai.contracts.export` after deliberate contract changes. Review the generated diff. For failed lock checks compare pyproject.toml and the direct requirements files, run `uv lock` and review the resulting pins. For occupied ports stop the conflicting local service or use another development machine. Keep production and lab isolated.

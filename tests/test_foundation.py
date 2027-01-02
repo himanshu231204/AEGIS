@@ -13,11 +13,12 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from pydantic import ValidationError
 
-from aegis_runtime.config import ROOT, Settings
-from aegis_runtime.migrations import SQL, migrate, seed
-from aegis_runtime.telemetry import Telemetry
+from mutex_ai.config import Settings
+from mutex_ai.migrations import SQL, migrate, seed
+from mutex_ai.paths import WORK
+from mutex_ai.telemetry import Telemetry
 
-DSN = os.getenv("AEGIS_TEST_ADMIN_DSN")
+DSN = os.getenv("MUTEX_AI_TEST_ADMIN_DSN")
 
 
 class Foundation(unittest.TestCase):
@@ -27,7 +28,7 @@ class Foundation(unittest.TestCase):
         self.addCleanup(env.stop)
 
     def test_offline(self):
-        settings = Settings(_env_file=ROOT / ".env.example")
+        settings = Settings(_env_file=WORK / ".env.example")
         self.assertEqual(settings.profile, "offline")
         with self.assertRaises(PermissionError):
             settings.require_card("B1")
@@ -46,8 +47,8 @@ class Foundation(unittest.TestCase):
         config = {
             "profile": "development",
             "issuer": "https://operations.localhost",
-            "audience": "aegis:operations:agent",
-            "database_dsn": "host=127.0.0.1 port=55431 dbname=aegis_operations user=owner password=canary",
+            "audience": "mutex_ai:operations:agent",
+            "database_dsn": "host=127.0.0.1 port=55431 dbname=mutex_ai_operations user=owner password=canary",
             "cards": {
                 "B1": {
                     "url": "https://operations.localhost/B1/.well-known/agent-card.json",
@@ -61,7 +62,7 @@ class Foundation(unittest.TestCase):
         for override in (
             {"zone": "lab"},
             {"issuer": "https://lab.localhost"},
-            {"audience": "aegis:lab:agent"},
+            {"audience": "mutex_ai:lab:agent"},
             {"database_dsn": config["database_dsn"].replace("55431", "55432")},
             {"cards": {"R1": config["cards"]["B1"]}},
             {"cards": {"B1": {"url": "http://bad", "digest": "abc"}}},
@@ -101,18 +102,19 @@ class MigrationTests(unittest.TestCase):
 
     def exercise(self, zone):
         db = self.db
-        self.assertEqual(len(migrate(db, zone, check=True)), 5)
-        self.assertEqual(len(migrate(db, zone)), 5)
+        steps = 6 if zone == "operations" else 5
+        self.assertEqual(len(migrate(db, zone, check=True)), steps)
+        self.assertEqual(len(migrate(db, zone)), steps)
         self.assertEqual(migrate(db, zone), [])
         tid = seed(db, zone)
         self.assertEqual(tid, seed(db, zone))
-        db.execute("SELECT set_config('aegis.tenant_id',%s,false)", (str(tid),))
+        db.execute("SELECT set_config('mutex_ai.tenant_id',%s,false)", (str(tid),))
         for script in ("test_integrity.sql", "test_rls.sql"):
             db.execute((SQL / script).read_text())
         with self.assertRaises(ValueError):
             migrate(db, "operations" if zone == "lab" else "lab")
         db.execute(
-            "UPDATE aegis_meta.history SET digest='different' WHERE name='001_common'"
+            "UPDATE mutex_ai_meta.history SET digest='different' WHERE name='001_common'"
         )
         with self.assertRaises(ValueError):
             migrate(db, zone)
@@ -126,8 +128,10 @@ class MigrationTests(unittest.TestCase):
     def test_rollback(self):
         with (
             patch(
-                "aegis_runtime.migrations.plan",
-                return_value=[("broken", "digest", "CREATE SCHEMA aegis; SELECT 1/0")],
+                "mutex_ai.migrations.plan",
+                return_value=[
+                    ("broken", "digest", "CREATE SCHEMA mutex_ai; SELECT 1/0")
+                ],
             ),
             self.assertRaises(psycopg.errors.DivisionByZero),
         ):
