@@ -1,0 +1,36 @@
+# Fails a pull request that adds no changelog entry naming its author.
+# See changelog.d/README.md.
+name: changelog
+on:
+  pull_request:
+    # edited: run again when the base branch changes.
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: changelog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changelog:
+    # Bots cannot write entries, and release pull requests remove them.
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      !(startsWith(github.head_ref, 'release/') &&
+        github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Require an entry that names the pull request author
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        # HEAD is the pull request merged into its base, so HEAD^1 is the base.
+        run: python3 scripts/check_changelog.py --base HEAD^1 --author "$AUTHOR"

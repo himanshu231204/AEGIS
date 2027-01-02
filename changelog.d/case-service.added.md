@@ -1,0 +1,1 @@
+Added an experimental case service. It opens cases from sign-in events, creates revisions, admits C0 and supports review, closure and reopening. Operations databases need migration 006. (@himanshu231204)

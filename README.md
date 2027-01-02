@@ -114,6 +114,7 @@ Use `make down` to stop services while preserving local volumes.
 | `make docs` | Validate local documentation links, headings and configuration names |
 | `make package` | Build the wheel and test it in a clean environment |
 | `make site` | Preview the project website on port 4173 |
+| `make changelog` | Preview the notes for the next release |
 | `make audit` | Check locked dependencies for known vulnerabilities |
 | `make check` | Run lint, type checks, contracts and tests |
 | `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
