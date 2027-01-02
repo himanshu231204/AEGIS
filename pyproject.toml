@@ -1,12 +1,25 @@
 [project]
 name = "mutex-ai"
 version = "0.1.0a1"
-description = "Google ADK and A2A runtime for scoped security investigations"
+description = "Python framework for AI security agents that investigate incidents and review fixes, with guardrails, access control and audit logs"
 readme = "mutex_ai/README.md"
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-keywords = ["security", "agents", "adk", "a2a", "mcp"]
+keywords = [
+  "ai-agents",
+  "cybersecurity",
+  "ai-security",
+  "agentic-ai",
+  "multi-agent-systems",
+  "llm-security",
+  "guardrails",
+  "incident-response",
+  "security-automation",
+  "google-adk",
+  "a2a",
+  "mcp",
+]
 classifiers = [
   "Development Status :: 2 - Pre-Alpha",
   "Intended Audience :: Developers",
