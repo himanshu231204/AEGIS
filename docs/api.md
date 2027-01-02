@@ -63,7 +63,7 @@ B0 initiates the request. Its A2A receiver uses a short-lived token issued for t
 
 ```json
 {
-  "schema":"aegis.v1","skill":"aegis.b1.v1","kind":"slice",
+  "schema":"mutex_ai.v1","skill":"mutex_ai.b1.v1","kind":"slice",
   "jobId":"job-42","scopeRef":"scope-42","revision":7,
   "deadline":"2027-01-01T12:01:00Z",
   "payload":{"assetRef":"asset-9","evidenceRefs":["ev-8"],
@@ -73,7 +73,7 @@ B0 initiates the request. Its A2A receiver uses a short-lived token issued for t
 
 ```json
 {
-  "schema":"aegis.v1","skill":"aegis.b1.v1","kind":"observation",
+  "schema":"mutex_ai.v1","skill":"mutex_ai.b1.v1","kind":"observation",
   "jobId":"job-42","scopeRef":"scope-42","revision":7,
   "payload":{"evidenceRefs":["ev-8"],"observations":["Sign-in failures increased"],
     "alternatives":["Client retries"],"gaps":["Session outcomes unavailable"]}
@@ -85,8 +85,8 @@ B0 initiates the request. Its A2A receiver uses a short-lived token issued for t
 Construct one [Gateway](../mutex_ai/contracts/gateway.py) per deployment with the trusted issuer, configured RSA public key and service ports. Supply it to create_app. The issuer must map each authenticated workload to its allowed subject. Never trust a role name in model text.
 
 - The adapter verifies RS256 signatures, issuer, single audience, exp, iat and nbf. Maximum lifetime is 300 seconds. Require jti, sub, tenant, zone, scopeRef, revision, jobId and a space-delimited scope. Use distinct keys and issuers per zone.
-- Agent audience is `aegis:<zone>:agent`. Subject is the authenticated initiating service or parent ID. Scope is `invoke:<receiver>`. The receiving service checks the registry edge and job binding.
-- Tool audience is `aegis:<zone>:mcp`. Subject is the executing agent ID. Scope contains `tools:list` for discovery and `tool:<name>` for each approved call. Exchange credentials at each hop. Never pass a token to a model or downstream provider.
+- Agent audience is `mutex_ai:<zone>:agent`. Subject is the authenticated initiating service or parent ID. Scope is `invoke:<receiver>`. The receiving service checks the registry edge and job binding.
+- Tool audience is `mutex_ai:<zone>:mcp`. Subject is the executing agent ID. Scope contains `tools:list` for discovery and `tool:<name>` for each approved call. Exchange credentials at each hop. Never pass a token to a model or downstream provider.
 - The deployed edge must enforce mTLS, certificate binding, ingress size limits before parsing, allowed origins, key rotation and token revocation. Resolve the registered subject from the verified identity. No direct public ingress. These deployment controls are not implemented here.
 - Ports.allow must bind the grant to the live tenant, task receiver or caller, zone, resources, time range, policy and budgets. Enforce per-reference authorization including cursors and returned object references. Validate the output on the second call marked validatedOutput. Deny missing policy. This check must be side-effect free.
 - Ports.execute resolves credentials outside model context. Use transaction-local tenant context and narrowly scoped database roles. Authorize each operation again at its executor. Record decisions and redacted references. Reconcile the same logical job before retrying. Keep tool-call IDs in trusted request context for repeated tool calls within a job. Reject conflicting reuse. No executor for production changes is exposed here.

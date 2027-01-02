@@ -2,7 +2,7 @@
 
 ## Local development
 
-`make up` initializes separate password files under ignored `.aegis/`. The initializer creates new files with mode 0600. Keep the directory private. Existing volumes still require their original passwords. Never print a DSN, share these files, upload a database dump or put test administrator access in .env. See the [configuration reference](configuration-reference.md).
+`make up` initializes separate password files under ignored `.mutex-ai/`. The initializer creates new files with mode 0600. Keep the directory private. Existing volumes still require their original passwords. Never print a DSN, share these files, upload a database dump or put test administrator access in .env. See the [configuration reference](configuration-reference.md).
 
 ## Required production controls
 

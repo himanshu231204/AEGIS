@@ -157,7 +157,7 @@ def envelope(agent, request):
     return create_model(
         agent + ("Request" if request else "Result"),
         __base__=Record,
-        version=(Literal["aegis.v1"], Field(alias="schema")),
+        version=(Literal["mutex_ai.v1"], Field(alias="schema")),
         skill=(Literal[a["skill"]], ...),
         jobId=(Ref, ...),
         scopeRef=(Ref, ...),

@@ -15,7 +15,7 @@ Use synthetic cases, local doubles and disposable databases. Record commit, plat
 
 ## Environment and scope
 
-Run from a clean checkout after [setup](development.md). Local discovery can skip database tests. Only supply AEGIS_TEST_ADMIN_DSN for a disposable cluster. A host-loss test without AEGIS_FAILOVER_SSH uses a subprocess. The callback benchmark measures policy overhead, not end-to-end latency.
+Run from a clean checkout after [setup](development.md). Local discovery can skip database tests. Only supply MUTEX_AI_TEST_ADMIN_DSN for a disposable cluster. A host-loss test without MUTEX_AI_FAILOVER_SSH uses a subprocess. The callback benchmark measures policy overhead, not end-to-end latency.
 
 For new behavior cover success, denied scope, malformed input, repeated delivery and interrupted execution where relevant. For a new agent include zone, tools, session keys, model profile and A2A edge checks. For a migration cover fresh setup, repeat application and checksum mismatch. Add a failing regression case before correcting a defect.
 

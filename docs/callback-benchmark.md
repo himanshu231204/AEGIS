@@ -19,10 +19,10 @@ This isolates the callback cost. It excludes task setup, actual model inference,
 
 ## Reproduce
 
-Install the [runtime dependencies](../mutex_ai/requirements.txt) and set AEGIS_TEST_ADMIN_DSN for a disposable PostgreSQL cluster with permission to create databases and roles. Never use production. The test skips without both settings.
+Install the [runtime dependencies](../mutex_ai/requirements.txt) and set MUTEX_AI_TEST_ADMIN_DSN for a disposable PostgreSQL cluster with permission to create databases and roles. Never use production. The test skips without both settings.
 
 ```bash
-AEGIS_BENCHMARK=1 python -m unittest discover -s tests -p benchmark_callbacks.py -v
+MUTEX_AI_BENCHMARK=1 python -m unittest discover -s tests -p benchmark_callbacks.py -v
 ```
 
 Record the database version, host placement, pool limits, number of samples and any timeouts alongside measurements. Compare results across runs before setting a latency target.

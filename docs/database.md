@@ -23,9 +23,9 @@
 
 **Selected baseline for [issue #1](https://github.com/himanshu231204/mutex-ai/issues/1).** Use Python ADK 2.17.1 DatabaseSessionService with PostgreSQL. The existing mutex-ai migrations remain unchanged.
 
-- Give each zone an isolated ADK database and credentials. Keep the mutex-ai database separate. ADK defines sessions and events tables of its own. Never point its schema initialization at the aegis namespace.
-- mutex-ai owns authorization, tenant scope, A2A tasks, deadlines, evidence and audit. Retain aegis.sessions as the task-to-session mapping. Derive app_name from zone and role and user_id from a trusted tenant-scoped principal. Use the stored opaque adk_session ID. Only trusted services may resolve this tuple.
-- ADK owns the session history and persisted state. Do not dual-write the same history into aegis.session_events or aegis.memory. Their key and expiry controls do not protect ADK tables. Validate state keys and redact content before persistence. Do not use shared app or user state for case data.
+- Give each zone an isolated ADK database and credentials. Keep the mutex-ai database separate. ADK defines sessions and events tables of its own. Never point its schema initialization at the mutex_ai namespace.
+- mutex-ai owns authorization, tenant scope, A2A tasks, deadlines, evidence and audit. Retain mutex_ai.sessions as the task-to-session mapping. Derive app_name from zone and role and user_id from a trusted tenant-scoped principal. Use the stored opaque adk_session ID. Only trusted services may resolve this tuple.
+- ADK owns the session history and persisted state. Do not dual-write the same history into mutex_ai.session_events or mutex_ai.memory. Their key and expiry controls do not protect ADK tables. Validate state keys and redact content before persistence. Do not use shared app or user state for case data.
 - Commit the mapping first. If the process stops before ADK creation, retry the same identity under a task lease. Reconcile concurrent creates. If a previously active session is missing, pause for review. Never silently replace lost history. Enforce expiry before reads and run a retention-aware cleanup process for both stores.
 - Prove isolation across roles and tenants, restart recovery, orphan cleanup and redaction using synthetic data. If required controls cannot be enforced or atomic task and event commits are mandatory, document the gap and evaluate an ADK extension.
 
@@ -75,8 +75,8 @@ for zone in operations lab; do
   if [ "$zone" = operations ]; then url="$OPS_TEST_URL"; else url="$LAB_TEST_URL"; fi
   psql -X -v ON_ERROR_STOP=1 "$url" \
     -f db/001_common.sql -f "db/002_$zone.sql" \
-    -c "SET aegis.tenant_id='00000000-0000-0000-0000-000000000001'" \
-    -c "INSERT INTO aegis.tenants(id,name) VALUES(current_setting('aegis.tenant_id')::uuid,'sandbox')" \
+    -c "SET mutex_ai.tenant_id='00000000-0000-0000-0000-000000000001'" \
+    -c "INSERT INTO mutex_ai.tenants(id,name) VALUES(current_setting('mutex_ai.tenant_id')::uuid,'sandbox')" \
     -f "db/seed_$zone.sql" -f db/test_integrity.sql -f db/test_rls.sql
 done
 ```

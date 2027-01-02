@@ -34,5 +34,5 @@ repos:
         name: Reject private configuration and key files
         entry: Local credentials must stay out of Git
         language: fail
-        files: '(^|/)(\.env(\..*)?|\.aegis/.*|.*\.(pem|key|p12|password))$'
+        files: '(^|/)(\.env(\..*)?|\.(aegis|mutex-ai)/.*|.*\.(pem|key|p12|password))$'
         exclude: ^\.env\.example$

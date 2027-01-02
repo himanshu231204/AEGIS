@@ -77,7 +77,7 @@ def permitted(c, actor, permission):
             c,
             """SELECT 1 FROM memberships m JOIN roles r
       ON (r.tenant_id,r.id)=(m.tenant_id,m.role)
-      WHERE m.tenant_id=current_setting('aegis.tenant_id')::uuid
+      WHERE m.tenant_id=current_setting('mutex_ai.tenant_id')::uuid
       AND m.principal=%s AND %s=ANY(r.permissions)""",
             actor,
             permission,
@@ -172,10 +172,10 @@ class Policy:
             db.transaction(),
             db.cursor(row_factory=dict_row) as c,
         ):
-            c.execute("SET LOCAL search_path = aegis,pg_catalog")
+            c.execute("SET LOCAL search_path = mutex_ai,pg_catalog")
             c.execute("SET LOCAL lock_timeout='600ms'")
             c.execute("SET LOCAL statement_timeout='1s'")
-            one(c, "SELECT set_config('aegis.tenant_id',%s,true)", str(self.tenant))
+            one(c, "SELECT set_config('mutex_ai.tenant_id',%s,true)", str(self.tenant))
             # Short tenant-local critical section. Never hold across provider calls.
             one(
                 c,

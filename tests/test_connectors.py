@@ -148,7 +148,7 @@ class ConnectorTests(WorkerCase):
                 "jti": str(jti),
                 "scope": "tool:identity.read",
                 "iss": "test",
-                "aud": "aegis:operations:mcp",
+                "aud": "mutex_ai:operations:mcp",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,

@@ -1,5 +1,5 @@
 BEGIN;
-SET LOCAL search_path = aegis, pg_catalog;
+SET LOCAL search_path = mutex_ai, pg_catalog;
 ALTER TABLE agents ADD CONSTRAINT deployment_zone CHECK (code IN ('C0', 'B0', 'B1', 'B2', 'B3', 'B4', 'B5', 'P0', 'P1', 'P2', 'P3', 'P4', 'P5'));
 
 -- Inventory and evidence
@@ -314,7 +314,7 @@ CREATE INDEX ON evidence(tenant_id,retain_until) WHERE NOT legal_hold;
 CREATE TRIGGER protect_proposals BEFORE UPDATE ON proposals FOR EACH ROW EXECUTE FUNCTION immutable_row();
 CREATE TRIGGER protect_approvals BEFORE UPDATE ON approvals FOR EACH ROW EXECUTE FUNCTION immutable_row();
 CREATE TRIGGER protect_authorizations BEFORE UPDATE ON authorizations FOR EACH ROW EXECUTE FUNCTION immutable_row();
-CREATE FUNCTION check_authorization() RETURNS trigger LANGUAGE plpgsql SET search_path=aegis,pg_catalog AS $$
+CREATE FUNCTION check_authorization() RETURNS trigger LANGUAGE plpgsql SET search_path=mutex_ai,pg_catalog AS $$
 BEGIN
   IF NEW.expires_at<=clock_timestamp() OR NOT EXISTS (
     SELECT FROM proposals p JOIN revisions r ON (p.tenant_id,p.rev)=(r.tenant_id,r.id)
@@ -354,9 +354,9 @@ BEGIN
     'exports',
     'verdict_imports'
   ] LOOP
-    EXECUTE format('ALTER TABLE aegis.%I ENABLE ROW LEVEL SECURITY', tab);
-    EXECUTE format('ALTER TABLE aegis.%I FORCE ROW LEVEL SECURITY', tab);
-    EXECUTE format($p$CREATE POLICY tenant_scope ON aegis.%I USING (%I = nullif(current_setting('aegis.tenant_id',true),'')::uuid)$p$, tab, CASE WHEN tab='tenants' THEN 'id' ELSE 'tenant_id' END);
+    EXECUTE format('ALTER TABLE mutex_ai.%I ENABLE ROW LEVEL SECURITY', tab);
+    EXECUTE format('ALTER TABLE mutex_ai.%I FORCE ROW LEVEL SECURITY', tab);
+    EXECUTE format($p$CREATE POLICY tenant_scope ON mutex_ai.%I USING (%I = nullif(current_setting('mutex_ai.tenant_id',true),'')::uuid)$p$, tab, CASE WHEN tab='tenants' THEN 'id' ELSE 'tenant_id' END);
   END LOOP;
 END $$;
 COMMIT;

@@ -7,5 +7,5 @@ BUNDLE = PACKAGE / "_data"
 INSTALLED = BUNDLE.is_dir()
 # Registry, model routes, role instructions and SQL. Reviewed, read-only files.
 DATA = BUNDLE if INSTALLED else PACKAGE.parent
-# Local .env and .aegis. Never read or write these inside site-packages.
+# Local .env and .mutex-ai. Never read or write these inside site-packages.
 WORK = Path.cwd() if INSTALLED else PACKAGE.parent

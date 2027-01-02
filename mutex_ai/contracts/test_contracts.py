@@ -73,7 +73,7 @@ class Contracts(unittest.TestCase):
         claims = {
             "sub": sub,
             "iss": "test",
-            "aud": f"aegis:{zone}:{service}",
+            "aud": f"mutex_ai:{zone}:{service}",
             "tenant": "org",
             "zone": zone,
             "scope": scope,

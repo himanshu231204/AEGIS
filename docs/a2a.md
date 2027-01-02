@@ -72,8 +72,8 @@ B0 sends B1 a SendMessage request. The body below uses the A2A envelope. The obj
     "role": "ROLE_USER",
     "parts": [{
       "data": {
-        "schema": "aegis.v1",
-        "skill": "aegis.b1.v1",
+        "schema": "mutex_ai.v1",
+        "skill": "mutex_ai.b1.v1",
         "jobId": "job-42-b1",
         "scopeRef": "scope-42",
         "revision": 7,
@@ -97,8 +97,8 @@ The receiver returns a Task and assigns its task and context IDs. Example comple
   "artifactId": "artifact-b1-42",
   "parts": [{
     "data": {
-      "schema": "aegis.v1",
-      "skill": "aegis.b1.v1",
+      "schema": "mutex_ai.v1",
+      "skill": "mutex_ai.b1.v1",
       "jobId": "job-42-b1",
       "scopeRef": "scope-42",
       "revision": 7,
