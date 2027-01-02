@@ -1,80 +1,174 @@
+<div align="center">
+
+<img src="assets/aegis-logo.png" alt="AEGIS shield emblem" width="144" height="144">
+
 # AEGIS
 
 **Autonomous Enterprise Guardian and Intelligence System**
 
-AEGIS is a proposed cybersecurity platform built around Google ADK. It will help security teams answer three questions about infrastructure they operate.
+Open-source, agentic cybersecurity for evidence-driven investigation, remediation review and continuous security evaluation.
 
-- Which systems have current security coverage?
-- When an alert fires, what happened and what can we safely contain?
-- After a patch, what evidence shows the problem is resolved?
+[![CI](https://github.com/himanshu231204/AEGIS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/himanshu231204/AEGIS/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange)](docs/production-readiness.md)
 
-**Phase 0 development foundation available.** The repository includes [six mandatory ADK plugins](docs/agent-safety.md) and offline ADK, FastAPI and MCP tests. Live agents and provider integrations are pending.
+[![Google ADK 2.17.1](https://img.shields.io/badge/Google%20ADK-2.17.1-4285F4)](docs/low-level-design.md)
+[![A2A HTTP+JSON](https://img.shields.io/badge/A2A-HTTP%2BJSON-5965A8)](docs/a2a.md)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](docs/database.md)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2D8A65)](CONTRIBUTING.md)
 
-**Phase 0.5 engineering standards available.** Use the [engineering handbook](docs/README.md) for the configuration reference, operating procedures and review requirements. [Production deployment remains blocked](docs/production-readiness.md). Run `make docs` to check the documentation offline.
+[Quick start](#quick-start) · [Architecture](#architecture) · [Documentation](#documentation) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
-## Run locally
+</div>
 
-From a trusted checkout with Git, Make and uv, run `make setup`. It installs the locked Python 3.12 environment and Git hooks, then runs an offline Google ADK workflow through A2A HTTP+JSON. No cloud key is needed. Use `make dev` to also start and migrate separate operations and lab databases with Docker Compose.
+> **Development status:** Phase 0 and Phase 0.5 are complete. The engineering foundation and offline ADK/A2A tests are available. Full agent workflows, live integrations and production qualification remain in progress. See the [release gates](docs/production-readiness.md) before connecting managed infrastructure.
 
-[Developer setup](docs/development.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+## What is AEGIS?
 
-## Development standard
+AEGIS brings coordinated AI agents and deterministic security controls into a single architecture. It is designed to help teams understand their security coverage, investigate alerts, prepare evidence-backed remediation and independently verify outcomes.
 
-Build all 17 roles with Google ADK for Python (above 2.0). Use native ADK agents, workflows, runners, tools, callbacks, sessions and evaluation first. Keep LiteLLM for model routing and A2A for agent communication. See the [runtime design](docs/low-level-design.md).
-
-## Start here
-
-| Document | What it covers |
+| Capability | Intended outcome |
 | --- | --- |
-| [Red, Blue and Purple teams](docs/teams.md) | Team responsibilities, permissions and a worked incident handoff |
-| [Connector manager](docs/connector-manager.md) | Signed, read-only sign-in exports, asset coverage and B1 evidence references |
-| [Callback benchmark](docs/callback-benchmark.md) | PostgreSQL authorization and audit latency against the 60-second investigation deadline |
-| [PostgreSQL schema](docs/database.md) | [Entity diagrams](docs/erd.md), [migrations and tests](db/) for operations and the isolated lab |
-| [Agent APIs and MCP tools](docs/api.md) | [Python contracts](contracts/), [OpenAPI and MCP schemas](contracts/generated/) and offline tests |
-| [LiteLLM model routing](docs/model-routing.md) | Provider-independent ADK profiles, deployment selection and fallback rules |
-| [Context and memory](docs/context-memory.md) | Per-task state, model context limits and reviewed knowledge |
-| [ADK Graph Workflows](docs/graph-workflows.md) | Four coordinator graphs, 13 specialists and dynamic A2A delegation |
-| [ADK package layout](docs/agent-layout.md) | Factory design and versioned instructions for all 17 roles |
-| [Authorization and budgets](docs/policy.md) | PostgreSQL policy decisions, task grants, audit and emergency controls |
-| [Distributed execution](docs/distributed-execution.md) | Remote A2A cancellation, MCP lease checks, atomic effects and two-host test instructions |
-| [Execution supervisor](docs/supervisor.md) | PostgreSQL scheduling, leases, cancellation, recovery and duplicate prevention for all 17 roles |
-| [Agent safety](docs/agent-safety.md) | ADK plugins, worker limits, independent enforcement and emergency stops |
-| [Low-level design](docs/low-level-design.md) | 17 Google ADK roles, permissions, memory and [agent registry](docs/agent-registry.json) |
-| [A2A contract](docs/a2a.md) | Agent Cards, task routing, message examples and failure handling |
-| [High-level design](docs/high-level-design.md) | System boundaries, deployment, workflows, data ownership and recovery |
-| [Decision log](docs/decisions.md) | Design rationale and choices still open |
-| [Tools and patch verification](docs/tools.md) | Who diagnoses an issue, who changes the system and what proves the fix |
-| [Architecture](docs/architecture.md) | Data sources, ADK roles, trust boundaries and integration choices |
-| [Response and remediation](docs/operations.md) | A live login incident, patch verification, approvals and rollback |
-| [Implementation roadmap](docs/roadmap.md) | First working deployment, evaluation criteria and open decisions |
-| [Security policy](SECURITY.md) | Responsible use and private reporting |
+| Continuous coverage | Track authorized assets, source health and evidence freshness |
+| Agentic investigation | Correlate identity, workload, network and cloud observations using scoped access |
+| Remediation review | Propose reversible changes with evidence, approval and independent verification |
+| Isolated evaluation | Replay reviewed synthetic fixtures and assess policy compliance and task quality |
 
-## How it fits together
+Work on authorized environments only. Automated exploitation of live systems, retaliation against external systems and unrestricted shell access are outside this design.
+
+## Architecture
+
+AEGIS uses Google ADK for every role, authenticated A2A for peer communication, and typed MCP tools behind independent authorization. The planned fleet has **17 agents** across four coordinator graphs.
+
+| Group | Roles | Responsibility |
+| --- | ---: | --- |
+| Command | C0 | Route cases, maintain scope and preserve escalation |
+| Blue Team | B0–B5 | Investigate, correlate evidence and propose bounded responses |
+| Purple Team | P0–P5 | Review applicability, remediation, verification and regression coverage |
+| Red Team | R0–R3 | Evaluate reviewed synthetic scenarios inside a separate lab |
 
 ```mermaid
 flowchart TD
-    A[Managed infrastructure] --> B[Security controls and sensors]
-    B --> C[Immediate protection]
-    B --> D[Events and findings]
-    D --> E[ADK investigation]
-    E --> F[Policy check]
-    F -->|Denied| G[Record and escalate]
-    F -->|Approval required| H[Human review]
-    H -->|Approved| I[Scoped executor]
-    F -->|Preauthorized| I
-    I --> J[Verify outcome]
-    J -->|Unhealthy| K[Rollback and notify]
-    J -->|Healthy| L[Record evidence]
+    E[Authorized telemetry] --> C[C0 Commander]
+    C -->|A2A| B[Blue coordinator]
+    C -->|A2A| P[Purple coordinator]
+    B --> BA[Scoped analysts]
+    P --> PR[Review and verification]
+    BA --> G[Policy and typed MCP tools]
+    PR --> G
+    G --> O[(Operations PostgreSQL)]
+    LB[Reviewed synthetic fixtures] --> R[Red coordinator]
+    R --> RA[Lab evaluation agents]
+    RA --> L[(Isolated lab PostgreSQL)]
 ```
 
-The first milestone is a read-only deployment with one real telemetry source. An operator should be able to trace a finding back to its evidence and see when a source stops reporting. A quiet dashboard alone cannot establish that a system is secure.
+Read the [high-level design](docs/high-level-design.md), [low-level design](docs/low-level-design.md), [role registry](docs/agent-registry.json) and [graph workflow design](docs/graph-workflows.md) for permitted edges and boundaries.
 
-## Scope
+### Engineering stack
 
-Target environments include Linux and Windows hosts, web applications and APIs, AWS, Azure, Google Cloud, containers, Kubernetes and enterprise identity systems. Support will depend on the connectors deployed and the permissions granted.
+| Layer | Technology |
+| --- | --- |
+| Agent runtime | Google ADK 2.17.1, native workflows, Runner and plugins |
+| Peer protocol | A2A 1.0 HTTP+JSON, Python SDK 1.4.1 |
+| API and tools | FastAPI, Pydantic, MCP |
+| State and audit | PostgreSQL, zone isolation and scoped grants |
+| Model routing | LiteLLM via ADK adapter (planned) |
+| Evaluation | Google ADK Eval, self-hosted Langfuse and optional Jev shadow pilot (planned) |
+| Engineering | Python 3.12, uv, Ruff, mypy, pre-commit, GitHub Actions |
 
-AEGIS focuses on defense within authorized environments. Automated exploitation, retaliation against external systems and unrestricted shell access are outside this design.
+### Current implementation
+
+| Available in the engineering foundation | Planned and tracked |
+| --- | --- |
+| Guarded ADK App factory and six mandatory plugins | Complete role-specific builders and coordinator workflows |
+| PostgreSQL policy, budgets, audit, scheduling, leases and cancellation | Native session persistence and authenticated peer transport |
+| Signed read-only sign-in connector and typed contracts | Additional qualified telemetry sources and live integrations |
+| Fenced transactional effects, offline protocol probe and CI | Model routing, full team workflows and release qualification |
+
+## Quick start
+
+**Prerequisites:** Git, Python 3.12, uv, GNU Make and OpenSSL. Docker Compose v2 is required for local database services.
+
+```bash
+git clone https://github.com/himanshu231204/AEGIS.git
+cd AEGIS
+make setup
+```
+
+The setup installs locked dependencies, prepares Git hooks and runs the offline ADK/A2A interoperability test. No cloud account or model API key is needed.
+
+To start the two local PostgreSQL services and apply the schema:
+
+```bash
+make dev
+make status
+```
+
+Use `make down` to stop services while preserving local volumes.
+
+| Command | Purpose |
+| --- | --- |
+| `make smoke` | Verify configuration and ADK/A2A compatibility |
+| `make docs` | Validate local documentation links, headings and configuration names |
+| `make check` | Run lint, type checks, contracts and tests |
+| `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
+
+Follow the [developer setup](docs/development.md), [configuration reference](docs/configuration-reference.md) and [testing strategy](docs/testing-strategy.md) for details. Never point integration tests at a live database.
+
+## Repository layout
+
+```text
+AEGIS/
+├── aegis_runtime/   # Runtime, authorization, supervision and safety
+├── agents/          # Versioned role instructions by zone
+├── assets/          # Project identity
+├── contracts/       # Typed API and MCP contracts
+├── db/              # PostgreSQL migrations, seeds and isolation tests
+├── docs/            # Architecture, engineering and operations handbook
+├── scripts/         # Verification tooling
+├── tests/           # Regression and integration tests
+└── .github/         # CI and contribution templates
+```
+
+## Documentation
+
+The [engineering handbook](docs/README.md) indexes all design, implementation and operational documents.
+
+| Topic | Start here |
+| --- | --- |
+| System design | [Architecture](docs/architecture.md) · [Agent teams](docs/teams.md) · [Graph workflows](docs/graph-workflows.md) |
+| State and communication | [Database](docs/database.md) · [ERD](docs/erd.md) · [Context and memory](docs/context-memory.md) · [A2A](docs/a2a.md) · [API/MCP](docs/api.md) |
+| Runtime controls | [Agent safety](docs/agent-safety.md) · [Policy](docs/policy.md) · [Supervisor](docs/supervisor.md) · [Distributed execution](docs/distributed-execution.md) |
+| Intelligence and evaluation | [Model routing](docs/model-routing.md) · [Decision harness](docs/decision-harness.md) · [Callback benchmark](docs/callback-benchmark.md) |
+| Security and operations | [Threat model](docs/threat-model.md) · [Deployment](docs/deployment.md) · [Incident response](docs/incident-response.md) · [Recovery](docs/disaster-recovery.md) |
+| Engineering | [Development](docs/development.md) · [Governance](docs/governance.md) · [Release gates](docs/production-readiness.md) · [Changelog](CHANGELOG.md) |
+
+## Roadmap
+
+| Phase | Deliverable | Status |
+| --- | --- | --- |
+| Phase 0 | Repository engineering | Complete |
+| Phase 0.5 | Documentation and engineering standards | Complete |
+| M01–M05 | ADK, PostgreSQL sessions, A2A, model routing and first investigation | Planned |
+| M06–M08 | Blue, Purple and isolated Red Team workflows | Planned |
+| M09 | Decision quality and evaluation | Planned |
+| M10 | Reliability and release qualification | Planned |
+
+Follow the [roadmap](docs/roadmap.md), [100-task contributor backlog](docs/contributor-backlog.md), [GitHub milestones](https://github.com/himanshu231204/AEGIS/milestones) and [master tracking issue](https://github.com/himanshu231204/AEGIS/issues/1) for current progress.
+
+## Contributing
+
+Contributions are welcome across agent engineering, backend systems, security controls, testing and documentation.
+
+1. Browse the [good first issues](https://github.com/himanshu231204/AEGIS/issues?q=is%3Aissue+is%3Aopen+label%3A%22good%20first%20issue%22) or select a task from the backlog.
+2. Comment on the issue to coordinate work. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+3. Include regression tests and documentation, then open a focused pull request linked to the issue.
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). For sensitive security reports, use [SECURITY.md](SECURITY.md) and avoid publishing credentials, private logs or incident evidence.
 
 ## License
 
-[Apache License 2.0](LICENSE). Third-party integrations retain their own licenses and service terms.
+AEGIS is licensed under the [Apache License 2.0](LICENSE). Third-party integrations retain their respective licenses and service terms.
+
+The [AEGIS logo](assets/aegis-logo.png) is included in the repository for project materials.
