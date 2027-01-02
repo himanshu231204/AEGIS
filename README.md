@@ -9,23 +9,29 @@
 
 Open-source, agentic cybersecurity for evidence-driven investigation, remediation review and continuous security evaluation.
 
-[![CI](https://github.com/himanshu231204/mutex-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/himanshu231204/mutex-ai/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange)](docs/production-readiness.md)
-
-[![Google ADK 2.17.1](https://img.shields.io/badge/Google%20ADK-2.17.1-4285F4)](docs/low-level-design.md)
-[![A2A HTTP+JSON](https://img.shields.io/badge/A2A-HTTP%2BJSON-5965A8)](docs/a2a.md)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](docs/database.md)
-[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-2D8A65)](CONTRIBUTING.md)
+[![PyPI version](https://img.shields.io/pypi/v/mutex-ai?style=flat-square&logo=pypi&logoColor=white&label=PyPI)](https://pypi.org/project/mutex-ai/)
+[![Python version](https://img.shields.io/pypi/pyversions/mutex-ai?style=flat-square&logo=python&logoColor=white&label=Python)](https://pypi.org/project/mutex-ai/)
+[![Development status](https://img.shields.io/pypi/status/mutex-ai?style=flat-square&label=status&color=orange)](docs/production-readiness.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/himanshu231204/mutex-ai/ci.yml?style=flat-square&branch=main&label=CI)](https://github.com/himanshu231204/mutex-ai/actions/workflows/ci.yml)
+[![Security scans](https://img.shields.io/github/actions/workflow/status/himanshu231204/mutex-ai/security.yml?style=flat-square&branch=main&label=security)](https://github.com/himanshu231204/mutex-ai/actions/workflows/security.yml)
+[![License: Apache 2.0](https://img.shields.io/pypi/l/mutex-ai?style=flat-square&label=license&color=blue)](LICENSE)
+<br>
+[![Google ADK 2.17.1](https://img.shields.io/badge/Google%20ADK-2.17.1-4285F4?style=flat-square)](docs/low-level-design.md)
+[![A2A 1.0 HTTP+JSON](https://img.shields.io/badge/A2A-1.0-5965A8?style=flat-square)](docs/a2a.md)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)](docs/database.md)
 
 [Quick start](#quick-start) · [Integration guide](docs/integration-guide.md) · [Architecture](#architecture) · [Documentation](#documentation) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
 </div>
 
-> **Developer preview:** Version `0.1.0a1` is available on [PyPI](https://pypi.org/project/mutex-ai/0.1.0a1/). Install it with `pip install mutex-ai==0.1.0a1` in a separate Python 3.12 environment. See the [release notes](CHANGELOG.md) and [release guide](RELEASE.md). This preview supports offline and local development only.
+> [!WARNING]
+> **Developer preview. Do not connect it to live systems or use it in production.** Version `0.1.0a1` supports offline and local development only, and anything can change in the next release. Full agent workflows, live integrations and all production [release gates](docs/production-readiness.md) are still open.
 
-> **Development status:** Phase 0 and Phase 0.5 are complete. The engineering foundation and offline ADK/A2A tests are available. Full agent workflows, live integrations and production qualification remain in progress. See the [release gates](docs/production-readiness.md) before connecting managed infrastructure.
+Install the preview from [PyPI](https://pypi.org/project/mutex-ai/) in a separate Python 3.12 environment. See the [release notes](https://github.com/himanshu231204/mutex-ai/releases/tag/v0.1.0a1) and [roadmap](#roadmap).
+
+```bash
+pip install mutex-ai==0.1.0a1
+```
 
 ## What is mutex-ai?
 
