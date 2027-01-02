@@ -88,12 +88,18 @@ def contains_secret(value, *, embedded=True):
     return False
 
 
-async def confirmed(fn, *args):
+async def answer(fn, *args):
+    """Return True or False as given. None means the check itself failed."""
     try:
         async with asyncio.timeout(2):
-            return await fn(*args) is True
+            result = await fn(*args)
     except Exception:  # noqa: BLE001 - fail closed without logging sensitive errors
-        return False
+        return None
+    return result if isinstance(result, bool) else None
+
+
+async def confirmed(fn, *args):
+    return await answer(fn, *args) is True
 
 
 @dataclass(frozen=True, repr=False)
@@ -108,6 +114,7 @@ class Controls:
     session_keys: frozenset[str]
     # Opaque invocation IDs only. Apps are built per attempt.
     denials: Counter = field(default_factory=Counter)
+    denied_calls: set = field(default_factory=set)
 
     async def check(
         self,
@@ -133,9 +140,10 @@ class Controls:
             )
         except (ValueError, TypeError, RecursionError):
             safe = False
-        allowed = bool(safe and valid) and await confirmed(
-            self.authority.authorize, who, stage, payload
-        )
+        decision: bool | None = False
+        if safe and valid:
+            decision = await answer(self.authority.authorize, who, stage, payload)
+        allowed = decision is True
         outcome = "error" if terminal else "allow" if allowed else "deny"
         if not await confirmed(self.authority.audit, who, stage, outcome):
             raise Blocked("audit_unavailable")
@@ -146,6 +154,7 @@ class Controls:
         if (
             recoverable
             and safe
+            and decision is False
             and not terminal
             and await confirmed(self.authority.ready, self.zone, self.role)
         ):
@@ -205,6 +214,10 @@ class ModelGuardPlugin(Guard):
 
 
 class ToolGuardPlugin(Guard):
+    @staticmethod
+    def call(ctx):
+        return ctx.session.id, ctx.invocation_id, getattr(ctx, "function_call_id", None)
+
     async def validate(self, ctx, tool, args, *, output=False, result=None):
         stage = "tool.result" if output else "tool.request"
         name = next(
@@ -236,11 +249,17 @@ class ToolGuardPlugin(Guard):
 
     async def before_tool_callback(self, *, tool, tool_args, tool_context):
         if not await self.validate(tool_context, tool, tool_args):
+            self.controls.denied_calls.add(self.call(tool_context))
             return dict(DENIED)
 
     async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
-        if result == DENIED:  # Already audited. Carries no provider data.
-            return
+        # Skip only a call this guard refused. A tool that ran is always checked,
+        # even if it returns the same content.
+        key = self.call(tool_context)
+        if key in self.controls.denied_calls:
+            self.controls.denied_calls.discard(key)
+            if result == DENIED:
+                return
         await self.validate(tool_context, tool, tool_args, output=True, result=result)
 
 

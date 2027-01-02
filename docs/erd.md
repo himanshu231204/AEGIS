@@ -80,6 +80,11 @@ erDiagram
 ```mermaid
 erDiagram
     work ||--o| cases : "scope"
+    cases ||--o| case_control : "scope"
+    assets ||--o{ case_control : "asset"
+    case_control ||--o{ case_inbox : "scope"
+    evidence ||--o{ case_inbox : "evidence_id"
+    revisions |o--o{ case_inbox : "rev"
     cases ||--o{ case_findings : "scope"
     findings ||--o{ case_findings : "finding"
     revisions ||--o{ case_evidence : "rev"

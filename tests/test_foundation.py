@@ -101,8 +101,9 @@ class MigrationTests(unittest.TestCase):
 
     def exercise(self, zone):
         db = self.db
-        self.assertEqual(len(migrate(db, zone, check=True)), 5)
-        self.assertEqual(len(migrate(db, zone)), 5)
+        steps = 6 if zone == "operations" else 5
+        self.assertEqual(len(migrate(db, zone, check=True)), steps)
+        self.assertEqual(len(migrate(db, zone)), steps)
         self.assertEqual(migrate(db, zone), [])
         tid = seed(db, zone)
         self.assertEqual(tid, seed(db, zone))

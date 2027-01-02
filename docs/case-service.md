@@ -1,8 +1,8 @@
 # Case service
 
-[High-level design](high-level-design.md) · [Database](database.md) · [Policy](policy.md) · [Supervisor](supervisor.md) · [Backlog](contributor-backlog.md)
+[Service](../aegis_runtime/cases.py) · [Migration](../db/006_cases.sql) · [Tests](../tests/test_cases.py) · [High-level design](high-level-design.md) · [Database](database.md) · [Policy](policy.md) · [Supervisor](supervisor.md) · [Backlog](contributor-backlog.md)
 
-**Proposed. Not implemented.** The policy service and supervisor already enforce the revision rules below. No code yet opens cases, links events or admits C0 work. Until this service exists, tests insert those rows directly.
+**Experimental.** The service opens cases from stored sign-in events, creates revisions, admits C0, collects its result and lets a person close or reopen the investigation. It is tested against a disposable PostgreSQL with synthetic events. No C0 agent exists yet, so an admitted task waits in the queue until a worker can run it. See [what is not built](#not-built).
 
 The case service is a deterministic operations-zone service. It is not an agent and never calls a model. It is the only component that opens cases, creates revisions, starts C0 and closes cases. Agents return references. They cannot change a case.
 
@@ -18,11 +18,38 @@ The case service is a deterministic operations-zone service. It is not an agent 
 
 Connectors only store events and evidence. Policy decides authority. The supervisor schedules. The executor alone applies an approved change.
 
+## Run the service
+
+1. Stop the connector collectors and apply [006_cases.sql](../db/006_cases.sql) after 005 in the operations database. It numbers existing events, which rewrites the events table and blocks it meanwhile. It does not apply to the lab. Use [make migrate](development.md) for ledger-managed databases.
+2. Use a dedicated non-owner role without BYPASSRLS. In addition to the [policy](policy.md) and [supervisor](supervisor.md) privileges, grant INSERT on work, cases, case_scan, case_control, case_inbox, revisions, case_evidence, tasks and sessions. Grant UPDATE(state) on work, UPDATE(closed_at, closed_seq, revision_limit, skipped) on case_control, UPDATE(rev, withdrawn_at) on case_inbox and UPDATE(position) on case_scan. Grant SELECT on the tables it reads.
+3. Give the service principal case.manage, policy.issue, scheduler.submit, scheduler.cancel and invoke:C0. Give reviewers case.review. A reviewer must be a human principal, and the host must authenticate them before calling the service.
+4. Call tick() on a schedule, for example every few seconds. Several instances may run. The tenant lock serializes them.
+
+```python
+from aegis_runtime.cases import SIGNIN_FAILURES, CaseService, Target
+
+service = CaseService(policy, service_id, [SIGNIN_FAILURES], Target(endpoint_key, card_digest))
+service.tick()
+service.status(reference)
+service.close(reviewer_id, reference, version)
+```
+
+A C0 worker calls request(task) to rebuild its [A2A request](a2a.md) and check it against the digest stored at admission. Each step is a single short transaction. After a crash, the next tick continues from the last committed step.
+
 ## Correlation
 
-Start with fixed rules, no model. Open a case when a configured rule matches, for example repeated `signin.failure` events on one asset inside a time window. Attach later matches for the same tenant, asset and category to the open case. Derive work.reference from the rule, asset and window start. Its unique constraint makes duplicate delivery return the existing case.
+Rules are trusted deployment configuration. They use no model, and event content cannot change them. A Rule names its trigger kinds, threshold, window, context kinds, priority, batching delay and limits.
 
-Evidence that arrives between revisions needs a durable waiting list. Add a tenant-scoped table in a new append-only migration, with row security and one row per case and evidence item. Do not write to case_evidence early, because those links belong to a fixed revision.
+The included rule, signin-failures, opens a case when one asset has five failed sign-ins or invalid passwords within five minutes. These numbers are starting values. Tune them on the pilot service. It also attaches successful sign-ins within five minutes of a failure, so B1 can see whether an attempt worked.
+
+- Each rule reads events in arrival order, up to 1,000 per transaction, and saves its position. Event order may differ from arrival order.
+- An open case takes every later match for its asset. A unique index allows one open case per asset and rule.
+- A new burst within seven days of closure reopens the case. Later bursts open a new one. Events from before the closure do not count.
+- Only events from the last 24 hours with unexpired evidence count.
+
+Evidence between revisions waits in case_inbox, with row security and one row per case and evidence item. It is not written to case_evidence early, because those links belong to a fixed revision.
+
+A revision holds at most 100 evidence items, the limit of one read. Kinds take turns and the newest come first, so a single success stays visible among thousands of failures. The omitted field in status() counts matches left out. After a flood it is a lower bound.
 
 ## When to create a revision
 
@@ -33,10 +60,10 @@ Creating a revision for every event would keep replacing the investigation in pr
 | New evidence, no root task running | Create a revision after the batching delay |
 | New evidence, root task running | Wait until the task ends or its deadline passes |
 | Proposal awaiting a decision | Wait, unless the reviewer requests more evidence |
-| Scope, owner or asset membership changed | Call policy.stop for the running task, then create a revision |
-| Evidence withdrawn or found to be wrong | Call policy.stop, then create a revision |
+| Evidence withdrawn or found to be wrong | Cancel the running task tree, then create a revision without it |
+| Automatic revision limit reached | Wait for a reviewer |
 
-Each running investigation has a deadline, so waiting is bounded. Set the batching delay and the maximum wait per severity after measuring real event rates. At most one root task per case may be active.
+The deadline is at most 300 seconds, the lifetime of a grant, so waiting is bounded. The default batching delay is 30 seconds. A rule starts at most 10 revisions per case by itself. Each has a new budget, so this also bounds spending until a person calls reinvestigate(). At most one root task per case may be active.
 
 If a revision is created while work is running, the runtime behaves as follows:
 
@@ -49,13 +76,13 @@ If a revision is created while work is running, the runtime behaves as follows:
 
 Lock the work row first in each transaction and recheck the caller's permission.
 
-1. **Open or attach.** Insert work, cases and the waiting evidence together. Repeating it changes nothing.
-2. **Snapshot.** Read the highest version, insert the next revision and its case_evidence links, then clear those waiting rows.
-3. **Admit.** Insert the C0 task and session. Issue the grant with resource IDs resolved from that revision, then enqueue. policy.issue and Supervisor.enqueue currently open their own transactions, so reconcile a partial admission by task ID. Never create a second task for the same job key.
-4. **Collect.** Accept a result only from the completed task of the expected job. Mark a superseded result as such and use it as context only. Then create the next revision if evidence is waiting.
-5. **Close.** Require no active task, no unresolved effect and no waiting evidence. Record the actor and reason.
+1. **Correlate.** Open, reopen or attach, and save the scan position together. Repeating it changes nothing.
+2. **Snapshot.** Insert the next revision and its case_evidence links, then mark the waiting rows as taken.
+3. **Admit.** Insert the C0 task and session, issue the grant with resource IDs from that revision and enqueue, all together. If policy refuses, nothing remains except the revision and an audit record. Later ticks try again. The job key is the case reference and version, and its unique constraint prevents a second task.
+4. **Collect.** When the root ends or its deadline passes, move the case to review. Then create the next revision if evidence is waiting.
+5. **Close.** Require the review state, the version the reviewer saw, no active task, no undecided proposal, no unresolved effect and no waiting evidence. Record the reviewer.
 
-Shared budgets are per revision and cannot be refilled. Size them for every planned task times its allowed attempts. A limit per case across revisions is still [open](#open-decisions).
+Refused reviewer actions are also audited. Shared budgets are per revision and cannot be refilled.
 
 ## States
 
@@ -71,30 +98,35 @@ Store these values in work.state. Policy permits agent work only in the states m
 | recovery | No | The operator returns the case to review |
 | closed | No | New related evidence reopens it as open |
 
-Policy also accepts the older value active. New code should use the names above. A failed investigation moves to review with its gaps. It is never closed automatically.
+The service handles open, investigating, review and closed. The other states wait for the executor. Policy also accepts the older value active. New code should use the names above. A failed investigation moves to review with its gaps. It is never closed automatically.
 
-## Acceptance tests
+## Tested behavior
 
-- Deliver one event twice and concurrently. Expect one case and one evidence link.
-- Deliver events continuously during an investigation. Expect it to finish, then exactly one new revision containing all waiting evidence.
-- Crash between admission steps. Expect one runnable C0 task after recovery.
-- Change scope during a run. Expect the old task to stop and no new reads under its grant.
-- Attempt another tenant's asset, a stale proposal, closure with active work and a second concurrent root. Expect refusal with an audit record.
+- Concurrent and repeated delivery gives one case, one link per evidence item and one task.
+- Continuous events during an investigation do not interrupt it. Exactly one new revision follows with all waiting evidence.
+- A crash during admission leaves no partial task. The next tick creates one runnable C0 task.
+- Withdrawing evidence cancels the running tree and removes the item from the next revision.
+- A benign control below the threshold opens no case.
+- Another tenant, a service posing as a reviewer, a stale version and closure with active work, an open proposal or an unresolved effect are refused.
 
-## Work breakdown
+Correlating a backlog of 100,000 synthetic events took at most 0.4 seconds per transaction on one local PostgreSQL 16. This is not a capacity claim. The tenant lock is held for that time, so safety checks wait during a flood.
 
-These tasks are not in GitHub yet. The [identity investigation demo](https://github.com/himanshu231204/AEGIS/milestone/5) needs the first three.
+## Not built
 
-| Task | Depends on |
-| --- | --- |
-| Waiting-evidence migration and open-or-attach transaction | — |
-| Revision snapshot with the batching rules | Open or attach |
-| C0 admission, reconciliation and result collection | Snapshot |
-| Review, closure and reopen transitions | Admission |
-| Correlation rules for sign-in events with a benign control | Open or attach |
+- A scheduler process, operator API and reviewer interface. A host must call the service.
+- Closure of verified remediation. close() records a benign result only, because the executor and P3 do not exist.
+- Changes of scope, owner or asset membership. A case covers one fixed asset. Use policy.stop for urgent changes.
+- Rules for findings or other event sources.
+- Removal of old case data. Retention still needs an operator process.
+
+These follow-ups have no GitHub issues yet.
+
+## Recovery
+
+To stop automatic work, stop calling tick(). Running tasks finish or reach their deadlines. Migration 006 is append-only. Earlier runtime versions do not use its tables, but their migrate and seed commands reject the newer ledger. Repair problems with a new migration instead of editing the applied one. Restore the database as a unit, because scan positions refer to event numbers.
 
 ## Open decisions
 
-- Who owns correlation rules, and which first rule is useful for the chosen pilot service.
-- Batching delay and maximum wait for each severity.
+- Who owns correlation rules, and which thresholds suit the pilot service.
+- Batching delay for each severity.
 - A spending limit per case or tenant that new revisions cannot reset.

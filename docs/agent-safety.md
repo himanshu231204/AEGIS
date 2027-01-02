@@ -91,6 +91,7 @@ A model can ask for a wrong limit, an unknown tool or a reference outside its gr
 These cases still end the run at once:
 
 - The grant is no longer live, or the policy service does not confirm it. This covers revocation, a lost lease, a pause and expiry.
+- The policy check fails or times out. Only an explicit refusal can be corrected.
 - The denial cannot be audited.
 - The arguments contain credential patterns or exceed 64 KiB.
 - The caller is a workflow role. Code cannot correct itself.

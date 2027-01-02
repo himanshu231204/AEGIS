@@ -110,9 +110,13 @@ Each claim [leaves room for its delegation chain](supervisor.md#slots-reserved-f
 
 Started work [finishes on its revision](policy.md#budget-and-revocation-semantics) after a newer one is committed. Canceling it on every change could prevent an investigation from finishing. The trade-off is that running work may use older evidence for up to its remaining deadline. Superseded work cannot publish, and its proposals cannot be authorized. Urgent changes need an explicit policy.stop.
 
-## 2027-01-02 · D31 · Proposed case service
+## 2027-01-02 · D31 · Case service
 
-A deterministic [case service](case-service.md) owns correlation, revisions, C0 admission and closure. It batches evidence while an investigation runs. The design is not implemented and has no GitHub issues yet.
+A deterministic [case service](case-service.md) owns correlation, revisions, C0 admission and closure. It batches evidence while an investigation runs. D32 records its implementation.
+
+## 2027-01-02 · D32 · Case service implementation
+
+The [case service](case-service.md) is a library over the policy and supervisor transactions, not a new process or dependency. Correlation reads events by arrival number, because scanning by time grew with history and exceeded the statement limit during a flood. Admission is one transaction, so the partial state that the design expected to reconcile cannot occur. A case covers one asset and rule. Automatic revisions are limited, and every outcome goes to a person. The trade-off is that correlation shares the tenant lock with safety checks.
 
 ## Unresolved before deployment
 

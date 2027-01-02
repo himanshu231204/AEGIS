@@ -86,24 +86,27 @@ class Supervisor:
             raise ValueError("priority")
         task = UUID(str(task))
         with self.policy.tx() as c:
-            self._require(c, "scheduler.submit")
-            limits = self._limits(c)
-            t = task_row(c, self.tid, task)
-            if not self._grant(c, t):
-                return False
-            if limits["tenant_slots"] <= depth(t["code"]):
-                raise ValueError("tenant_slots cannot hold the delegation chain")
-            row = one(
-                c,
-                """INSERT INTO execution_queue(tenant_id,task,priority)
-                VALUES(%s,%s,%s) ON CONFLICT DO NOTHING RETURNING task""",
-                self.tid,
-                task,
-                priority,
-            )
-            if row:
-                self._log(c, task, "enqueued")
-            return bool(row)
+            return self._enqueue(c, task, priority)
+
+    def _enqueue(self, c, task, priority):
+        self._require(c, "scheduler.submit")
+        limits = self._limits(c)
+        t = task_row(c, self.tid, task)
+        if not self._grant(c, t):
+            return False
+        if limits["tenant_slots"] <= depth(t["code"]):
+            raise ValueError("tenant_slots cannot hold the delegation chain")
+        row = one(
+            c,
+            """INSERT INTO execution_queue(tenant_id,task,priority)
+            VALUES(%s,%s,%s) ON CONFLICT DO NOTHING RETURNING task""",
+            self.tid,
+            task,
+            priority,
+        )
+        if row:
+            self._log(c, task, "enqueued")
+        return bool(row)
 
     def _end(self, c, task, state, reason, result=None):
         c.execute(

@@ -188,6 +188,37 @@ class SafetyTests(unittest.IsolatedAsyncioTestCase):
             logging.disable(logging.NOTSET)
         self.assertEqual(self.calls, [])
 
+    async def test_failed_policy_check_ends_the_run(self):
+        authorize = self.auth.authorize
+
+        async def outage(who, stage, data):
+            if stage == "tool.request":
+                raise TimeoutError
+            return await authorize(who, stage, data)
+
+        self.auth.authorize = outage
+        self.script(GOOD)
+        logging.disable(logging.CRITICAL)
+        try:
+            with self.assertRaises(RuntimeError):
+                await self.invoke()
+        finally:
+            logging.disable(logging.NOTSET)
+        self.assertEqual(self.calls, [])
+
+    async def test_tool_cannot_imitate_a_denial(self):
+        plugin = self.app.plugins[2]
+        args = {"assetRef": "a", "limit": 1, "cursor": None}
+        call = {
+            "tool": SimpleNamespace(name="asset_read"),
+            "tool_context": self.ctx,
+            "tool_args": args,
+        }
+        self.assertIsNone(await plugin.before_tool_callback(**call))
+        with self.assertRaises(Blocked):
+            await plugin.after_tool_callback(**call, result=dict(DENIED))
+        self.assertIn(("tool.result", "deny"), self.auth.log)
+
     async def test_all_roles(self):
         for role, a in AGENTS.items():
             app = await create(

@@ -195,74 +195,74 @@ class Policy:
         if type(ttl) is not int or not 1 <= ttl <= 300:
             raise ValueError("ttl")
         with self.tx() as c:
-            switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")
-            t = task_row(c, self.tenant, task)
-            if (
-                not permitted(c, actor, "policy.issue")
-                or switch["paused"]
-                or not live(c, self.tenant, t, self.zone)
-                or (not t["parent"] and not t["current_revision"])
-            ):
-                record(c, self.tenant, actor, None, "grant", "denied")
-                return None
-            c.execute(
-                "SELECT tool FROM tool_grants WHERE tenant_id=%s AND agent=%s",
-                (self.tenant, t["agent_id"]),
+            return self._issue(
+                c, actor, task, tools, resources, limits, shared, ttl=ttl
             )
-            allowed = set(AGENTS[t["code"]]["tools"]) & {
-                v["tool"] for v in c.fetchall()
-            }
-            if t["parent"]:
-                parent_grant = one(
-                    c,
-                    "SELECT resources FROM execution_grants WHERE tenant_id=%s AND task=%s",
-                    self.tenant,
-                    t["parent"],
-                )
-                if not parent_grant or not set(resources) <= set(
-                    parent_grant["resources"]
-                ):
-                    record(c, self.tenant, actor, task, "grant", "scope_expansion")
-                    return None
-            if not set(tools) <= allowed or one(
+
+    def _issue(self, c, actor, task, tools, resources, limits, shared, *, ttl):
+        """Issue inside the caller's transaction. Arguments are already validated."""
+        switch = one(c, "SELECT * FROM deployment_switch FOR SHARE")
+        t = task_row(c, self.tenant, task)
+        if (
+            not permitted(c, actor, "policy.issue")
+            or switch["paused"]
+            or not live(c, self.tenant, t, self.zone)
+            or (not t["parent"] and not t["current_revision"])
+        ):
+            record(c, self.tenant, actor, None, "grant", "denied")
+            return None
+        c.execute(
+            "SELECT tool FROM tool_grants WHERE tenant_id=%s AND agent=%s",
+            (self.tenant, t["agent_id"]),
+        )
+        allowed = set(AGENTS[t["code"]]["tools"]) & {v["tool"] for v in c.fetchall()}
+        if t["parent"]:
+            parent_grant = one(
                 c,
-                "SELECT 1 FROM execution_grants WHERE tenant_id=%s AND task=%s",
+                "SELECT resources FROM execution_grants WHERE tenant_id=%s AND task=%s",
                 self.tenant,
-                task,
-            ):
-                record(
-                    c, self.tenant, actor, task, "grant", "invalid_scope_or_duplicate"
-                )
-                return None
-            expiry = one(
-                c,
-                "SELECT least(%s::timestamptz,%s::timestamptz,clock_timestamp()+%s*interval '1 second') AS until",
-                t["deadline"],
-                t["session_end"],
-                ttl,
-            )["until"]
-            if expiry <= one(c, "SELECT clock_timestamp() AS ts")["ts"]:
-                record(c, self.tenant, actor, task, "grant", "expired")
-                return None
-            c.execute(
-                "INSERT INTO execution_budgets VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
-                (self.tenant, t["rev"], Jsonb(shared.model_dump())),
+                t["parent"],
             )
-            grant = one(
-                c,
-                """INSERT INTO execution_grants(tenant_id,task,issuer,expires_at,tools,resources,remaining,epoch)
-                VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,agent_token,tool_token,expires_at""",
-                self.tenant,
-                task,
-                actor,
-                expiry,
-                tools,
-                resources,
-                Jsonb(limits.model_dump()),
-                switch["epoch"],
-            )
-            record(c, self.tenant, actor, task, "grant", "issued")
-            return grant
+            if not parent_grant or not set(resources) <= set(parent_grant["resources"]):
+                record(c, self.tenant, actor, task, "grant", "scope_expansion")
+                return None
+        if not set(tools) <= allowed or one(
+            c,
+            "SELECT 1 FROM execution_grants WHERE tenant_id=%s AND task=%s",
+            self.tenant,
+            task,
+        ):
+            record(c, self.tenant, actor, task, "grant", "invalid_scope_or_duplicate")
+            return None
+        expiry = one(
+            c,
+            "SELECT least(%s::timestamptz,%s::timestamptz,clock_timestamp()+%s*interval '1 second') AS until",
+            t["deadline"],
+            t["session_end"],
+            ttl,
+        )["until"]
+        if expiry <= one(c, "SELECT clock_timestamp() AS ts")["ts"]:
+            record(c, self.tenant, actor, task, "grant", "expired")
+            return None
+        c.execute(
+            "INSERT INTO execution_budgets VALUES(%s,%s,%s) ON CONFLICT DO NOTHING",
+            (self.tenant, t["rev"], Jsonb(shared.model_dump())),
+        )
+        grant = one(
+            c,
+            """INSERT INTO execution_grants(tenant_id,task,issuer,expires_at,tools,resources,remaining,epoch)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,agent_token,tool_token,expires_at""",
+            self.tenant,
+            task,
+            actor,
+            expiry,
+            tools,
+            resources,
+            Jsonb(limits.model_dump()),
+            switch["epoch"],
+        )
+        record(c, self.tenant, actor, task, "grant", "issued")
+        return grant
 
     def stop(self, actor, *, role=None, task=None, resume=False):
         if task is not None:

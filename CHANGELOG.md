@@ -12,6 +12,7 @@
 - Fixed the policy service refusing every model request that offered a tool with a reference parameter.
 - The supervisor reserves slots for delegated work, and the default run budget covers all three attempts.
 - Started work finishes on its pinned revision. Superseded work cannot publish.
-- Added the proposed case service design. It is not implemented.
+- Added an experimental case service. It opens cases from sign-in events, creates revisions, admits C0 and supports review, closure and reopening. Operations databases need migration 006.
+- A failed policy check during a tool call now ends the run, and a tool can no longer imitate a denial to skip result validation.
 
 There is no supported production release yet.
