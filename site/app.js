@@ -382,14 +382,14 @@
 
     const DURATION = 64.0;
     const SCENES = [
-      { label: '1. Hook', t: 0 },
-      { label: '2. Separation', t: 6 },
-      { label: '3. Integration & Use', t: 14 },
-      { label: '4. 17 Roles', t: 23 },
-      { label: '5. 6 Plugins', t: 33 },
-      { label: '6. Gateway & PG', t: 43 },
-      { label: '7. Preview Status', t: 52 },
-      { label: '8. Try Locally', t: 58 },
+      { label: 'Hook', t: 0 },
+      { label: 'Separation', t: 6 },
+      { label: 'Integration', t: 14 },
+      { label: '17 Roles', t: 23 },
+      { label: '6 Plugins', t: 33 },
+      { label: 'Gateway', t: 43 },
+      { label: 'Status', t: 52 },
+      { label: 'Run Local', t: 58 },
     ];
 
     const pills = SCENES.map((s) => {
