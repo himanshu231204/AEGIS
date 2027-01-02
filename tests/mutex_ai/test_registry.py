@@ -276,6 +276,14 @@ class LoadTests(unittest.TestCase):
                         load_registry(path)
                     self.assertEqual(str(caught.exception), message)
 
+    def test_file_must_be_utf8(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "registry.json"
+            path.write_bytes(b"\xff\xfe")
+            with self.assertRaises(RegistryError) as caught:
+                load_registry(path)
+            self.assertEqual(str(caught.exception), "registry: file is not UTF-8")
+
 
 class ImportTests(unittest.TestCase):
     """Import a temporary copy of the package with a changed registry."""

@@ -43,6 +43,8 @@ def load_registry(path: Path) -> object:
         data = json.loads(
             path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys
         )
+    except UnicodeDecodeError:
+        raise RegistryError("registry: file is not UTF-8") from None
     except json.JSONDecodeError as error:
         raise RegistryError(
             f"registry: invalid JSON at line {error.lineno} column {error.colno}"
