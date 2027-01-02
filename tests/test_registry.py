@@ -1,11 +1,18 @@
 """Reject an invalid role registry before anything is built from it."""
 
 import copy
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from collections import Counter
+from pathlib import Path
 
 from mutex_ai.contracts.models import REGISTRY
 from mutex_ai.contracts.tools import TOOLS
+from mutex_ai.paths import PACKAGE
 from mutex_ai.registry import RegistryError, validate_registry
 
 
@@ -205,6 +212,58 @@ class ValidatorTests(unittest.TestCase):
     def test_unknown_tool_needs_the_tool_names(self):
         change, _ = ISSUE_CASES["unknown tool"]
         self.assertEqual(len(validate_registry(changed(change))), 17)
+
+
+class ImportTests(unittest.TestCase):
+    """Import a temporary copy of the package with a changed registry."""
+
+    def run_import(self, module, change=lambda entries: None):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            shutil.copytree(
+                PACKAGE,
+                root / "mutex_ai",
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+            (root / "docs").mkdir()
+            (root / "docs/agent-registry.json").write_text(
+                json.dumps({"agents": changed(change)}), encoding="utf-8"
+            )
+            code = f"import {module}; print(mutex_ai.__file__)"
+            result = subprocess.run(
+                [sys.executable, "-c", code],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if result.returncode == 0:
+                # Prove the copy was imported, not the installed checkout.
+                loaded = Path(result.stdout.strip()).resolve()
+                self.assertTrue(loaded.is_relative_to(root.resolve()), loaded)
+            return result
+
+    def assert_stopped(self, module, change, message):
+        result = self.run_import(module, change)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(
+            result.stderr.strip().splitlines()[-1],
+            f"mutex_ai.registry.RegistryError: {message}",
+        )
+
+    def test_current_registry_imports(self):
+        result = self.run_import("mutex_ai.contracts.tools")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_duplicate_id_stops_the_models(self):
+        self.assert_stopped("mutex_ai.contracts.models", *ISSUE_CASES["duplicate id"])
+
+    def test_unknown_tool_stops_the_tools(self):
+        self.assert_stopped("mutex_ai.contracts.tools", *ISSUE_CASES["unknown tool"])
+
+    def test_validation_runs_before_the_map_is_built(self):
+        # Building the map first would raise KeyError instead.
+        self.assert_stopped("mutex_ai.contracts.models", *STRUCTURE_CASES["missing id"])
 
 
 if __name__ == "__main__":
