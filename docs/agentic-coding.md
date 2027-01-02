@@ -13,6 +13,17 @@ A skill is a coding procedure, not a grant of tools or external access. Provide 
 
 For contributors using Visual Studio Code, see the [VS Code setup](vscode.md).
 
+## Google ADK coding skills
+
+From a trusted checkout, preview the installer, then run setup to install the Agents CLI and its ADK development skills for detected coding assistants:
+
+```sh
+uvx google-agents-cli setup --dry-run
+uvx google-agents-cli setup
+```
+
+The default skill installation is user-wide. To scope the skills to this checkout and skip credential checks, use `uvx google-agents-cli setup --workspace --skip-auth`. Keep generated personal settings and installed third-party skills out of your pull request. Open your coding assistant in the repository and use the installed `google-agents-cli-workflow` skill for ADK development. Follow the repository's guarded factory, routing and offline testing rules when applying its guidance. See the [ADK setup guide](https://adk.dev/setup.md).
+
 ## Available skills
 
 Both assistants have matching instructions for these skills.

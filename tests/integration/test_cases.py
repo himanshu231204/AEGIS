@@ -8,7 +8,6 @@ from unittest.mock import patch
 from uuid import uuid4
 
 from psycopg import sql
-from test_supervisor import WorkerCase
 
 from mutex_ai.cases import (
     MAX_EVIDENCE,
@@ -21,6 +20,7 @@ from mutex_ai.cases import (
 from mutex_ai.connectors import PROVIDER, IdentityReader
 from mutex_ai.contracts.gateway import Grant
 from mutex_ai.policy import Policy
+from tests.support.worker import WorkerCase
 
 RULE = replace(SIGNIN_FAILURES, threshold=3, delay=timedelta(0))
 TARGET = Target("c0-endpoint", "card-digest")

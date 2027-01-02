@@ -1,6 +1,6 @@
 # Distributed cancellation and effect publication
 
-[Protocol](a2a.md) · [HTTP client and server](../mutex_ai/cancellation.py) · [MCP adapter](../mutex_ai/effects.py) · [Tests](../tests/test_distributed.py)
+[Protocol](a2a.md) · [HTTP client and server](../mutex_ai/cancellation.py) · [MCP adapter](../mutex_ai/effects.py) · [Tests](../tests/integration/test_distributed.py)
 
 ## Rollout
 
@@ -59,10 +59,10 @@ Exactly-once means one committed database publication per tenant, task and stabl
 
 Install the runtime dependencies and OpenSSL CLI. Run the [disposable database suite](policy.md#reproduce). The default test starts a second Python process on the same machine, exits it immediately after commit, waits for lease expiry, reclaims on attempt two and verifies exactly one checkpoint and receipt. The HTTPS test creates temporary certificates and cancels a live handler on loopback.
 
-To run the same takeover test across two machines, use two isolated test hosts with distinct hostnames, identical checkouts and a shared disposable PostgreSQL primary. Configure MUTEX_AI_TEST_ADMIN_DSN independently on both hosts with access to the temporary test databases and roles. Never use production credentials. On host B expose a test-only command named mutex-ai-failover-worker on the SSH user's PATH that runs python -m tests.failover_worker from the checkout with its virtual environment. Use a pinned known_hosts entry on host A and an authorized noninteractive SSH alias. Run on host A from the project root.
+To run the same takeover test across two machines, use two isolated test hosts with distinct hostnames, identical checkouts and a shared disposable PostgreSQL primary. Configure MUTEX_AI_TEST_ADMIN_DSN independently on both hosts with access to the temporary test databases and roles. Never use production credentials. On host B expose a test-only command named mutex-ai-failover-worker on the SSH user's PATH that runs python -m tests.support.failover_worker from the checkout with its virtual environment. Use a pinned known_hosts entry on host A and an authorized noninteractive SSH alias. Run on host A from the project root.
 
 ```bash
-MUTEX_AI_FAILOVER_SSH=worker-b python -m unittest discover -s tests -p test_distributed.py -k host_loss_after_commit -v
+MUTEX_AI_FAILOVER_SSH=worker-b python -m unittest tests.integration.test_distributed -k host_loss_after_commit -v
 ```
 
 Check that the test ran without skips. With the alias set, SSH failure or a matching hostname fails the test. The harness passes only database name, tenant and worker IDs over stdin. This exercises worker loss across hosts with a surviving primary. PostgreSQL primary promotion and network partitions need separate qualification.

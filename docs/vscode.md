@@ -62,7 +62,7 @@ Full database integration tests create/drop test databases and roles. They must 
 
 Only `settings.json`, `extensions.json`, `launch.json`, `tasks.json` and the non-secret `offline.env` are versioned in `.vscode/`. Keep personal settings in VS Code user settings or local profiles, and do not commit private connection files, credentials, or machine-specific paths. The Git ignore rules and pre-commit hooks reject other tracked IDE paths. These guardrails do not prevent secrets added manually to allowed files; review diffs and never store secrets in them.
 
-After changing shared settings, update the supported inventory and tests in `scripts/check_ide_config.py` and `tests/test_ide_config.py` if needed, stage the intended files and run:
+After changing shared settings, update the supported inventory and tests in `scripts/check_ide_config.py` and `tests/scripts/test_ide_config.py` if needed, stage the intended files and run:
 
 ```bash
 make ide-config

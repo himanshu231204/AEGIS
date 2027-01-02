@@ -39,10 +39,10 @@ MAKE_TARGETS = {
 }
 DEBUG_COMMANDS = {
     ("mutex_ai", ("check",)),
-    ("unittest", ("discover", "-s", "tests", "-p", "test_adk_a2a.py", "-v")),
-    ("unittest", ("discover", "-s", "tests", "-p", "test_safety.py", "-v")),
+    ("unittest", ("discover", "-s", "tests", "-t", ".", "-p", "test_adk_a2a.py", "-v")),
+    ("unittest", ("discover", "-s", "tests", "-t", ".", "-p", "test_safety.py", "-v")),
     ("unittest", ("-v", "mutex_ai.contracts.test_contracts")),
-    ("unittest", ("discover", "-s", "tests", "-p", "test_*.py", "-v")),
+    ("unittest", ("discover", "-s", "tests", "-t", ".", "-p", "test_*.py", "-v")),
 }
 EXTENSIONS = {
     "ms-python.python",
@@ -98,7 +98,7 @@ def validate(root=ROOT):
             and settings.get("python.testing.unittestEnabled") is True
             and settings.get("python.testing.pytestEnabled") is False
             and settings.get("python.testing.unittestArgs")
-            == ["-v", "-s", "tests", "-p", "test_*.py"],
+            == ["-v", "-s", "tests", "-t", ".", "-p", "test_*.py"],
             "settings.json: unittest discovery must match repository tests",
         )
         require(

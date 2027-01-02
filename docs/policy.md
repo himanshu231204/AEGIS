@@ -1,6 +1,6 @@
 # Central authorization for mutex-ai
 
-[Service](../mutex_ai/policy.py) · [PostgreSQL migration](../db/003_policy.sql) · [Tests](../tests/test_policy.py) · [Safety hooks](agent-safety.md)
+[Service](../mutex_ai/policy.py) · [PostgreSQL migration](../db/003_policy.sql) · [Tests](../tests/integration/test_policy.py) · [Safety hooks](agent-safety.md)
 
 This is an internal Python service shared by ADK and the A2A/MCP gateway. PostgreSQL is the central decision store for all workers within one deployment. There is no unauthenticated admin HTTP endpoint. Run operations and lab in independent databases with different credentials.
 
@@ -77,7 +77,7 @@ Policy decisions and plugin observations are separate audit records. Count polic
 Use a disposable PostgreSQL cluster with a test administrator able to create roles and databases. Never point this suite at production. Set MUTEX_AI_TEST_ADMIN_DSN in the test environment. Without it the integration tests skip.
 
 ```bash
-python -m unittest discover -s tests -p '*.py' -v
+python -m unittest discover -s tests -t . -p "test_*.py" -v
 python -m unittest mutex_ai.contracts.test_contracts -v
 ```
 
