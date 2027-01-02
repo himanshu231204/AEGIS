@@ -19,7 +19,7 @@ The [release workflow](../.github/workflows/release.yml) uses PyPI trusted publi
 1. Sets the version in pyproject.toml, runs `uv lock` and merges the change with passing CI. A version can never be uploaded twice.
 2. Creates the tag `v` followed by that exact version on the merged main commit, and pushes it.
 
-The workflow rejects a tag that differs from the version or a commit that is not on main. It repeats the offline checks but not the database tests, so confirm CI passed for that commit first. Add required reviewers to the `pypi` GitHub environment to approve each upload.
+The workflow rejects a tag that differs from the version or a commit that is not on main. It runs every CI job, including the database tests, before it uploads. After the upload it creates a GitHub Release with the same files and their SHA-256 checksums. Add required reviewers to the `pypi` GitHub environment to approve each upload.
 
 A `.dev` version is a snapshot for packaging and evaluation. Publishing one passes no [release gate](production-readiness.md) and supports no deployment.
 
