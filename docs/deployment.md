@@ -1,5 +1,7 @@
 # Deployment guide
 
+Start with the [integration guide](integration-guide.md) to choose a candidate source, rehearse the connector locally and plan read-only qualification.
+
 ## Supported local installation
 
 Use a trusted checkout with the [developer prerequisites](development.md). Keep the default offline settings. Run from the repository root.

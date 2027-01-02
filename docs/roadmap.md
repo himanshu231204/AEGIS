@@ -29,7 +29,7 @@ The documentation standard does not close runtime or release issues. Complete th
 
 ## Product milestones
 
-Stage 1 has a [read-only connector and coverage manager](connector-manager.md). Live source qualification remains open. Start with one authorized service and a named owner.
+Stage 1 has a [read-only connector and coverage manager](connector-manager.md). Live source qualification remains open. Start with one authorized service and a named owner using the [integration guide](integration-guide.md).
 
 | Stage | Deliverable | Exit test |
 | --- | --- | --- |
