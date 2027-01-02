@@ -4,9 +4,9 @@ PY := $(RUN) python
 COMPOSE ?= docker compose
 SOURCES := mutex_ai tests scripts
 
-.PHONY: audit changelog docs agent-config ide-config site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
+.PHONY: audit changelog docs agent-config ide-config site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark qa dev up migrate seed status down ci
 help:
-	@echo 'make setup | dev | docs | agent-config | ide-config | check | package | audit | changelog | site | integration | benchmark | format | migrate | status | down'
+	@echo 'make setup | dev | docs | agent-config | ide-config | check | qa | package | audit | changelog | site | integration | benchmark | format | migrate | status | down'
 sync:
 	uv sync --locked
 	uv pip check
@@ -57,6 +57,8 @@ site-data:
 site: site-data
 	$(PY) -m http.server 4173 --bind 127.0.0.1 --directory site
 check: lint typecheck contracts test
+qa:
+	@UV_OFFLINE=1 $(PY) scripts/qa.py
 integration:
 	@test -n "$$MUTEX_AI_TEST_ADMIN_DSN" || (echo 'Set MUTEX_AI_TEST_ADMIN_DSN for a disposable PostgreSQL cluster'; exit 1)
 	MUTEX_AI_BENCHMARK=1 $(PY) scripts/integration.py

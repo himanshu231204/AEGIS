@@ -161,7 +161,7 @@
       "args": [
         "agent-config"
       ],
-      "detail": "Validate .agent and .claude configuration.",
+      "detail": "Validate .agents and .claude configuration.",
       "problemMatcher": [],
       "runOptions": {
         "runOn": "default"

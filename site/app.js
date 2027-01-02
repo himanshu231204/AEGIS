@@ -53,6 +53,7 @@
       docs: [
         ['Production readiness', 'production-readiness.md'],
         ['Testing strategy', 'testing-strategy.md'],
+        ['QA Agent Toolkit', 'qa-agent-toolkit.md'],
         ['Decision harness', 'decision-harness.md'],
         ['PostgreSQL callback cost', 'callback-benchmark.md'],
         ['Dependency and build integrity', 'dependency-security.md'],

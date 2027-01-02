@@ -8,7 +8,12 @@
 
 ## Coding assistants
 
-Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imports this file. See docs/agentic-coding.md for setup and reviewer boundaries. Run make agent-config after changes to coding-assistant configuration. Keep personal overrides out of Git. Shared VS Code configuration lives in .vscode/; keep it offline by default, run make ide-config after changes, and follow docs/vscode.md.
+Use the shared rules and skills in .agents/ (Codex and Antigravity) and the mirrored .claude/ skills. CLAUDE.md imports this file. See docs/agentic-coding.md for setup and reviewer boundaries. Run make agent-config after changes to coding-assistant configuration. Keep personal overrides out of Git. Shared VS Code configuration lives in .vscode/; keep it offline by default, run make ide-config after changes, and follow docs/vscode.md.
+
+## QA workflow
+
+- Use qa-test-plan to map acceptance criteria to tests; select the applicable qa-unit-test, qa-integration-test, qa-security-test, qa-agent-evaluation, qa-regression-test, qa-performance-test or qa-release-quality-gate skill. See docs/qa-agent-toolkit.md for client invocation and evidence requirements. These contributor skills do not create runtime agents or grant permissions.
+- Run make qa from a synced trusted checkout with no local .env or database/failover opt-ins for a structured offline command report. It does not replace disposable database integration, package verification or release qualification. Inspect skipped tests and failures independently. Keep all security gates intact.
 
 ## Superpowers workflow
 

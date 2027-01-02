@@ -15,7 +15,7 @@ class AgentConfigTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         config_paths = ["CLAUDE.md", ".claude/settings.json"]
-        for folder in (".agent", ".claude"):
+        for folder in (".agents", ".claude"):
             config_paths.append(f"{folder}/rules/engineering.md")
             config_paths.extend(f"{folder}/skills/{name}/SKILL.md" for name in SKILLS)
             config_paths.extend(f"{folder}/agents/{name}.md" for name in REVIEWERS)
@@ -27,8 +27,36 @@ class AgentConfigTests(unittest.TestCase):
     def test_checked_in_files(self):
         self.assertEqual(check(ROOT), [])
 
+    def test_qa_skill_inventory(self):
+        expected = {
+            "qa-test-plan",
+            "qa-unit-test",
+            "qa-integration-test",
+            "qa-security-test",
+            "qa-agent-evaluation",
+            "qa-regression-test",
+            "qa-performance-test",
+            "qa-release-quality-gate",
+        }
+        self.assertLessEqual(expected, SKILLS)
+
+    def test_legacy_customizations_are_rejected(self):
+        path = self.root / ".agent/skills/duplicate/SKILL.md"
+        path.parent.mkdir(parents=True)
+        path.write_text("duplicate")
+        self.assertTrue(any("legacy" in error for error in check(self.root)))
+
+    def test_legacy_local_notes_are_allowed(self):
+        path = self.root / ".agent/local"
+        path.mkdir(parents=True)
+        self.assertEqual(check(self.root), [])
+
+    def test_missing_qa_skill(self):
+        (self.root / ".claude/skills/qa-security-test/SKILL.md").unlink()
+        self.assertTrue(any("missing skills" in error for error in check(self.root)))
+
     def test_missing_skill(self):
-        (self.root / ".agent/skills/implement-issue/SKILL.md").unlink()
+        (self.root / ".agents/skills/implement-issue/SKILL.md").unlink()
         self.assertTrue(any("missing skills" in error for error in check(self.root)))
 
     def test_instruction_drift(self):
@@ -37,7 +65,7 @@ class AgentConfigTests(unittest.TestCase):
         self.assertIn("update-docs: companion skills differ", check(self.root))
 
     def test_invalid_frontmatter(self):
-        path = self.root / ".agent/agents/test-reviewer.md"
+        path = self.root / ".agents/agents/test-reviewer.md"
         path.write_text("---\nname: [\n---\nInstructions\n")
         self.assertTrue(check(self.root))
 
