@@ -25,3 +25,9 @@ site/data/
 .idea/
 .vscode/
 .DS_Store
+
+# Local coding-assistant preferences
+.claude/settings.local.json
+CLAUDE.local.md
+.agent/local/
+.claude/agent-memory-local/

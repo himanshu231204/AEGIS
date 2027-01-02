@@ -6,6 +6,10 @@
 - Use Python 3.12, uv and the checked-in lockfile. Run `make setup` in a trusted checkout. Run `make sync smoke` without installing Git hooks.
 - Keep changes focused. Preserve unrelated edits. Never commit .env, .mutex-ai, private evidence, keys or generated local credentials.
 
+## Coding assistants
+
+Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imports this file. See docs/agentic-coding.md for setup and reviewer boundaries. Run make agent-config after changes to coding-assistant configuration. Keep personal overrides out of Git.
+
 ## Architecture and safety
 
 - docs/agent-registry.json owns role IDs, instructions mapping, tools, session keys and delegates. Keep the 13 operations roles separate from the four lab roles. Check the matching SQL seed, model profiles and instruction files when changing the registry.

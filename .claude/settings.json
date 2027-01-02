@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.mutex-ai/**)",
+      "Read(./.aegis/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.password)",
+      "Read(./**/*.dump)",
+      "Read(./**/*.sql.gz)",
+      "Read(./.claude/settings.local.json)",
+      "Read(./CLAUDE.local.md)",
+      "Read(./.agent/local/**)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./.mutex-ai/**)",
+      "Edit(./.aegis/**)",
+      "Edit(./**/*.pem)",
+      "Edit(./**/*.key)",
+      "Edit(./**/*.p12)",
+      "Edit(./**/*.password)",
+      "Edit(./**/*.dump)",
+      "Edit(./**/*.sql.gz)",
+      "Edit(./.claude/settings.local.json)",
+      "Edit(./CLAUDE.local.md)",
+      "Edit(./.agent/local/**)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git tag *)",
+      "Bash(gh release create *)",
+      "Bash(uv publish *)",
+      "Bash(twine upload *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(docker compose down *--volumes*)",
+      "Bash(docker compose down *-v*)"
+    ]
+  }
+}

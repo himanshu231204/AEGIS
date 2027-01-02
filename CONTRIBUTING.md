@@ -14,3 +14,5 @@ Read the [handbook](docs/README.md) and [review responsibilities](docs/governanc
 Use `uv add` or `uv lock --upgrade-package NAME` for dependency changes. Keep the compatibility requirements files synchronized with the direct runtime pins. Review lockfile changes and run the ADK/A2A probe. Do not edit generated schemas by hand.
 
 Contributions are submitted under the repository's [Apache License 2.0](LICENSE).
+
+For coding assistants, follow the [agentic coding setup](docs/agentic-coding.md). The shared contribution requirements in AGENTS.md apply regardless of assistant.
