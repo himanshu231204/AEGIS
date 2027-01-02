@@ -18,6 +18,7 @@ COMMANDS = (
     ("uv", "run", "--locked", "pre-commit", "run", "--all-files"),
 )
 OPT_INS = ("MUTEX_AI_TEST_ADMIN_DSN", "MUTEX_AI_FAILOVER_SSH", "MUTEX_AI_BENCHMARK")
+MAKE_FLAGS = ("MAKEFLAGS", "MFLAGS", "GNUMAKEFLAGS")
 EXCLUDED = (
     "database integration",
     "callback benchmarks",
@@ -64,7 +65,9 @@ def run_qa(root, environ, output):
     report["revision"] = git_context(root)
     report["platform"] = platform.system()
     report["python"] = platform.python_version()
-    env = {**environ, "UV_OFFLINE": "1"}
+    # Flags such as -i from a parent make would hide failures in the nested checks.
+    env = {k: v for k, v in environ.items() if k not in MAKE_FLAGS}
+    env["UV_OFFLINE"] = "1"
     for command in COMMANDS:
         start = time.monotonic()
         try:

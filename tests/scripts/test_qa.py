@@ -55,6 +55,23 @@ class QARunnerTests(unittest.TestCase):
         self.assertEqual([item["exit_code"] for item in report["checks"]], [2, 0, 0])
 
     @patch("scripts.qa.subprocess.run")
+    def test_parent_make_flags_do_not_reach_checks(self, execute):
+        execute.return_value = subprocess.CompletedProcess([], 0)
+        environ = {
+            "MAKEFLAGS": "i",
+            "MFLAGS": "-i",
+            "GNUMAKEFLAGS": "-i",
+            "PATH": "/synthetic",
+        }
+        with patch("scripts.qa.git_context", return_value={}):
+            self.assertEqual(run_qa(self.root, environ, io.StringIO()), 0)
+        self.assertEqual(execute.call_count, len(COMMANDS))
+        for call in execute.call_args_list:
+            self.assertEqual(
+                call.kwargs["env"], {"PATH": "/synthetic", "UV_OFFLINE": "1"}
+            )
+
+    @patch("scripts.qa.subprocess.run")
     def test_launch_failure_is_reported_without_leaking_error(self, execute):
         execute.side_effect = OSError("secret-canary")
         output = io.StringIO()

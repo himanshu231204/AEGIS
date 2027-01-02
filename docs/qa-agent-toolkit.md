@@ -51,7 +51,15 @@ make -s qa
 
 The [runner](../scripts/qa.py) sequentially invokes make check, make smoke and the locked pre-commit command. It sets UV_OFFLINE=1, streams command output to stderr and emits a JSON summary to stdout. It does not change dependencies, create databases, invoke a cloud evaluator or publish anything. Do not use it as an OS network sandbox. Tests and existing hooks are trusted repository code; use a clean dedicated development environment.
 
-Exit codes: 0 means all three commands exited successfully in offline development scope; 1 means a command failed or could not launch; 2 means the runner was blocked before execution. The runner refuses .env or the presence of MUTEX_AI_TEST_ADMIN_DSN, MUTEX_AI_FAILOVER_SSH or MUTEX_AI_BENCHMARK (even empty values). It does not read their values into the report. Use a verified disposable cluster and the existing integration command separately; never simply unset safeguards to run against operational infrastructure.
+The JSON `status` is `pass`, `fail` or `blocked`. Read it to tell a failed check from a blocked run: Make exits with 2 for both, so `make qa` only distinguishes zero from nonzero. Call the runner directly when a script needs separate exit codes:
+
+```sh
+uv run --locked python scripts/qa.py
+```
+
+The runner exits with 0 when all three commands succeeded in offline development scope, 1 when a command failed or could not launch, and 2 when it was blocked before execution. It drops flags inherited from a parent `make`, so `make -i qa` still reports a failed check in the JSON, although Make itself then exits with 0.
+
+The runner refuses .env or the presence of MUTEX_AI_TEST_ADMIN_DSN, MUTEX_AI_FAILOVER_SSH or MUTEX_AI_BENCHMARK (even empty values). It does not read their values into the report. Use a verified disposable cluster and the existing integration command separately; never simply unset safeguards to run against operational infrastructure.
 
 JSON schema version 1 contains scope, status, release_qualified (always false), excluded, note, blockers and checks. When executed it also records revision (commit and dirty flag, null if Git is unavailable), platform and Python version. Each ordered check records command, status, exit_code and duration_ms. The script continues after individual command errors to collect evidence. Raw logs and credentials are not included. Command success does not imply all discovered tests ran: inspect unittest summaries and report skipped tests explicitly. A dirty tree, unknown commit or missing evidence cannot qualify an immutable release.
 
