@@ -4,6 +4,12 @@
 
 Use the project skills in .claude/skills for issue implementation, contract changes, reviews, verification, documentation and release preparation. Shared repository guidance lives in AGENTS.md. See [the agentic coding guide](docs/agentic-coding.md).
 
+## Superpowers
+
+Invoke `superpowers:using-superpowers` with the Skill tool at the start of every task, before exploring, editing or answering, then invoke each skill it points to. If it is already loaded in the session, go straight to the skills that apply. Follow the paths and limits under "Superpowers workflow" in AGENTS.md. Use the project skills in .claude/skills alongside them for repository-specific steps.
+
+If the plugin is missing, ask the user to run `/plugin install superpowers@claude-plugins-official`.
+
 ## Tests
 
 Tests use `unittest`, not pytest. Run one file, or filter by test name:

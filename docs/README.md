@@ -12,7 +12,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 - [Implementation roadmap](roadmap.md)
 - [Contributor backlog](contributor-backlog.md)
 - [Architecture decision log](decisions.md)
-- [Website design](superpowers/specs/2027-01-01-mutex-ai-pages-design.md)
+- [Website design](../.superpowers/specs/2027-01-01-mutex-ai-pages-design.md)
 
 ## Architecture and agents
 
