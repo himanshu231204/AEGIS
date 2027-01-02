@@ -1,20 +1,18 @@
 """Build an ADK App from a trusted role-specific builder."""
 
 import json
-from pathlib import Path
 
 from google.adk.agents import LlmAgent
 from google.adk.apps.app import App
 from google.adk.runners import Runner
 from google.adk.workflow import Workflow
 
-from contracts.models import AGENTS
-from contracts.tools import TOOLS
-
+from .contracts.models import AGENTS
+from .contracts.tools import TOOLS
+from .paths import DATA
 from .safety import REQUIRED, Authority, Controls, confirmed
 
-ROOT = Path(__file__).resolve().parents[1]
-PROFILES = json.loads((ROOT / "docs/model-routing.json").read_text())["profiles"]
+PROFILES = json.loads((DATA / "docs/model-routing.json").read_text())["profiles"]
 
 
 async def create(role_id: str, *, zone: str, authority: Authority, builder) -> App:
@@ -37,7 +35,7 @@ async def create(role_id: str, *, zone: str, authority: Authority, builder) -> A
     route = routes[0] if routes else None
     name = role_id.lower() + "_" + role["name"].lower().replace(" ", "_")
     text = (
-        (ROOT / "agents" / zone / name / "instruction.md")
+        (DATA / "agents" / zone / name / "instruction.md")
         .read_text(encoding="utf-8")
         .strip()
     )

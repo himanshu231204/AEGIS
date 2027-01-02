@@ -1,7 +1,6 @@
 """Local profiles. No configuration here enables a live model or remote actions."""
 
 import json
-from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
@@ -9,7 +8,8 @@ from psycopg.conninfo import conninfo_to_dict
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT = Path(__file__).resolve().parents[1]
+from .paths import DATA
+
 Zone = Literal["operations", "lab"]
 PORTS = {"operations": 55431, "lab": 55432}
 
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
             or not params.get("password")
         ):
             raise ValueError("expected local zone database")
-        registry = json.loads((ROOT / "docs/agent-registry.json").read_text())
+        registry = json.loads((DATA / "docs/agent-registry.json").read_text())
         roles = {a["id"] for a in registry["agents"] if a["zone"] == self.zone}
         for role, pin in self.cards.items():
             url = urlsplit(pin.url)

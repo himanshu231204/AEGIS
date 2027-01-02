@@ -3,4 +3,4 @@
 *.jpg binary
 *.pdf binary
 uv.lock linguist-generated=true
-contracts/generated/** linguist-generated=true
+mutex_ai/contracts/generated/** linguist-generated=true

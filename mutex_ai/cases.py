@@ -11,8 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, timedelta
 from uuid import UUID, uuid4
 
-from contracts.models import AGENTS, IO
-
+from .contracts.models import AGENTS, IO
 from .policy import Limits, one, permitted, record
 from .supervisor import Supervisor
 

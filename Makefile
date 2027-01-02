@@ -2,11 +2,11 @@
 RUN := uv run --locked
 PY := $(RUN) python
 COMPOSE ?= docker compose
-SOURCES := mutex_ai contracts tests scripts
+SOURCES := mutex_ai tests scripts
 
-.PHONY: docs help setup sync hooks smoke check lint format typecheck contracts test integration benchmark dev up migrate seed status down ci
+.PHONY: docs help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark dev up migrate seed status down ci
 help:
-	@echo 'make setup | dev | docs | check | integration | benchmark | format | migrate | status | down'
+	@echo 'make setup | dev | docs | check | package | integration | benchmark | format | migrate | status | down'
 sync:
 	uv sync --locked
 	uv pip check
@@ -31,11 +31,15 @@ format:
 typecheck:
 	$(RUN) mypy
 contracts:
-	$(PY) -m contracts.export
-	git diff --exit-code -- contracts/generated
-	$(PY) -m unittest contracts.test_contracts -v
+	$(PY) -m mutex_ai.contracts.export
+	git diff --exit-code -- mutex_ai/contracts/generated
+	$(PY) -m unittest mutex_ai.contracts.test_contracts -v
 test:
 	$(PY) -m unittest discover -s tests -p '*.py' -v
+package:
+	rm -rf dist
+	uv build
+	$(PY) scripts/check_package.py $(TAG)
 check: lint typecheck contracts test
 integration:
 	@test -n "$$AEGIS_TEST_ADMIN_DSN" || (echo 'Set AEGIS_TEST_ADMIN_DSN for a disposable PostgreSQL cluster'; exit 1)

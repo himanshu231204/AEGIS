@@ -35,7 +35,7 @@ mutex-ai brings coordinated AI agents and deterministic security controls into a
 
 Work on authorized environments only. Automated exploitation of live systems, retaliation against external systems and unrestricted shell access are outside this design.
 
-This project was previously named AEGIS. Settings, database objects and contract IDs keep the `aegis` prefix so existing installations continue to work. See [D33](docs/decisions.md).
+Settings, database objects and contract IDs keep the `aegis` prefix so existing installations from before the rename continue to work. See [D33](docs/decisions.md).
 
 ## Architecture
 
@@ -111,6 +111,7 @@ Use `make down` to stop services while preserving local volumes.
 | --- | --- |
 | `make smoke` | Verify configuration and ADK/A2A compatibility |
 | `make docs` | Validate local documentation links, headings and configuration names |
+| `make package` | Build the wheel and test it in a clean environment |
 | `make check` | Run lint, type checks, contracts and tests |
 | `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
 
@@ -120,10 +121,9 @@ Follow the [developer setup](docs/development.md), [configuration reference](doc
 
 ```text
 mutex-ai/
-├── mutex_ai/   # Runtime, authorization, supervision and safety
+├── mutex_ai/        # Runtime, authorization, supervision, safety and typed contracts
 ├── agents/          # Versioned role instructions by zone
 ├── assets/          # Project identity
-├── contracts/       # Typed API and MCP contracts
 ├── db/              # PostgreSQL migrations, seeds and isolation tests
 ├── docs/            # Architecture, engineering and operations handbook
 ├── scripts/         # Verification tooling

@@ -12,7 +12,7 @@ For the standard Python AgentLoader in google-adk 2.17.1, use one direct child p
 | agents/lab/ | Four isolated evaluation entry points |
 | [B1 instructions](../agents/operations/b1_identity_analyst/instruction.md) | Role-specific behavior checked into Git |
 | mutex_ai/ | Guarded factory and planned, workflow builders, callbacks and A2A adapters |
-| contracts/ | Existing private API and MCP contracts |
+| mutex_ai/contracts/ | Existing private API and MCP contracts |
 | docs/agent-registry.json | One source of truth for tools, delegation and state keys |
 
 ### Planned Python package for B1

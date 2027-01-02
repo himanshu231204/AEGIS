@@ -5,9 +5,10 @@ from uuid import UUID
 
 import psycopg
 
-from .config import ROOT, Zone
+from .config import Zone
+from .paths import DATA
 
-SQL = ROOT / "db"
+SQL = DATA / "db"
 
 
 def plan(zone: Zone) -> list[tuple[str, str, str]]:

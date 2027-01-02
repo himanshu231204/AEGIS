@@ -8,9 +8,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from contracts.models import AGENTS
-from contracts.tools import TOOLS
-
+from .contracts.models import AGENTS
+from .contracts.tools import TOOLS
 from .factory import PROFILES
 
 

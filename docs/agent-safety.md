@@ -31,7 +31,7 @@ In an isolated Python 3.12 environment from the repository root:
 ```bash
 python -m pip install -r mutex_ai/requirements.txt
 python -m unittest discover -s tests -p '*.py'
-python -m unittest contracts.test_contracts
+python -m unittest mutex_ai.contracts.test_contracts
 ```
 
 Offline plugin tests use synthetic builders and a fake authority. The PostgreSQL integration suite tests the policy adapter separately. The [callback benchmark](callback-benchmark.md) measures policy overhead. Live credentials, provider bindings and source-specific redaction still require deployment qualification. Do not serve traffic until these dependencies and the acceptance checks below are verified. Sanitize at ingress before ADK, including any supplied state deltas. Review upstream SDK logs for sensitive exception data. Independently enforce policy at every provider and tool boundary.

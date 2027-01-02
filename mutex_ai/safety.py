@@ -10,7 +10,7 @@ from typing import Protocol
 from google.adk.plugins.base_plugin import BasePlugin
 from pydantic import ValidationError
 
-from contracts.tools import TOOLS
+from .contracts.tools import TOOLS
 
 
 @dataclass(frozen=True, repr=False)

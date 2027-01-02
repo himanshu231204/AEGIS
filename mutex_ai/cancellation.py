@@ -9,9 +9,8 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from contracts.gateway import Failure, bearer_dependency
-from contracts.models import AGENTS
-
+from .contracts.gateway import Failure, bearer_dependency
+from .contracts.models import AGENTS
 from .policy import one, task_row
 from .supervisor import opaque
 

@@ -13,8 +13,9 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from pydantic import ValidationError
 
-from mutex_ai.config import ROOT, Settings
+from mutex_ai.config import Settings
 from mutex_ai.migrations import SQL, migrate, seed
+from mutex_ai.paths import WORK
 from mutex_ai.telemetry import Telemetry
 
 DSN = os.getenv("AEGIS_TEST_ADMIN_DSN")
@@ -27,7 +28,7 @@ class Foundation(unittest.TestCase):
         self.addCleanup(env.stop)
 
     def test_offline(self):
-        settings = Settings(_env_file=ROOT / ".env.example")
+        settings = Settings(_env_file=WORK / ".env.example")
         self.assertEqual(settings.profile, "offline")
         with self.assertRaises(PermissionError):
             settings.require_card("B1")

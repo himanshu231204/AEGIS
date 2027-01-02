@@ -14,9 +14,9 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from failover_worker import ARGS, identity
 from test_supervisor import WorkerCase
 
-from contracts.gateway import Failure, Gateway
-from contracts.models import AGENTS
 from mutex_ai.cancellation import CancelClient, Endpoint, cancellation_app
+from mutex_ai.contracts.gateway import Failure, Gateway
+from mutex_ai.contracts.models import AGENTS
 from mutex_ai.effects import TransactionalPorts, checkpoint, publish_prepared
 
 

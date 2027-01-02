@@ -7,9 +7,8 @@ from uuid import uuid4
 
 from psycopg.types.json import Jsonb
 
-from contracts.gateway import Failure
-from contracts.tools import TOOLS
-
+from .contracts.gateway import Failure
+from .contracts.tools import TOOLS
 from .policy import one
 from .supervisor import Lease, opaque
 
