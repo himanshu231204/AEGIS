@@ -81,7 +81,7 @@ Read the [high-level design](docs/high-level-design.md), [low-level design](docs
 | Agent runtime | Google ADK 2.17.1, native workflows, Runner and plugins |
 | Peer protocol | A2A 1.0 HTTP+JSON, Python SDK 1.4.1 |
 | API and tools | FastAPI, Pydantic, MCP |
-| State and audit | PostgreSQL, zone isolation and scoped grants |
+| State and audit | PostgreSQL, Psycopg 3 and SQLAlchemy Core for filtered case reads |
 | Model routing | LiteLLM via ADK adapter (planned) |
 | Evaluation | Google ADK Eval, self-hosted Langfuse and optional Jev shadow pilot (planned) |
 | Engineering | Python 3.12, uv, Ruff, mypy, pre-commit, GitHub Actions |

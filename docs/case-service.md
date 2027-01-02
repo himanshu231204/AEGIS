@@ -30,9 +30,12 @@ from mutex_ai.cases import SIGNIN_FAILURES, CaseService, Target
 
 service = CaseService(policy, service_id, [SIGNIN_FAILURES], Target(endpoint_key, card_digest))
 service.tick()
+service.list_cases(state="investigating", asset=asset_id)
 service.status(reference)
 service.close(reviewer_id, reference, version)
 ```
+
+list_cases() requires case.manage and returns dictionaries containing reference, state and asset. Both keyword filters are optional and combine when supplied. Results are limited to the newest 100 managed cases, ordered by creation time and then work ID descending.
 
 A C0 worker calls request(task) to rebuild its [A2A request](a2a.md) and check it against the digest stored at admission. Each step is a single short transaction. After a crash, the next tick continues from the last committed step.
 

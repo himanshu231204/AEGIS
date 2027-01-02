@@ -127,6 +127,21 @@ class CaseTests(WorkerCase):
     def finish(self, lease, result="summary"):
         self.assertTrue(self.bot.finish(lease, result))
 
+    def test_list_cases(self):
+        self.assertEqual(self.service.list_cases(), [])
+        reference, _, _ = self.open()
+        state = self.service.status(reference)["state"]
+        expected = [{"reference": reference, "state": state, "asset": self.asset}]
+        self.assertEqual(self.service.list_cases(), expected)
+        self.assertEqual(
+            self.service.list_cases(state=state, asset=self.asset), expected
+        )
+        self.assertEqual(self.service.list_cases(state="closed"), [])
+        self.assertEqual(self.service.list_cases(asset=uuid4()), [])
+        denied = CaseService(self.policy, self.reviewer, [RULE], TARGET)
+        with self.assertRaises(PermissionError):
+            denied.list_cases()
+
     def test_threshold_and_benign_control(self):
         self.burst(2)
         self.event(at=-900)

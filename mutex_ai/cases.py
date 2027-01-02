@@ -11,6 +11,9 @@ from dataclasses import dataclass
 from datetime import UTC, timedelta
 from uuid import UUID, uuid4
 
+from sqlalchemy import column, select, table
+from sqlalchemy.dialects.postgresql import psycopg
+
 from .contracts.models import AGENTS, IO
 from .policy import Limits, one, permitted, record
 from .supervisor import Supervisor
@@ -281,6 +284,42 @@ class CaseService:
             self._state(c, case, "closed", "closed_benign", reviewer)
 
     # Reads
+
+    def list_cases(self, *, state=None, asset=None):
+        """Return up to 100 recent managed cases for this service's tenant."""
+        work = table(
+            "work",
+            *(
+                column(k)
+                for k in ("tenant_id", "id", "created_at", "reference", "state")
+            ),
+        )
+        control = table(
+            "case_control", column("tenant_id"), column("scope"), column("asset")
+        )
+        query = (
+            select(work.c.reference, work.c.state, control.c.asset)
+            .join_from(
+                work,
+                control,
+                (control.c.tenant_id == work.c.tenant_id)
+                & (control.c.scope == work.c.id),
+            )
+            .where(work.c.tenant_id == self.tid)
+            .order_by(work.c.created_at.desc(), work.c.id.desc())
+            .limit(100)
+        )
+        if state is not None:
+            query = query.where(work.c.state == state)
+        if asset is not None:
+            query = query.where(control.c.asset == UUID(str(asset)))
+        # Compile for the existing Psycopg cursor so authorization and the read
+        # share the same transaction, role and tenant-local settings.
+        statement = query.compile(dialect=psycopg.dialect())
+        with self.policy.tx() as c:
+            self._manage(c)
+            c.execute(str(statement), statement.params)
+            return c.fetchall()
 
     def status(self, reference):
         with self.policy.tx() as c:
