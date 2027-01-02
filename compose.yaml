@@ -1,4 +1,4 @@
-name: aegis-dev
+name: mutex-ai-dev
 
 x-db: &db
   image: postgres:17.12

@@ -30,6 +30,8 @@ make down
 | operations | 55431 | aegis_operations | 13 |
 | lab | 55432 | aegis_lab | 4 |
 
+If you ran the databases before the project was renamed, run `docker compose -p aegis-dev down` first. The old containers use the same ports. The old volumes are kept but no longer used.
+
 Use `make up`, `make migrate`, `make seed` and `make status` for separate steps. For one zone use `uv run --locked python -m mutex_ai status --zone lab`. Status returns a failure for pending or inconsistent migrations. Keep the two password files while their volumes exist. Stopping with `make down` preserves data. To recover a stopped environment, rerun `make dev`. If authentication fails after a password file was lost, restore the original local secret or restore the corresponding database backup into a new environment.
 
 The [migration runner](../mutex_ai/migrations.py) takes a transaction advisory lock, verifies zone and history, strips each reviewed outer SQL transaction wrapper and commits the schema and ledger atomically. Existing unmanaged databases are rejected. Take a backup before changes and restore it to a separate fresh cluster if rollback is necessary. Never rewrite a shipped migration. Append a new numbered SQL file and update the plan and tests. Tenant seeding is a separate idempotent development step.

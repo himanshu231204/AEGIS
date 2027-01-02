@@ -122,13 +122,17 @@ The [case service](case-service.md) is a library over the policy and supervisor 
 
 The name `aegis` is already used on PyPI. The project, repository and distribution are now `mutex-ai`, and the Python package is `mutex_ai` instead of `aegis_runtime`. There is no compatibility package because nothing has been released. Update imports and commands to `mutex_ai`.
 
-These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, database names and owner, `aegis.tenant_id`, `AEGIS_*` settings, the `.aegis` directory, the `aegis-dev` Compose project, `aegis.v1` and the role skill IDs, token audiences and telemetry names. Applied migrations are checksummed, and the rest are shared with deployed settings, volumes or peers. Renaming them was rejected for this change because it needs a data migration and a coordinated contract version. Affected documents: [configuration](configuration-reference.md), [database](database.md) and [A2A](a2a.md).
+These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, database names and owner, `aegis.tenant_id`, `AEGIS_*` settings, the `.aegis` directory, `aegis.v1` and the role skill IDs, token audiences and telemetry names. Applied migrations are checksummed, and the rest are shared with deployed settings or peers. Renaming them was rejected for this change because it needs a data migration and a coordinated contract version. Affected documents: [configuration](configuration-reference.md), [database](database.md) and [A2A](a2a.md).
 
 ## 2027-01-02 · D34 · Installable package and trusted publishing
 
 The distribution ships one top-level package, `mutex_ai`. The contracts moved to `mutex_ai.contracts` because a top-level `contracts` package could collide with other distributions. The registry, model routes, role instructions, migrations and seeds stay in their reviewed locations and are copied into the wheel as `mutex_ai/_data`. An installed copy reads `.env` and `.aegis` from the working directory, never from site-packages.
 
 Moving the data files into the package was rejected because it would change every handbook link for no runtime benefit. Stored PyPI tokens were rejected in favor of trusted publishing. Exact dependency pins are kept, so the package needs its own environment. Affected documents: [release process](release-process.md) and [API contracts](api.md).
+
+## 2027-01-02 · D35 · Compose project renamed
+
+The local Compose project is now `mutex-ai-dev` instead of `aegis-dev`. This supersedes the part of D33 that kept the old name. Compose prefixes containers, networks and volumes with the project name, so the next `make dev` creates new, empty databases. They hold only synthetic tenants. The old volumes are kept until a developer removes them. See [development](development.md).
 
 ## Unresolved before deployment
 
