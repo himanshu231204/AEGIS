@@ -33,17 +33,6 @@ PRIVATE_PATHS = {
     "./CLAUDE.local.md",
     "./.agent/local/**",
 }
-REVIEW_COMMANDS = {
-    "git push *",
-    "git tag *",
-    "gh release create *",
-    "uv publish *",
-    "twine upload *",
-    "git reset --hard *",
-    "git clean *",
-    "docker compose down *--volumes*",
-    "docker compose down *-v*",
-}
 
 
 def read_frontmatter(path):
@@ -155,7 +144,6 @@ def check(root=ROOT):
             "deny": sorted(
                 f"{tool}({path})" for tool in ("Read", "Edit") for path in PRIVATE_PATHS
             ),
-            "ask": sorted(f"Bash({cmd})" for cmd in REVIEW_COMMANDS),
         }
         require(
             isinstance(settings, dict) and set(settings) == {"$schema", "permissions"},
@@ -165,8 +153,8 @@ def check(root=ROOT):
             settings.get("permissions", {}) if isinstance(settings, dict) else {}
         )
         require(
-            isinstance(permissions, dict) and set(permissions) == {"deny", "ask"},
-            ".claude/settings.json: expected deny and ask rules only",
+            isinstance(permissions, dict) and set(permissions) == {"deny"},
+            ".claude/settings.json: expected deny rules only",
         )
         for key, values in expected.items():
             actual = permissions.get(key) if isinstance(permissions, dict) else None

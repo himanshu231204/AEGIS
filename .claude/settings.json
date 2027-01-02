@@ -28,17 +28,6 @@
       "Edit(./.claude/settings.local.json)",
       "Edit(./CLAUDE.local.md)",
       "Edit(./.agent/local/**)"
-    ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(git tag *)",
-      "Bash(gh release create *)",
-      "Bash(uv publish *)",
-      "Bash(twine upload *)",
-      "Bash(git reset --hard *)",
-      "Bash(git clean *)",
-      "Bash(docker compose down *--volumes*)",
-      "Bash(docker compose down *-v*)"
     ]
   }
 }
