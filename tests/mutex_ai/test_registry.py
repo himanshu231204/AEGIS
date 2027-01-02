@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from types import MappingProxyType
 from unittest import mock
 
 from google.adk.agents import LlmAgent
@@ -16,8 +17,8 @@ from google.adk.agents import LlmAgent
 from mutex_ai.contracts.models import REGISTRY
 from mutex_ai.contracts.tools import TOOLS
 from mutex_ai.factory import create
-from mutex_ai.paths import PACKAGE
-from mutex_ai.registry import RegistryError, validate_registry
+from mutex_ai.paths import DATA, PACKAGE
+from mutex_ai.registry import RegistryError, load_registry, validate_registry
 from tests.mutex_ai.test_safety import FakeAuthority, LocalModel
 
 
@@ -182,6 +183,38 @@ GRAPH_CASES = {
         add_role("B6", "operations"),
         "registry role B6: expected one caller, found none",
     ),
+    "specialist with a delegate": (
+        both(add_role("B6", "operations"), add("B1", "delegates", "B6")),
+        "registry role B1: llm role cannot delegate",
+    ),
+    "root without a workflow": (
+        put("C0", "kind", "llm"),
+        "registry role C0: llm role cannot delegate",
+    ),
+}
+
+NO_AGENTS = "registry: expected an object with an agents list"
+FILE_CASES = {
+    "missing agents": ("{}", NO_AGENTS),
+    "list at the top": ("[]", NO_AGENTS),
+    "null at the top": ("null", NO_AGENTS),
+    "malformed JSON": ('{"agents": [}', "registry: invalid JSON at line 1 column 13"),
+    "repeated agents": (
+        '{"agents": [], "agents": []}',
+        "registry: duplicate key agents",
+    ),
+    "repeated id": (
+        '{"agents": [{"id": "Z9", "id": "B1"}]}',
+        "registry: duplicate key id",
+    ),
+    "repeated tools": (
+        '{"agents": [{"id": "B1", "tools": ["asset.read"], "tools": []}]}',
+        "registry role B1: duplicate key tools",
+    ),
+    "repeated key with a malformed id": (
+        '{"agents": [{"id": "../B1", "tools": [], "tools": []}]}',
+        "registry: duplicate key tools",
+    ),
 }
 
 
@@ -215,7 +248,8 @@ class ValidatorTests(unittest.TestCase):
                     self.assertEqual(str(caught.exception), message)
 
     def test_registry_must_be_a_list(self):
-        for entries in (None, {}, "C0", tuple(REGISTRY)):
+        # A mapping proxy cannot be copied, so the type is checked first.
+        for entries in (None, {}, "C0", tuple(REGISTRY), MappingProxyType({})):
             with self.subTest(type=type(entries).__name__):
                 with self.assertRaises(RegistryError) as caught:
                     validate_registry(entries)
@@ -228,10 +262,27 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(len(validate_registry(changed(change))), 17)
 
 
+class LoadTests(unittest.TestCase):
+    def test_current_file(self):
+        self.assertEqual(load_registry(DATA / "docs/agent-registry.json"), REGISTRY)
+
+    def test_invalid_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "registry.json"
+            for name, (text, message) in FILE_CASES.items():
+                with self.subTest(name):
+                    path.write_text(text, encoding="utf-8")
+                    with self.assertRaises(RegistryError) as caught:
+                        load_registry(path)
+                    self.assertEqual(str(caught.exception), message)
+
+
 class ImportTests(unittest.TestCase):
     """Import a temporary copy of the package with a changed registry."""
 
-    def run_import(self, module, change=lambda entries: None):
+    def run_import(self, module, change=lambda entries: None, text=None):
+        if text is None:
+            text = json.dumps({"agents": changed(change)})
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             shutil.copytree(
@@ -240,9 +291,7 @@ class ImportTests(unittest.TestCase):
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
             (root / "docs").mkdir()
-            (root / "docs/agent-registry.json").write_text(
-                json.dumps({"agents": changed(change)}), encoding="utf-8"
-            )
+            (root / "docs/agent-registry.json").write_text(text, encoding="utf-8")
             code = f"import {module}; print(mutex_ai.__file__)"
             result = subprocess.run(
                 [sys.executable, "-c", code],
@@ -257,8 +306,8 @@ class ImportTests(unittest.TestCase):
                 self.assertTrue(loaded.is_relative_to(root.resolve()), loaded)
             return result
 
-    def assert_stopped(self, module, change, message):
-        result = self.run_import(module, change)
+    def assert_stopped(self, module, change, message, text=None):
+        result = self.run_import(module, change, text)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(
             result.stderr.strip().splitlines()[-1],
@@ -278,6 +327,10 @@ class ImportTests(unittest.TestCase):
     def test_validation_runs_before_the_map_is_built(self):
         # Building the map first would raise KeyError instead.
         self.assert_stopped("mutex_ai.contracts.models", *STRUCTURE_CASES["missing id"])
+
+    def test_invalid_file_stops_the_models(self):
+        text, message = FILE_CASES["repeated tools"]
+        self.assert_stopped("mutex_ai.contracts.models", None, message, text)
 
 
 class FactoryTests(unittest.IsolatedAsyncioTestCase):

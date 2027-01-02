@@ -28,14 +28,16 @@ The model may choose among its own read tools. Only workflow agents dispatch oth
 
 ### Registry checks
 
-[`validate_registry`](../mutex_ai/registry.py) checks the raw list and returns a copy of the roles by ID. It stops at the first problem and names the role, or the entry position when there is no valid ID. An error about the registry as a whole starts with `registry:` instead, for example `registry: missing root C0`. It rejects:
+[`load_registry`](../mutex_ai/registry.py) reads the file, and `validate_registry` checks the raw list and returns a copy of the roles by ID. Checking stops at the first problem and names the role, or the entry position when there is no valid ID. An error about the registry as a whole starts with `registry:` instead, for example `registry: missing root C0`. It rejects:
 
-- anything other than a nonempty list
+- malformed JSON, a key repeated within an object, or a file without an `agents` list
+- an empty list
 - missing, malformed or extra fields
 - duplicate role IDs or skills, and repeated tools, session keys or delegates within a role
 - unknown tools and delegates
 - cross-zone edges and delegation cycles
 - a missing C0 or R0, a root in the wrong zone or with a caller, and any other role without exactly one caller
+- an `llm` role with delegates, because only workflow roles dispatch others
 
 The checks run when the contracts are imported, so one bad entry stops every process that imports them, in both zones. Commands such as `python -m mutex_ai check` do not import the contracts, so they do not check the registry. The factory runs them again and builds each App from the role it just validated. There is no override. Correct the registry file and restart.
 

@@ -1,11 +1,15 @@
 """Validate the role registry before anything is built from it."""
 
 import copy
+import json
+import re
 from collections.abc import Collection
+from pathlib import Path
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+ID = r"^[A-Z][0-9]$"
 ROOTS = {"C0": "operations", "R0": "lab"}
 PROBLEMS = {"missing": "is missing", "extra_forbidden": "is not allowed"}
 Text = Annotated[str, Field(min_length=1)]
@@ -21,7 +25,7 @@ class Role(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     # IDs and names become directory and app names.
-    id: Annotated[str, Field(pattern=r"^[A-Z][0-9]$")]
+    id: Annotated[str, Field(pattern=ID)]
     name: Annotated[str, Field(pattern=r"^[A-Za-z]+( [A-Za-z]+)*$")]
     kind: Literal["llm", "workflow"]
     zone: Literal["operations", "lab"]
@@ -33,13 +37,41 @@ class Role(BaseModel):
     delegates: list[Text]
 
 
+def load_registry(path: Path) -> object:
+    """Return the raw agents value, or raise RegistryError if the file is unusable."""
+    try:
+        data = json.loads(
+            path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys
+        )
+    except json.JSONDecodeError as error:
+        raise RegistryError(
+            f"registry: invalid JSON at line {error.lineno} column {error.colno}"
+        ) from None
+    if not isinstance(data, dict) or "agents" not in data:
+        raise RegistryError("registry: expected an object with an agents list")
+    return data["agents"]
+
+
+def _unique_keys(pairs):
+    """JSON keeps the last of a repeated key, which would hide a changed role."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            ids = [v for k, v in pairs if k == "id"]
+            known = len(ids) == 1 and isinstance(ids[0], str)
+            where = f" role {ids[0]}" if known and re.fullmatch(ID, ids[0]) else ""
+            raise RegistryError(f"registry{where}: duplicate key {key}")
+        result[key] = value
+    return result
+
+
 def validate_registry(
     entries: object, tools: Collection[str] | None = None
 ) -> dict[str, dict]:
     """Return validated roles by ID, or raise RegistryError on the first broken rule."""
-    entries = copy.deepcopy(entries)
     if not isinstance(entries, list) or not entries:
         raise RegistryError("registry: expected a nonempty list")
+    entries = copy.deepcopy(entries)
     for index, entry in enumerate(entries):
         _check_entry(index, entry)
     _check_unique(entries)
@@ -52,6 +84,9 @@ def validate_registry(
     _check_edges(roles)
     _check_cycles(roles)
     _check_callers(roles)
+    for code, role in roles.items():
+        if role["kind"] == "llm" and role["delegates"]:
+            raise RegistryError(f"registry role {code}: llm role cannot delegate")
     return roles
 
 
