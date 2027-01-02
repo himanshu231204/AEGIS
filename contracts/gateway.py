@@ -216,7 +216,7 @@ bearer_dependency = Depends(bearer)
 
 def create_app(gateway: Gateway):
     app = FastAPI(
-        title="AEGIS private " + gateway.zone,
+        title="mutex-ai private " + gateway.zone,
         version="1.0.0",
         docs_url=None,
         redoc_url=None,

@@ -1,6 +1,6 @@
 # Configuration reference
 
-[Settings](../aegis_runtime/config.py) are immutable after validation. The [CLI](../aegis_runtime/__main__.py) check command reads the repository .env with environment overrides. It validates configuration without connecting to PostgreSQL. Start with [.env.example](../.env.example). Neither production nor live inference is supported.
+[Settings](../mutex_ai/config.py) are immutable after validation. The [CLI](../mutex_ai/__main__.py) check command reads the repository .env with environment overrides. It validates configuration without connecting to PostgreSQL. Start with [.env.example](../.env.example). Neither production nor live inference is supported.
 
 ## Runtime settings
 

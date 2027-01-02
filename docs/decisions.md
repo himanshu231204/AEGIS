@@ -54,7 +54,7 @@ Use [LiteLLM](model-routing.md) for ADK chat models. Separate provider selection
 
 ## 2027-01-02 · D17 · Google ADK across the agent lifecycle
 
-Google ADK for Python is the framework for all 17 roles. Use its workflows, Runner, tools, callbacks, session and memory interfaces, A2A integration and evaluation facilities by default. Document a concrete gap before introducing a custom extension. Use DatabaseSessionService with PostgreSQL as the baseline for [issue #1](https://github.com/himanshu231204/AEGIS/issues/1). This supersedes the earlier custom session adapter plan. Retain independent policy checks, AEGIS case records, LiteLLM routing and separate lab credentials.
+Google ADK for Python is the framework for all 17 roles. Use its workflows, Runner, tools, callbacks, session and memory interfaces, A2A integration and evaluation facilities by default. Document a concrete gap before introducing a custom extension. Use DatabaseSessionService with PostgreSQL as the baseline for [issue #1](https://github.com/himanshu231204/mutex-ai/issues/1). This supersedes the earlier custom session adapter plan. Retain independent policy checks, mutex-ai case records, LiteLLM routing and separate lab credentials.
 
 ## 2027-01-02 · D18 · Proposed context and memory boundaries
 
@@ -117,6 +117,12 @@ A deterministic [case service](case-service.md) owns correlation, revisions, C0 
 ## 2027-01-02 · D32 · Case service implementation
 
 The [case service](case-service.md) is a library over the policy and supervisor transactions, not a new process or dependency. Correlation reads events by arrival number, because scanning by time grew with history and exceeded the statement limit during a flood. Admission is one transaction, so the partial state that the design expected to reconcile cannot occur. A case covers one asset and rule. Automatic revisions are limited, and every outcome goes to a person. The trade-off is that correlation shares the tenant lock with safety checks.
+
+## 2027-01-02 · D33 · Renamed from AEGIS to mutex-ai
+
+The name `aegis` is already used on PyPI. The project, repository and distribution are now `mutex-ai`, and the Python package is `mutex_ai` instead of `aegis_runtime`. There is no compatibility package because nothing has been released. Update imports and commands to `mutex_ai`.
+
+These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, database names and owner, `aegis.tenant_id`, `AEGIS_*` settings, the `.aegis` directory, the `aegis-dev` Compose project, `aegis.v1` and the role skill IDs, token audiences and telemetry names. Applied migrations are checksummed, and the rest are shared with deployed settings, volumes or peers. Renaming them was rejected for this change because it needs a data migration and a coordinated contract version. Affected documents: [configuration](configuration-reference.md), [database](database.md) and [A2A](a2a.md).
 
 ## Unresolved before deployment
 

@@ -1,4 +1,4 @@
-# Context and memory in AEGIS
+# Context and memory in mutex-ai
 
 [Agent registry](agent-registry.json) · [Session lifecycle](database.md) · [A2A contract](a2a.md) · [Model routing](model-routing.md)
 
@@ -18,8 +18,8 @@
 | --- | --- | --- |
 | Temporary calculations | ADK temp: state | Invocation only. Never assume values copied into prompts or tool events disappear too |
 | Working state and sanitized events | ADK DatabaseSessionService in the zone's PostgreSQL store | Same task and receiving agent only. Gate access on mapping, revision, expiry and tenant |
-| Job, evidence links and approvals | AEGIS PostgreSQL and protected object storage | Recheck live records before any decision. Never accept a summary as an authorization |
-| Published playbooks and lessons | Versioned AEGIS knowledge records | Only approved, applicable versions. Retrieve through existing authorized readers |
+| Job, evidence links and approvals | mutex-ai PostgreSQL and protected object storage | Recheck live records before any decision. Never accept a summary as an authorization |
+| Published playbooks and lessons | Versioned mutex-ai knowledge records | Only approved, applicable versions. Retrieve through existing authorized readers |
 | Optional semantic recall | ADK MemoryService interface with a separately qualified backend | Off for the first milestone. Never index full production sessions by default |
 
 Keep user: and app: free of investigation data. Do not use session state for credentials. Treat ADK shared state, indexes, backups, summaries and telemetry as separate retention surfaces. Enforce expiry on access, schedule deletion under retention and legal-hold rules, and remove revoked lessons from any retrieval index.

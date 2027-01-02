@@ -1,6 +1,6 @@
 # Read-only connector manager
 
-[Implementation](../aegis_runtime/connectors.py) · [Integration tests](../tests/test_connectors.py) · [Coverage milestone](roadmap.md)
+[Implementation](../mutex_ai/connectors.py) · [Integration tests](../tests/test_connectors.py) · [Coverage milestone](roadmap.md)
 
 Stage 1 accepts signed sign-in batches from a local export mounted read-only. An existing identity service or approved exporter produces the file. No live provider account is configured. This deterministic service runs outside the 17-agent roster. Google ADK and A2A remain mandatory for the subsequent C0 → B0 → B1 investigation.
 
@@ -20,8 +20,8 @@ Both enrollment and collection also require membership and role reads. Assign ac
 
 ```python
 from pathlib import Path
-from aegis_runtime.connectors import ConnectorManager, SignedFile, IdentityReader
-from aegis_runtime.policy import PolicyPorts
+from mutex_ai.connectors import ConnectorManager, SignedFile, IdentityReader
+from mutex_ai.policy import PolicyPorts
 
 operator = ConnectorManager(policy, operator_id)
 asset, source = operator.enroll("login-api", owner_id, "high", "idp-login", interval=60)

@@ -1,6 +1,6 @@
 # Dynamic delegation with Google ADK graphs
 
-[Role registry](agent-registry.json) · [A2A contracts](a2a.md) · [Session boundaries](context-memory.md) · [Runtime issue](https://github.com/himanshu231204/AEGIS/issues/1)
+[Role registry](agent-registry.json) · [A2A contracts](a2a.md) · [Session boundaries](context-memory.md) · [Runtime issue](https://github.com/himanshu231204/mutex-ai/issues/1)
 
 **Approved architecture · 2 January 2027 · ADK Python 2.17.1.** Implementation is pending. Four coordinator graphs (C0, B0, P0 and R0) orchestrate 13 specialist roles. Keep the roster and allowed edges fixed. Choose which branches run from the current task, evidence and permissions. A graph belongs to one coordinator. Its local function nodes validate, branch and reduce results. A call to a different agent always passes through the A2A client.
 

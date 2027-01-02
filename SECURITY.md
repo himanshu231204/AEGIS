@@ -1,6 +1,6 @@
 # Security and responsible use
 
-AEGIS is an experimental runtime under active development. There are no supported runtime releases.
+mutex-ai is an experimental runtime under active development. There are no supported runtime releases.
 
 For a sensitive issue, use GitHub’s **Security → Report a vulnerability** option if available. If private reporting is unavailable, open a public issue requesting a private contact channel without disclosing technical details. Never post secrets, customer logs or sensitive incident evidence publicly.
 

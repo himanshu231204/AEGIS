@@ -2,7 +2,7 @@
 RUN := uv run --locked
 PY := $(RUN) python
 COMPOSE ?= docker compose
-SOURCES := aegis_runtime contracts tests scripts
+SOURCES := mutex_ai contracts tests scripts
 
 .PHONY: docs help setup sync hooks smoke check lint format typecheck contracts test integration benchmark dev up migrate seed status down ci
 help:
@@ -16,7 +16,7 @@ hooks:
 	$(RUN) pre-commit install --install-hooks
 smoke:
 	$(RUN) adk --version
-	$(PY) -m aegis_runtime check
+	$(PY) -m mutex_ai check
 	$(PY) -m unittest discover -s tests -p test_adk_a2a.py -v
 docs:
 	$(PY) scripts/check_docs.py
@@ -49,11 +49,11 @@ dev: setup
 	$(MAKE) seed
 	$(MAKE) status
 up:
-	$(PY) -m aegis_runtime init
+	$(PY) -m mutex_ai init
 	$(COMPOSE) up --detach --wait
 migrate seed status:
-	$(PY) -m aegis_runtime $@ --zone operations
-	$(PY) -m aegis_runtime $@ --zone lab
+	$(PY) -m mutex_ai $@ --zone operations
+	$(PY) -m mutex_ai $@ --zone lab
 down:
 	$(COMPOSE) down
 ci: sync

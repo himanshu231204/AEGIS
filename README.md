@@ -1,14 +1,12 @@
 <div align="center">
 
-<img src="assets/aegis-logo.png" alt="AEGIS shield emblem" width="144" height="144">
+<img src="assets/logo.png" alt="mutex-ai shield emblem" width="144" height="144">
 
-# AEGIS
-
-**Autonomous Enterprise Guardian and Intelligence System**
+# mutex-ai
 
 Open-source, agentic cybersecurity for evidence-driven investigation, remediation review and continuous security evaluation.
 
-[![CI](https://github.com/himanshu231204/AEGIS/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/himanshu231204/AEGIS/actions/workflows/ci.yml)
+[![CI](https://github.com/himanshu231204/mutex-ai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/himanshu231204/mutex-ai/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Status: pre-release](https://img.shields.io/badge/status-pre--release-orange)](docs/production-readiness.md)
@@ -24,9 +22,9 @@ Open-source, agentic cybersecurity for evidence-driven investigation, remediatio
 
 > **Development status:** Phase 0 and Phase 0.5 are complete. The engineering foundation and offline ADK/A2A tests are available. Full agent workflows, live integrations and production qualification remain in progress. See the [release gates](docs/production-readiness.md) before connecting managed infrastructure.
 
-## What is AEGIS?
+## What is mutex-ai?
 
-AEGIS brings coordinated AI agents and deterministic security controls into a single architecture. It is designed to help teams understand their security coverage, investigate alerts, prepare evidence-backed remediation and independently verify outcomes.
+mutex-ai brings coordinated AI agents and deterministic security controls into a single architecture. It is designed to help teams understand their security coverage, investigate alerts, prepare evidence-backed remediation and independently verify outcomes.
 
 | Capability | Intended outcome |
 | --- | --- |
@@ -37,9 +35,11 @@ AEGIS brings coordinated AI agents and deterministic security controls into a si
 
 Work on authorized environments only. Automated exploitation of live systems, retaliation against external systems and unrestricted shell access are outside this design.
 
+This project was previously named AEGIS. Settings, database objects and contract IDs keep the `aegis` prefix so existing installations continue to work. See [D33](docs/decisions.md).
+
 ## Architecture
 
-AEGIS uses Google ADK for every role, authenticated A2A for peer communication, and typed MCP tools behind independent authorization. The planned fleet has **17 agents** across four coordinator graphs.
+mutex-ai uses Google ADK for every role, authenticated A2A for peer communication, and typed MCP tools behind independent authorization. The planned fleet has **17 agents** across four coordinator graphs.
 
 | Group | Roles | Responsibility |
 | --- | ---: | --- |
@@ -91,8 +91,8 @@ Read the [high-level design](docs/high-level-design.md), [low-level design](docs
 **Prerequisites:** Git, Python 3.12, uv, GNU Make and OpenSSL. Docker Compose v2 is required for local database services.
 
 ```bash
-git clone https://github.com/himanshu231204/AEGIS.git
-cd AEGIS
+git clone https://github.com/himanshu231204/mutex-ai.git
+cd mutex-ai
 make setup
 ```
 
@@ -119,8 +119,8 @@ Follow the [developer setup](docs/development.md), [configuration reference](doc
 ## Repository layout
 
 ```text
-AEGIS/
-├── aegis_runtime/   # Runtime, authorization, supervision and safety
+mutex-ai/
+├── mutex_ai/   # Runtime, authorization, supervision and safety
 ├── agents/          # Versioned role instructions by zone
 ├── assets/          # Project identity
 ├── contracts/       # Typed API and MCP contracts
@@ -155,13 +155,13 @@ The [engineering handbook](docs/README.md) indexes all design, implementation an
 | M09 | Decision quality and evaluation | Planned |
 | M10 | Reliability and release qualification | Planned |
 
-Follow the [roadmap](docs/roadmap.md), [100-task contributor backlog](docs/contributor-backlog.md), [GitHub milestones](https://github.com/himanshu231204/AEGIS/milestones) and [master tracking issue](https://github.com/himanshu231204/AEGIS/issues/1) for current progress.
+Follow the [roadmap](docs/roadmap.md), [100-task contributor backlog](docs/contributor-backlog.md), [GitHub milestones](https://github.com/himanshu231204/mutex-ai/milestones) and [master tracking issue](https://github.com/himanshu231204/mutex-ai/issues/1) for current progress.
 
 ## Contributing
 
 Contributions are welcome across agent engineering, backend systems, security controls, testing and documentation.
 
-1. Browse the [good first issues](https://github.com/himanshu231204/AEGIS/issues?q=is%3Aissue+is%3Aopen+label%3A%22good%20first%20issue%22) or select a task from the backlog.
+1. Browse the [good first issues](https://github.com/himanshu231204/mutex-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good%20first%20issue%22) or select a task from the backlog.
 2. Comment on the issue to coordinate work. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 3. Include regression tests and documentation, then open a focused pull request linked to the issue.
 
@@ -169,6 +169,6 @@ Please follow the [code of conduct](CODE_OF_CONDUCT.md). For sensitive security 
 
 ## License
 
-AEGIS is licensed under the [Apache License 2.0](LICENSE). Third-party integrations retain their respective licenses and service terms.
+mutex-ai is licensed under the [Apache License 2.0](LICENSE). Third-party integrations retain their respective licenses and service terms.
 
-The [AEGIS logo](assets/aegis-logo.png) is included in the repository for project materials.
+The [mutex-ai logo](assets/logo.png) is included in the repository for project materials.

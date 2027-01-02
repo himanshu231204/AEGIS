@@ -1,6 +1,6 @@
-# AEGIS incident response
+# mutex-ai incident response
 
-Use this runbook for faults or compromise of AEGIS itself. [Monitored asset response](operations.md) has a separate owner. Only authorized operators may change infrastructure. These are operational requirements for a future pilot.
+Use this runbook for faults or compromise of mutex-ai itself. [Monitored asset response](operations.md) has a separate owner. Only authorized operators may change infrastructure. These are operational requirements for a future pilot.
 
 ## Triage and ownership
 

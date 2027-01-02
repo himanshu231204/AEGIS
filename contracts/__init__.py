@@ -1,1 +1,1 @@
-"""Private AEGIS agent and MCP contracts."""
+"""Private mutex-ai agent and MCP contracts."""

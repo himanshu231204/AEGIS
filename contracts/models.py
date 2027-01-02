@@ -1,4 +1,4 @@
-"""Versioned AEGIS application data, not A2A transport envelopes."""
+"""Versioned mutex-ai application data, not A2A transport envelopes."""
 
 import json
 from datetime import UTC, datetime

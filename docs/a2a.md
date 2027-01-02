@@ -1,12 +1,12 @@
-# AEGIS A2A communication contract
+# mutex-ai A2A communication contract
 
 [Agent design](low-level-design.md) · [Registry](agent-registry.json) · [Protocol reference](https://a2a-protocol.org/latest/specification/)
 
-[CancelTask and GetTask implementation](distributed-execution.md) · [HTTP handlers](../aegis_runtime/cancellation.py)
+[CancelTask and GetTask implementation](distributed-execution.md) · [HTTP handlers](../mutex_ai/cancellation.py)
 
 ## SDK compatibility
 
-[The offline probe](../tests/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for AEGIS. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
+[The offline probe](../tests/test_adk_a2a.py) uses the locked Google ADK 2.17.1 executor and A2A SDK 1.4.1 REST routes. It verifies Agent Card discovery, SendMessage, workflow execution and GetTask through an in-process test client. The default ADK to_a2a helper exposes JSON-RPC in this version. Keep the SDK HTTP+JSON binding for mutex-ai. The synthetic probe uses in-memory services and has no public listener. The production adapter must still enforce identity, policy, persistence, validated artifacts and cancellation.
 
 ## Transport profile
 
@@ -63,7 +63,7 @@ Use separate import and export queues. Neither broker forwards arbitrary agent m
 
 ## Message example
 
-B0 sends B1 a SendMessage request. The body below uses the A2A envelope. The object inside data is the AEGIS application contract. All identifiers are fictional.
+B0 sends B1 a SendMessage request. The body below uses the A2A envelope. The object inside data is the mutex-ai application contract. All identifiers are fictional.
 
 ```json
 {

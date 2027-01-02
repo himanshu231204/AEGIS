@@ -10,9 +10,9 @@ from uuid import uuid4
 
 from test_supervisor import WorkerCase
 
-from aegis_runtime.policy import Limits
-from aegis_runtime.safety import Controls
 from contracts.models import AGENTS
+from mutex_ai.policy import Limits
+from mutex_ai.safety import Controls
 
 
 def p95(samples):

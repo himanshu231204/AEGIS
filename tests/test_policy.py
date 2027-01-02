@@ -15,11 +15,11 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 from psycopg_pool import ConnectionPool
 
-from aegis_runtime.factory import PROFILES
-from aegis_runtime.policy import Limits, Policy, PolicyPorts
-from aegis_runtime.safety import Subject
 from contracts.gateway import Failure, Gateway, Grant
 from contracts.models import AGENTS
+from mutex_ai.factory import PROFILES
+from mutex_ai.policy import Limits, Policy, PolicyPorts
+from mutex_ai.safety import Subject
 
 DSN = os.getenv("AEGIS_TEST_ADMIN_DSN")
 ROOT = Path(__file__).resolve().parents[1] / "db"

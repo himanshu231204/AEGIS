@@ -1,4 +1,4 @@
-# AEGIS development guide
+# mutex-ai development guide
 
 Use a trusted Git checkout, Python 3.12, uv (tested with 0.13.15), GNU Make and OpenSSL. Docker Compose v2 with `up --wait` is needed for local database services. Commands target Linux, macOS and WSL. Use a POSIX environment for the signed-file connector.
 
@@ -30,15 +30,15 @@ make down
 | operations | 55431 | aegis_operations | 13 |
 | lab | 55432 | aegis_lab | 4 |
 
-Use `make up`, `make migrate`, `make seed` and `make status` for separate steps. For one zone use `uv run --locked python -m aegis_runtime status --zone lab`. Status returns a failure for pending or inconsistent migrations. Keep the two password files while their volumes exist. Stopping with `make down` preserves data. To recover a stopped environment, rerun `make dev`. If authentication fails after a password file was lost, restore the original local secret or restore the corresponding database backup into a new environment.
+Use `make up`, `make migrate`, `make seed` and `make status` for separate steps. For one zone use `uv run --locked python -m mutex_ai status --zone lab`. Status returns a failure for pending or inconsistent migrations. Keep the two password files while their volumes exist. Stopping with `make down` preserves data. To recover a stopped environment, rerun `make dev`. If authentication fails after a password file was lost, restore the original local secret or restore the corresponding database backup into a new environment.
 
-The [migration runner](../aegis_runtime/migrations.py) takes a transaction advisory lock, verifies zone and history, strips each reviewed outer SQL transaction wrapper and commits the schema and ledger atomically. Existing unmanaged databases are rejected. Take a backup before changes and restore it to a separate fresh cluster if rollback is necessary. Never rewrite a shipped migration. Append a new numbered SQL file and update the plan and tests. Tenant seeding is a separate idempotent development step.
+The [migration runner](../mutex_ai/migrations.py) takes a transaction advisory lock, verifies zone and history, strips each reviewed outer SQL transaction wrapper and commits the schema and ledger atomically. Existing unmanaged databases are rejected. Take a backup before changes and restore it to a separate fresh cluster if rollback is necessary. Never rewrite a shipped migration. Append a new numbered SQL file and update the plan and tests. Tenant seeding is a separate idempotent development step.
 
 ## Profiles and telemetry
 
-The default offline profile accepts no DSN, issuer, audience or peers. Optionally copy .env.example to .env and validate it with `uv run --locked python -m aegis_runtime check`. Environment values take precedence. The database commands construct development settings for the explicitly selected zone using local password files. The check command never connects to a database.
+The default offline profile accepts no DSN, issuer, audience or peers. Optionally copy .env.example to .env and validate it with `uv run --locked python -m mutex_ai check`. Environment values take precedence. The database commands construct development settings for the explicitly selected zone using local password files. The check command never connects to a database.
 
-[Pydantic settings](../aegis_runtime/config.py) define timeout, tool and model ceilings, log level, deployment zone and offline model mode. Development uses the issuer https://operations.localhost or https://lab.localhost and the matching aegis:ZONE:agent audience. AEGIS_CARDS accepts a JSON mapping from role ID to HTTPS card URL and SHA-256 digest. The allowed path is /ROLE/.well-known/agent-card.json on the zone's localhost name. Empty pins deny peer lookup. These are bootstrap settings. A live transport must independently verify fetched card contents, TLS identity, grants and the remaining budget.
+[Pydantic settings](../mutex_ai/config.py) define timeout, tool and model ceilings, log level, deployment zone and offline model mode. Development uses the issuer https://operations.localhost or https://lab.localhost and the matching aegis:ZONE:agent audience. AEGIS_CARDS accepts a JSON mapping from role ID to HTTPS card URL and SHA-256 digest. The allowed path is /ROLE/.well-known/agent-card.json on the zone's localhost name. Empty pins deny peer lookup. These are bootstrap settings. A live transport must independently verify fetched card contents, TLS identity, grants and the remaining budget.
 
 The CLI emits JSON events with zone, operation, outcome, trace ID and span ID to stderr. The process-local OpenTelemetry provider has no default exporter. Tests inject an in-memory exporter and verify that exception text is absent. Never log raw arguments, evidence, credentials or untrusted messages.
 

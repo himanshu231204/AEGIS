@@ -2,7 +2,7 @@
 
 [High-level design](high-level-design.md) · [Operations](operations.md) · [Decisions](decisions.md)
 
-**Proposed integrations.** AEGIS currently has no connected sensors or deployment credentials. Start with one source for a service you own. The first release would only read evidence and prepare a case.
+**Proposed integrations.** mutex-ai currently has no connected sensors or deployment credentials. Start with one source for a service you own. The first release would only read evidence and prepare a case.
 
 ## Which tool answers which question?
 
