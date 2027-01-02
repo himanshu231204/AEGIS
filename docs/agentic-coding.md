@@ -34,7 +34,7 @@ Assistants open a detailed GitHub issue with a proposed solution before they fix
 
 ## Spec-driven development
 
-Both assistants are instructed to use the Superpowers skills on every task. Superpowers is a separate plugin that each contributor installs. It is not bundled with this repository. In Claude Code run `/plugin install superpowers@claude-plugins-official`. Specs and plans are kept in [.superpowers](../.superpowers/README.md). Its scratch folders are ignored because they can hold local session tokens.
+Both assistants are instructed to use the Superpowers skills on every task. Superpowers is a separate plugin that each contributor installs. It is not bundled with this repository. In Claude Code run `/plugin install superpowers@claude-plugins-official`. Specs and plans are saved in `.superpowers/`, which Git ignores. They stay on your machine, so record decisions that others need in the issue, pull request or handbook.
 
 ## Specialist reviewers
 

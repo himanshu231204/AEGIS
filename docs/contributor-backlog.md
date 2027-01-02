@@ -8,7 +8,7 @@ Milestones group parallel work after Phase 0. The product stages in the roadmap 
 
 The [case service](case-service.md) is implemented as an experimental library. [#133](https://github.com/himanshu231204/mutex-ai/issues/133) covers the host that runs it, which the M05 demo needs. Its other [remaining work](case-service.md#not-built) has no issues yet.
 
-The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The design is merged as a proposal and nothing in it is implemented. [M11](https://github.com/himanshu231204/mutex-ai/milestone/11) tracks the packages. These existing issues carry a design note:
+The proposed [Integration Platform work packages](https://github.com/himanshu231204/mutex-ai/blob/0f372b4e65b7bf2b5ada4aaf5f5bf760e7bcfa0e/.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The design is merged as a proposal and nothing in it is implemented. [M11](https://github.com/himanshu231204/mutex-ai/milestone/11) tracks the packages. These existing issues carry a design note:
 
 | Issues | What the design affects |
 | --- | --- |

@@ -13,7 +13,7 @@ Use the shared rules and companion skills in .agent/ and .claude/. CLAUDE.md imp
 ## Superpowers workflow
 
 - Use the Superpowers skills on every task. Start with using-superpowers, then load each skill that applies before acting: brainstorming for new behavior, systematic-debugging for bugs, test-driven-development for code and verification-before-completion before reporting success.
-- Save specs in .superpowers/specs/ and plans in .superpowers/plans/, not the skills' default docs/superpowers/. See .superpowers/README.md.
+- Save specs in .superpowers/specs/ and plans in .superpowers/plans/, not the skills' default docs/superpowers/. Git ignores .superpowers/, so record decisions that others need in the issue, pull request or handbook.
 - This file takes precedence over any skill. A skill never authorizes a commit, push, release or access to live systems.
 - If the skills are not installed, say so and follow the same spec, plan, test and verify steps by hand.
 

@@ -38,6 +38,5 @@ CLAUDE.local.md
 .agent/local/
 .claude/agent-memory-local/
 
-# Superpowers session files. Specs and plans are tracked.
-/.superpowers/brainstorm/
-/.superpowers/sdd/
+# Superpowers specs, plans and session files stay local.
+/.superpowers/
