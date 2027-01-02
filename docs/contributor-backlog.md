@@ -8,7 +8,7 @@ Milestones group parallel work after Phase 0. The product stages in the roadmap 
 
 The [case service](case-service.md) is implemented as an experimental library. Its [remaining work](case-service.md#not-built) has no issues yet. The M05 demo needs a host that runs it.
 
-The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The shared interfaces and connector catalog await review; this plan neither creates additional GitHub issues nor closes any existing work. These issues carry a design note:
+The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The design is merged as a proposal and nothing in it is implemented. This plan neither creates additional GitHub issues nor closes any existing work. These issues carry a design note:
 
 | Issues | What the design affects |
 | --- | --- |
