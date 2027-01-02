@@ -5,7 +5,7 @@
 1. Explain the dependency, alternatives, upstream owner, license and runtime privileges. Review installation scripts, transitive packages and new indexes before installing.
 2. Use a focused `uv lock --upgrade-package NAME` for upgrades. Review hashes and sources in [uv.lock](../uv.lock). Keep both compatibility requirements files consistent with [project dependencies](../pyproject.toml).
 3. Run `uv lock --check`, `make sync smoke` and `make check`. For ADK or A2A changes include the actual protocol exchange, contract diff and full disposable CI result. Do not waive failed dependency checks.
-4. The [security workflow](../.github/workflows/security.yml) runs CodeQL on Python and workflow files and rejects pull requests that add dependencies with known vulnerabilities. Review workflow changes as executable code. Pin third-party actions by full commit, keep token permissions minimal and keep untrusted pull requests away from private runners and deployment secrets.
+4. The [security workflow](../.github/workflows/security.yml) runs CodeQL on Python and workflow files. It also runs `make audit`, which checks every locked dependency against known vulnerabilities on pull requests, on main and weekly. Review workflow changes as executable code. Pin third-party actions by full commit, keep token permissions minimal and keep untrusted pull requests away from private runners and deployment secrets.
 
 ## Release evidence
 

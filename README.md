@@ -110,6 +110,7 @@ Use `make down` to stop services while preserving local volumes.
 | `make smoke` | Verify configuration and ADK/A2A compatibility |
 | `make docs` | Validate local documentation links, headings and configuration names |
 | `make package` | Build the wheel and test it in a clean environment |
+| `make audit` | Check locked dependencies for known vulnerabilities |
 | `make check` | Run lint, type checks, contracts and tests |
 | `make integration` | Full integration suite with a separately provisioned disposable PostgreSQL cluster |
 
