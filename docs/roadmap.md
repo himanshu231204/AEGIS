@@ -45,7 +45,7 @@ Stage 1 has a [read-only connector and coverage manager](connector-manager.md). 
 
 ## Proposed integration platform workstream
 
-See the [Integration Platform HLD](integration-platform-hld.md), [LLD](integration-platform-lld.md) and [implementation plan](../.superpowers/plans/2027-01-02-integration-platform.md) for IP01–IP10. These are proposed work packages, not additional merged features or issue closures. Reuse M01–M05 for authenticated runtime/session/A2A and the first identity investigation; extend M06/M07 with connector and reviewed finding/release integrations; complete M10 for production qualification.
+See the [Integration Platform HLD](integration-platform-hld.md), [LLD](integration-platform-lld.md) and [implementation plan](../.superpowers/plans/2027-01-02-integration-platform.md) for IP01–IP10. [M11](https://github.com/himanshu231204/mutex-ai/milestone/11) tracks them. These are proposed work packages, not additional merged features or issue closures. Reuse M01–M05 for authenticated runtime/session/A2A and the first identity investigation; extend M06/M07 with connector and reviewed finding/release integrations; complete M10 for production qualification.
 
 First deliver public REST contracts, registry/receipt semantics, a thin SDK and CLI and a synthetic self-hosted rehearsal. Then connect the existing case service to the qualified C0 → B0 → B1 path. Add approved signed webhooks, native providers, collector and CI/CD adapters and external agent facades incrementally. Helm and any managed service require independently reviewed deployment evidence. No production response or source access is enabled by a design.
 

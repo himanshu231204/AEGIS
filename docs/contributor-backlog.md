@@ -6,13 +6,13 @@ Choose an unassigned [good first issue](https://github.com/himanshu231204/mutex-
 
 Milestones group parallel work after Phase 0. The product stages in the roadmap describe release outcomes. Follow the issue links for current status and acceptance criteria. A dash means the task has no prerequisite issues.
 
-The [case service](case-service.md) is implemented as an experimental library. Its [remaining work](case-service.md#not-built) has no issues yet. The M05 demo needs a host that runs it.
+The [case service](case-service.md) is implemented as an experimental library. [#133](https://github.com/himanshu231204/mutex-ai/issues/133) covers the host that runs it, which the M05 demo needs. Its other [remaining work](case-service.md#not-built) has no issues yet.
 
-The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The design is merged as a proposal and nothing in it is implemented. This plan neither creates additional GitHub issues nor closes any existing work. These issues carry a design note:
+The proposed [Integration Platform work packages](../.superpowers/plans/2027-01-02-integration-platform.md) map to existing M01–M07/M10 dependencies. The design is merged as a proposal and nothing in it is implemented. [M11](https://github.com/himanshu231204/mutex-ai/milestone/11) tracks the packages. These existing issues carry a design note:
 
 | Issues | What the design affects |
 | --- | --- |
-| [#55](https://github.com/himanshu231204/mutex-ai/issues/55) | Needs a case service host, which has no issue yet |
+| [#55](https://github.com/himanshu231204/mutex-ai/issues/55) | Needs the case service host in [#133](https://github.com/himanshu231204/mutex-ai/issues/133) |
 | [#61](https://github.com/himanshu231204/mutex-ai/issues/61), [#62](https://github.com/himanshu231204/mutex-ai/issues/62) | Event writes hold the tenant lock. The coverage view also feeds the proposed API |
 | [#65](https://github.com/himanshu231204/mutex-ai/issues/65) | Findings cannot be cited as evidence until the schema changes |
 | [#72](https://github.com/himanshu231204/mutex-ai/issues/72), [#91](https://github.com/himanshu231204/mutex-ai/issues/91) | Case reviews stay separate from action approvals |
@@ -187,3 +187,21 @@ Document and verify isolation, recovery, operability and read-only release gates
 | [#107 Benchmark investigation latency and saturation](https://github.com/himanshu231204/mutex-ai/issues/107) | Verification | [#55](https://github.com/himanshu231204/mutex-ai/issues/55), [#58](https://github.com/himanshu231204/mutex-ai/issues/58) |
 | [#108 Surface actionable workflow health alerts](https://github.com/himanshu231204/mutex-ai/issues/108) | Implementation | [#58](https://github.com/himanshu231204/mutex-ai/issues/58), [#62](https://github.com/himanshu231204/mutex-ai/issues/62) |
 | [#109 Assemble the read-only release qualification report](https://github.com/himanshu231204/mutex-ai/issues/109) | Docs | [#40](https://github.com/himanshu231204/mutex-ai/issues/40), [#60](https://github.com/himanshu231204/mutex-ai/issues/60), [#75](https://github.com/himanshu231204/mutex-ai/issues/75), [#79](https://github.com/himanshu231204/mutex-ai/issues/79), [#88](https://github.com/himanshu231204/mutex-ai/issues/88), [#92](https://github.com/himanshu231204/mutex-ai/issues/92), [#99](https://github.com/himanshu231204/mutex-ai/issues/99), [#100](https://github.com/himanshu231204/mutex-ai/issues/100), [#101](https://github.com/himanshu231204/mutex-ai/issues/101), [#102](https://github.com/himanshu231204/mutex-ai/issues/102), [#103](https://github.com/himanshu231204/mutex-ai/issues/103), [#104](https://github.com/himanshu231204/mutex-ai/issues/104), [#105](https://github.com/himanshu231204/mutex-ai/issues/105), [#106](https://github.com/himanshu231204/mutex-ai/issues/106), [#107](https://github.com/himanshu231204/mutex-ai/issues/107), [#108](https://github.com/himanshu231204/mutex-ai/issues/108) |
+
+## [M11 · Integration platform](https://github.com/himanshu231204/mutex-ai/milestone/11)
+
+Connect one read-only identity source through a public API, then qualify further integrations separately. Tasks marked "Design first" need an approved contract before implementation.
+
+| Task | Work | Depends on |
+| --- | --- | --- |
+| [#133 Run the case service and C0 worker on a schedule](https://github.com/himanshu231204/mutex-ai/issues/133) | Implementation | [#34](https://github.com/himanshu231204/mutex-ai/issues/34) |
+| [#134 Define the v1 public API contracts and principal context (IP01)](https://github.com/himanshu231204/mutex-ai/issues/134) | Implementation | — |
+| [#135 Add the integration registry with reviewed revisions (IP02)](https://github.com/himanshu231204/mutex-ai/issues/135) | Implementation | [#134](https://github.com/himanshu231204/mutex-ai/issues/134) |
+| [#136 Commit intake receipts under the tenant lock (IP03)](https://github.com/himanshu231204/mutex-ai/issues/136) | Implementation | [#61](https://github.com/himanshu231204/mutex-ai/issues/61), [#62](https://github.com/himanshu231204/mutex-ai/issues/62), [#135](https://github.com/himanshu231204/mutex-ai/issues/135) |
+| [#137 Publish a thin Python client and CLI for the v1 routes (IP04)](https://github.com/himanshu231204/mutex-ai/issues/137) | Implementation | [#136](https://github.com/himanshu231204/mutex-ai/issues/136) |
+| [#138 Accept on-demand identity investigation requests (IP05)](https://github.com/himanshu231204/mutex-ai/issues/138) | Implementation | [#55](https://github.com/himanshu231204/mutex-ai/issues/55), [#56](https://github.com/himanshu231204/mutex-ai/issues/56), [#57](https://github.com/himanshu231204/mutex-ai/issues/57), [#133](https://github.com/himanshu231204/mutex-ai/issues/133), [#136](https://github.com/himanshu231204/mutex-ai/issues/136), [#137](https://github.com/himanshu231204/mutex-ai/issues/137) |
+| [#139 Add signed webhooks and reviewed notifications (IP06)](https://github.com/himanshu231204/mutex-ai/issues/139) | Implementation · Design first | [#138](https://github.com/himanshu231204/mutex-ai/issues/138) |
+| [#140 Add read-only provider adapters one at a time (IP07)](https://github.com/himanshu231204/mutex-ai/issues/140) | Implementation · Design first | [#63](https://github.com/himanshu231204/mutex-ai/issues/63), [#64](https://github.com/himanshu231204/mutex-ai/issues/64), [#65](https://github.com/himanshu231204/mutex-ai/issues/65), [#136](https://github.com/himanshu231204/mutex-ai/issues/136) |
+| [#141 Import scanner findings and export reviewed reports (IP08)](https://github.com/himanshu231204/mutex-ai/issues/141) | Implementation · Design first | [#79](https://github.com/himanshu231204/mutex-ai/issues/79), [#139](https://github.com/himanshu231204/mutex-ai/issues/139) |
+| [#142 Expose restricted external A2A and MCP facades (IP09)](https://github.com/himanshu231204/mutex-ai/issues/142) | Implementation · Design first | [#40](https://github.com/himanshu231204/mutex-ai/issues/40), [#138](https://github.com/himanshu231204/mutex-ai/issues/138) |
+| [#143 Package the integration services for Compose and Helm (IP10)](https://github.com/himanshu231204/mutex-ai/issues/143) | Implementation · Design first | [#139](https://github.com/himanshu231204/mutex-ai/issues/139) |

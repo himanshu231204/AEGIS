@@ -119,7 +119,7 @@ Correlating a backlog of 100,000 synthetic events took at most 0.4 seconds per t
 - Rules for findings or other event sources.
 - Removal of old case data. Retention still needs an operator process.
 
-These follow-ups have no GitHub issues yet.
+[#133](https://github.com/himanshu231204/mutex-ai/issues/133) tracks the scheduler process. The other follow-ups have no GitHub issues yet.
 
 ## Recovery
 
