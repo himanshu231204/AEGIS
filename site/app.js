@@ -1,8 +1,6 @@
 (() => {
   'use strict';
 
-  const REPO_BLOB = 'https://github.com/himanshu231204/mutex-ai/blob/main/docs/';
-
   // Keep in step with docs/README.md. tests/site/test_site.py checks this.
   const HANDBOOK_SECTIONS = [
     {
@@ -351,7 +349,7 @@
           ${docs
             .map(
               ([title, file]) =>
-                `<li><a href="${REPO_BLOB}${encodeURIComponent(file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></li>`
+                `<li><a href="docs/${encodeURIComponent(file.replace(/\.md$/, '.html'))}">${escapeHtml(title)}</a></li>`
             )
             .join('')}
         </ul>

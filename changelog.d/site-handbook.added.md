@@ -1,0 +1,1 @@
+The [project website](https://himanshu231204.github.io/mutex-ai/docs/) now hosts the full engineering handbook with navigation and rendered diagrams. It updates when a documentation change reaches `main`. (@himanshu231204)

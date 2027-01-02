@@ -4,7 +4,7 @@ PY := $(RUN) python
 COMPOSE ?= docker compose
 SOURCES := mutex_ai tests scripts
 
-.PHONY: audit changelog docs agent-config ide-config site site-data help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark qa dev up migrate seed status down ci
+.PHONY: audit changelog docs agent-config ide-config site site-data site-docs help setup sync hooks smoke check lint format typecheck contracts test package integration benchmark qa dev up migrate seed status down ci
 help:
 	@echo 'make setup | dev | docs | agent-config | ide-config | check | qa | package | audit | changelog | site | integration | benchmark | format | migrate | status | down'
 sync:
@@ -54,7 +54,9 @@ changelog:
 site-data:
 	mkdir -p site/data
 	cp docs/agent-registry.json site/data/
-site: site-data
+site-docs:
+	$(PY) scripts/build_site_docs.py
+site: site-data site-docs
 	$(PY) -m http.server 4173 --bind 127.0.0.1 --directory site
 check: lint typecheck contracts test
 qa:

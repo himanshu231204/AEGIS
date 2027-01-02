@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "docs/agent-registry.json"
+      - "docs/**"
+      - "scripts/build_site_docs.py"
+      - "scripts/check_docs.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,8 +27,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Copy the current agent registry into the site
-        run: make site-data
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      - name: Copy the agent registry and render the handbook into the site
+        run: |
+          uv python install 3.12
+          make site-data site-docs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
