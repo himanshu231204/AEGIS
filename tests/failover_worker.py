@@ -41,7 +41,7 @@ def crash():
     db, tenant, principal = json.load(sys.stdin)
     if not re.fullmatch(r"test_[a-f0-9]{32}", db):
         raise ValueError("disposable database required")
-    dsn = make_conninfo(os.environ["AEGIS_TEST_ADMIN_DSN"], dbname=db)
+    dsn = make_conninfo(os.environ["MUTEX_AI_TEST_ADMIN_DSN"], dbname=db)
     pool = ConnectionPool(dsn, kwargs={"options": "-c role=" + db})
     worker = Supervisor(Policy(pool, "operations", tenant), principal)
     lease = worker.claim(["C0"])

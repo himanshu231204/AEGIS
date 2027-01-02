@@ -105,12 +105,12 @@ def check_settings(source: str, reference: str, errors: list[str]) -> None:
         if isinstance(node, ast.ClassDef) and node.name == "Settings"
     )
     expected = {
-        "AEGIS_" + node.target.id.upper()
+        "MUTEX_AI_" + node.target.id.upper()
         for node in settings.body
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
     }
     table = reference.partition("## Runtime settings")[2].split("\n## ", 1)[0]
-    documented = re.findall(r"^\| (AEGIS_\w+) \|", table, re.M)
+    documented = re.findall(r"^\| (MUTEX_AI_\w+) \|", table, re.M)
     if sorted(expected) != sorted(documented):
         errors.append(
             f"{CONFIG}: check missing, extra or duplicate runtime keys: "

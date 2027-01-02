@@ -16,7 +16,7 @@ from .migrations import migrate, seed
 from .paths import WORK
 from .telemetry import Telemetry
 
-LOCAL = WORK / ".aegis"
+LOCAL = WORK / ".mutex-ai"
 
 
 class FileSettings(Settings):
@@ -43,7 +43,7 @@ def local_settings(zone: Zone, folder: Path = LOCAL) -> Settings:
         profile="development",
         zone=zone,
         issuer=f"https://{zone}.localhost",
-        audience=f"aegis:{zone}:agent",
+        audience=f"mutex_ai:{zone}:agent",
         database_dsn=SecretStr(
             make_conninfo(
                 host="127.0.0.1",

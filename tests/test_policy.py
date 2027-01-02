@@ -21,11 +21,11 @@ from mutex_ai.factory import PROFILES
 from mutex_ai.policy import Limits, Policy, PolicyPorts
 from mutex_ai.safety import Subject
 
-DSN = os.getenv("AEGIS_TEST_ADMIN_DSN")
+DSN = os.getenv("MUTEX_AI_TEST_ADMIN_DSN")
 ROOT = Path(__file__).resolve().parents[1] / "db"
 
 
-@unittest.skipUnless(DSN, "set AEGIS_TEST_ADMIN_DSN for disposable PostgreSQL tests")
+@unittest.skipUnless(DSN, "set MUTEX_AI_TEST_ADMIN_DSN for disposable PostgreSQL tests")
 class DatabaseCase(unittest.TestCase):
     def database(self, zone):
         name = "test_" + uuid4().hex
@@ -48,14 +48,14 @@ class DatabaseCase(unittest.TestCase):
             *(["006_cases"] if zone == "operations" else []),
         ):
             db.execute((ROOT / (file + ".sql")).read_text())
-        db.execute("SET search_path=aegis,pg_catalog")
+        db.execute("SET search_path=mutex_ai,pg_catalog")
         tid = uuid4()
-        db.execute("SELECT set_config('aegis.tenant_id',%s,false)", (str(tid),))
+        db.execute("SELECT set_config('mutex_ai.tenant_id',%s,false)", (str(tid),))
         db.execute("INSERT INTO tenants(id,name) VALUES(%s,'demo')", (tid,))
         db.execute((ROOT / f"seed_{zone}.sql").read_text())
-        db.execute(sql.SQL("GRANT USAGE ON SCHEMA aegis TO {}").format(ident))
+        db.execute(sql.SQL("GRANT USAGE ON SCHEMA mutex_ai TO {}").format(ident))
         for grant in (
-            "SELECT ON ALL TABLES IN SCHEMA aegis",
+            "SELECT ON ALL TABLES IN SCHEMA mutex_ai",
             "INSERT ON audit,execution_grants,execution_budgets,policy_stops",
             "DELETE ON policy_stops",
             "UPDATE ON execution_grants,execution_budgets",
@@ -224,7 +224,7 @@ class PolicyTests(DatabaseCase):
                     {
                         "iss": "test",
                         "sub": k,
-                        "aud": "aegis:operations:mcp",
+                        "aud": "mutex_ai:operations:mcp",
                         "scope": "tool:identity.read",
                         "tenant": str(tid),
                         "zone": zone,

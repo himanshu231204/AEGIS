@@ -24,7 +24,7 @@ class DistributedTests(WorkerCase):
     def test_host_loss_after_commit(self):
         self.setup_zone()
         task = self.job(resources=["checkpoint"])
-        host = os.getenv("AEGIS_FAILOVER_SSH")
+        host = os.getenv("MUTEX_AI_FAILOVER_SSH")
         cmd = (
             [
                 "ssh",
@@ -197,7 +197,7 @@ class DistributedTests(WorkerCase):
                 "jti": str(jti),
                 "scope": "cancel:" + code,
                 "iss": "test",
-                "aud": "aegis:" + zone + ":cancel",
+                "aud": "mutex_ai:" + zone + ":cancel",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,
@@ -266,7 +266,7 @@ class DistributedTests(WorkerCase):
             {
                 **token.model_dump(),
                 "iss": "test",
-                "aud": "aegis:" + self.policy.zone + ":mcp",
+                "aud": "mutex_ai:" + self.policy.zone + ":mcp",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,
@@ -360,7 +360,7 @@ class DistributedTests(WorkerCase):
                 "jti": str(jti),
                 "scope": "cancel:C0",
                 "iss": "test",
-                "aud": "aegis:operations:cancel",
+                "aud": "mutex_ai:operations:cancel",
                 "iat": now,
                 "nbf": now,
                 "exp": now + 60,

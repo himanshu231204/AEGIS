@@ -126,13 +126,21 @@ These identifiers keep the old prefix: the `aegis` and `aegis_meta` schemas, `ae
 
 ## 2027-01-02 · D34 · Installable package and trusted publishing
 
-The distribution ships one top-level package, `mutex_ai`. The contracts moved to `mutex_ai.contracts` because a top-level `contracts` package could collide with other distributions. The registry, model routes, role instructions, migrations and seeds stay in their reviewed locations and are copied into the wheel as `mutex_ai/_data`. An installed copy reads `.env` and `.aegis` from the working directory, never from site-packages.
+The distribution ships one top-level package, `mutex_ai`. The contracts moved to `mutex_ai.contracts` because a top-level `contracts` package could collide with other distributions. The registry, model routes, role instructions, migrations and seeds stay in their reviewed locations and are copied into the wheel as `mutex_ai/_data`. An installed copy reads `.env` and `.mutex-ai` from the working directory, never from site-packages.
 
 Moving the data files into the package was rejected because it would change every handbook link for no runtime benefit. Stored PyPI tokens were rejected in favor of trusted publishing. Exact dependency pins are kept, so the package needs its own environment. Affected documents: [release process](release-process.md) and [API contracts](api.md).
 
 ## 2027-01-02 · D35 · Local Compose project and databases renamed
 
 The local Compose project is now `mutex-ai-dev` instead of `aegis-dev`. Its databases are `mutex_ai_operations` and `mutex_ai_lab`, owned by `mutex_ai_owner`. This supersedes the part of D33 that kept the old names. The `aegis` schema inside each database is unchanged. Compose prefixes containers, networks and volumes with the project name, so the next `make dev` creates new, empty databases. They hold only synthetic tenants. The old volumes are kept until a developer removes them. See [development](development.md).
+
+## 2027-01-02 · D36 · Old name removed everywhere
+
+The owner asked for the old name to be removed everywhere. The schemas are now `mutex_ai` and `mutex_ai_meta`, settings use `MUTEX_AI_` and the local directory is `.mutex-ai`. The tenant setting, contract and skill IDs, token audiences and telemetry names use `mutex_ai`. This supersedes the rest of D33.
+
+The existing migrations were edited in place. This is a one-time exception to the append-only rule, accepted because nothing has been released or deployed. A forward migration was rejected because it would keep the old name in the migration history. Append-only applies again from here.
+
+The trade-off is that migration checksums change. A database created before this change has no upgrade path and must be recreated. Local databases already start empty under D35. A signed connector export or token issued with the old IDs must be reissued. Affected documents: [configuration](configuration-reference.md), [database](database.md), [development](development.md) and [A2A](a2a.md).
 
 ## Unresolved before deployment
 

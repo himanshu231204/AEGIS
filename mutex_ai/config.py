@@ -22,7 +22,7 @@ class CardPin(BaseModel):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="AEGIS_", extra="forbid", frozen=True, hide_input_in_errors=True
+        env_prefix="MUTEX_AI_", extra="forbid", frozen=True, hide_input_in_errors=True
     )
     profile: Literal["offline", "development"] = "offline"
     zone: Zone = "operations"
@@ -50,7 +50,7 @@ class Settings(BaseSettings):
         if (
             not self.database_dsn
             or self.issuer != f"https://{self.zone}.localhost"
-            or self.audience != f"aegis:{self.zone}:agent"
+            or self.audience != f"mutex_ai:{self.zone}:agent"
         ):
             raise ValueError("missing or incorrect development identity")
         try:

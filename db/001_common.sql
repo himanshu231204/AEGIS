@@ -1,7 +1,7 @@
 BEGIN;
-CREATE SCHEMA aegis;
-REVOKE ALL ON SCHEMA aegis FROM PUBLIC;
-SET LOCAL search_path = aegis, pg_catalog;
+CREATE SCHEMA mutex_ai;
+REVOKE ALL ON SCHEMA mutex_ai FROM PUBLIC;
+SET LOCAL search_path = mutex_ai, pg_catalog;
 
 -- Identity and access
 CREATE TABLE tenants (
@@ -313,7 +313,7 @@ CREATE INDEX ON outbox(tenant_id, available_at) WHERE sent_at IS NULL;
 CREATE INDEX ON memory(tenant_id, expires_at);
 CREATE INDEX ON audit(tenant_id, created_at);
 
-CREATE FUNCTION check_memory() RETURNS trigger LANGUAGE plpgsql SET search_path=aegis,pg_catalog AS $$
+CREATE FUNCTION check_memory() RETURNS trigger LANGUAGE plpgsql SET search_path=mutex_ai,pg_catalog AS $$
 BEGIN
   IF NOT EXISTS (
     SELECT FROM sessions s JOIN agents a ON (a.tenant_id,a.id)=(s.tenant_id,s.agent)
@@ -324,7 +324,7 @@ BEGIN
 END $$;
 CREATE TRIGGER memory_guard BEFORE INSERT OR UPDATE ON memory FOR EACH ROW EXECUTE FUNCTION check_memory();
 
-CREATE FUNCTION guard_task() RETURNS trigger LANGUAGE plpgsql SET search_path=aegis,pg_catalog AS $$
+CREATE FUNCTION guard_task() RETURNS trigger LANGUAGE plpgsql SET search_path=mutex_ai,pg_catalog AS $$
 BEGIN
   IF TG_OP='UPDATE' AND (NEW.id,NEW.tenant_id,NEW.parent,NEW.caller,NEW.receiver,NEW.rev,NEW.initiator,NEW.job_key,NEW.request_digest)
     IS DISTINCT FROM (OLD.id,OLD.tenant_id,OLD.parent,OLD.caller,OLD.receiver,OLD.rev,OLD.initiator,OLD.job_key,OLD.request_digest)
@@ -367,9 +367,9 @@ BEGIN
     'outbox',
     'audit'
   ] LOOP
-    EXECUTE format('ALTER TABLE aegis.%I ENABLE ROW LEVEL SECURITY', tab);
-    EXECUTE format('ALTER TABLE aegis.%I FORCE ROW LEVEL SECURITY', tab);
-    EXECUTE format($p$CREATE POLICY tenant_scope ON aegis.%I USING (%I = nullif(current_setting('aegis.tenant_id',true),'')::uuid)$p$, tab, CASE WHEN tab='tenants' THEN 'id' ELSE 'tenant_id' END);
+    EXECUTE format('ALTER TABLE mutex_ai.%I ENABLE ROW LEVEL SECURITY', tab);
+    EXECUTE format('ALTER TABLE mutex_ai.%I FORCE ROW LEVEL SECURITY', tab);
+    EXECUTE format($p$CREATE POLICY tenant_scope ON mutex_ai.%I USING (%I = nullif(current_setting('mutex_ai.tenant_id',true),'')::uuid)$p$, tab, CASE WHEN tab='tenants' THEN 'id' ELSE 'tenant_id' END);
   END LOOP;
 END $$;
 COMMIT;

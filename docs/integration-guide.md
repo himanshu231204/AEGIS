@@ -102,7 +102,7 @@ The [connector tests](../tests/test_connectors.py) create fictional tenants, sou
     sleep 2
   done
   docker exec "$name" pg_isready -h 127.0.0.1 -U postgres
-  AEGIS_TEST_ADMIN_DSN="host=127.0.0.1 port=55433 dbname=postgres user=postgres password=$pw" \
+  MUTEX_AI_TEST_ADMIN_DSN="host=127.0.0.1 port=55433 dbname=postgres user=postgres password=$pw" \
     uv run --locked python -m unittest discover -s tests -p test_connectors.py -v
 )
 ```

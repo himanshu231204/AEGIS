@@ -63,7 +63,7 @@ A new revision alone therefore does not stop running work. Call policy.stop when
 Result validation does not charge a second time. A reserved call still counts if the provider fails. This is a call budget. Token cost, concurrent worker leases and exactly-once external side effects require separate accounting. Do not replay writes based solely on a positive decision.
 
 - Stop one task with policy.stop(actor, task=task_id), a role with policy.stop(actor, role="B1"), or the entire tenant with policy.stop(actor). Descendants recheck their ancestors. Use resume=True with the same selector to clear the stop. Existing revoked grants stay invalid. Issue a new task for recovery.
-- For a database-wide emergency, a designated DB operator runs `UPDATE aegis.deployment_switch SET paused=true`. Setting paused=false allows new grants. Every update advances the epoch and records the operator in deployment_history. Apply separately in each zone for a system-wide pause.
+- For a database-wide emergency, a designated DB operator runs `UPDATE mutex_ai.deployment_switch SET paused=true`. Setting paused=false allows new grants. Every update advances the epoch and records the operator in deployment_history. Apply separately in each zone for a system-wide pause.
 - A committed stop blocks subsequent decisions. It cannot interrupt already running calls. Send A2A cancellation, reconcile receipts and fence stale completions independently. A grant is unique per task and expires at the earliest of the TTL (1–300 seconds), task deadline or session expiry.
 
 ## Least privilege and auditing
@@ -74,7 +74,7 @@ Policy decisions and plugin observations are separate audit records. Count polic
 
 ## Reproduce
 
-Use a disposable PostgreSQL cluster with a test administrator able to create roles and databases. Never point this suite at production. Set AEGIS_TEST_ADMIN_DSN in the test environment. Without it the integration tests skip.
+Use a disposable PostgreSQL cluster with a test administrator able to create roles and databases. Never point this suite at production. Set MUTEX_AI_TEST_ADMIN_DSN in the test environment. Without it the integration tests skip.
 
 ```bash
 python -m unittest discover -s tests -p '*.py' -v

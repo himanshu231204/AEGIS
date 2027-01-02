@@ -1,6 +1,6 @@
 -- Apply once in each deployment after its 002 migration.
 BEGIN;
-SET LOCAL search_path = aegis, pg_catalog;
+SET LOCAL search_path = mutex_ai, pg_catalog;
 
 CREATE TABLE policy_stops (
     tenant_id uuid NOT NULL REFERENCES tenants(id),
@@ -52,7 +52,7 @@ CREATE TABLE deployment_history (
     epoch bigint NOT NULL
 );
 CREATE FUNCTION record_switch() RETURNS trigger LANGUAGE plpgsql
-SET search_path=aegis,pg_catalog AS $$
+SET search_path=mutex_ai,pg_catalog AS $$
 BEGIN
     NEW.epoch := OLD.epoch + 1;
     INSERT INTO deployment_history(operator_name,paused,epoch)
@@ -68,10 +68,10 @@ DO $$
 DECLARE tab text;
 BEGIN
     FOREACH tab IN ARRAY ARRAY['execution_grants','execution_budgets','policy_stops'] LOOP
-        EXECUTE format('ALTER TABLE aegis.%I ENABLE ROW LEVEL SECURITY', tab);
-        EXECUTE format('ALTER TABLE aegis.%I FORCE ROW LEVEL SECURITY', tab);
-        EXECUTE format($p$CREATE POLICY tenant_scope ON aegis.%I USING
-          (tenant_id=nullif(current_setting('aegis.tenant_id',true),'')::uuid)$p$, tab);
+        EXECUTE format('ALTER TABLE mutex_ai.%I ENABLE ROW LEVEL SECURITY', tab);
+        EXECUTE format('ALTER TABLE mutex_ai.%I FORCE ROW LEVEL SECURITY', tab);
+        EXECUTE format($p$CREATE POLICY tenant_scope ON mutex_ai.%I USING
+          (tenant_id=nullif(current_setting('mutex_ai.tenant_id',true),'')::uuid)$p$, tab);
     END LOOP;
 END $$;
 CREATE INDEX ON audit(tenant_id,task,created_at);

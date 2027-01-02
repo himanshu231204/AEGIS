@@ -683,7 +683,7 @@ class CaseService:
     def _message(self, reference, version, job, rule, deadline):
         message = IO["C0"][0].model_validate(
             {
-                "schema": "aegis.v1",
+                "schema": "mutex_ai.v1",
                 "skill": AGENTS["C0"]["skill"],
                 "jobId": job,
                 "scopeRef": reference,

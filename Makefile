@@ -42,11 +42,11 @@ package:
 	$(PY) scripts/check_package.py $(TAG)
 check: lint typecheck contracts test
 integration:
-	@test -n "$$AEGIS_TEST_ADMIN_DSN" || (echo 'Set AEGIS_TEST_ADMIN_DSN for a disposable PostgreSQL cluster'; exit 1)
-	AEGIS_BENCHMARK=1 $(PY) scripts/integration.py
+	@test -n "$$MUTEX_AI_TEST_ADMIN_DSN" || (echo 'Set MUTEX_AI_TEST_ADMIN_DSN for a disposable PostgreSQL cluster'; exit 1)
+	MUTEX_AI_BENCHMARK=1 $(PY) scripts/integration.py
 benchmark:
-	@test -n "$$AEGIS_TEST_ADMIN_DSN" || (echo 'Set a disposable AEGIS_TEST_ADMIN_DSN'; exit 1)
-	AEGIS_BENCHMARK=1 $(PY) -m unittest discover -s tests -p benchmark_callbacks.py -v
+	@test -n "$$MUTEX_AI_TEST_ADMIN_DSN" || (echo 'Set a disposable MUTEX_AI_TEST_ADMIN_DSN'; exit 1)
+	MUTEX_AI_BENCHMARK=1 $(PY) -m unittest discover -s tests -p benchmark_callbacks.py -v
 dev: setup
 	$(MAKE) up
 	$(MAKE) migrate

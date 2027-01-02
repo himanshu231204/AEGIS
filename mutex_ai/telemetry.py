@@ -26,12 +26,12 @@ class Telemetry:
     ):
         self.zone = settings.zone
         self.provider = TracerProvider(
-            resource=Resource({"service.name": "aegis", "aegis.zone": self.zone})
+            resource=Resource({"service.name": "mutex_ai", "mutex_ai.zone": self.zone})
         )
         if exporter is not None:
             self.provider.add_span_processor(SimpleSpanProcessor(exporter))
-        self.tracer = self.provider.get_tracer("aegis.bootstrap")
-        self.logger = logging.Logger("aegis.bootstrap", level=settings.log_level)
+        self.tracer = self.provider.get_tracer("mutex_ai.bootstrap")
+        self.logger = logging.Logger("mutex_ai.bootstrap", level=settings.log_level)
         self.logger.addHandler(logging.StreamHandler(stream or sys.stderr))
         self.logger.propagate = False
 
@@ -40,7 +40,7 @@ class Telemetry:
         if name not in ("check", "migrate", "status", "seed"):
             raise ValueError("unknown operation")
         with self.tracer.start_as_current_span(
-            "aegis." + name, record_exception=False, set_status_on_exception=False
+            "mutex_ai." + name, record_exception=False, set_status_on_exception=False
         ) as span:
             ctx = span.get_span_context()
             fields = {

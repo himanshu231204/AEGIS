@@ -35,8 +35,6 @@ mutex-ai brings coordinated AI agents and deterministic security controls into a
 
 Work on authorized environments only. Automated exploitation of live systems, retaliation against external systems and unrestricted shell access are outside this design.
 
-Settings, the database schema and contract IDs keep the `aegis` prefix so existing installations from before the rename continue to work. See [D33](docs/decisions.md).
-
 ## Architecture
 
 mutex-ai uses Google ADK for every role, authenticated A2A for peer communication, and typed MCP tools behind independent authorization. The planned fleet has **17 agents** across four coordinator graphs.

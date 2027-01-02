@@ -43,6 +43,6 @@ volumes:
   lab_data: {}
 secrets:
   operations_password:
-    file: ./.aegis/operations.password
+    file: ./.mutex-ai/operations.password
   lab_password:
-    file: ./.aegis/lab.password
+    file: ./.mutex-ai/lab.password

@@ -1,6 +1,6 @@
 -- Apply after 003 in both databases, before deploying the new policy module.
 BEGIN;
-SET LOCAL search_path=aegis,pg_catalog;
+SET LOCAL search_path=mutex_ai,pg_catalog;
 CREATE TABLE scheduler_limits (
     tenant_id uuid PRIMARY KEY REFERENCES tenants(id),
     tenant_slots int NOT NULL DEFAULT 16 CHECK (tenant_slots BETWEEN 1 AND 1024),
@@ -52,10 +52,10 @@ DO $$
 DECLARE tab text;
 BEGIN
     FOREACH tab IN ARRAY ARRAY['scheduler_limits','execution_queue','execution_effects'] LOOP
-        EXECUTE format('ALTER TABLE aegis.%I ENABLE ROW LEVEL SECURITY',tab);
-        EXECUTE format('ALTER TABLE aegis.%I FORCE ROW LEVEL SECURITY',tab);
-        EXECUTE format($p$CREATE POLICY tenant_scope ON aegis.%I USING
-          (tenant_id=nullif(current_setting('aegis.tenant_id',true),'')::uuid)$p$,tab);
+        EXECUTE format('ALTER TABLE mutex_ai.%I ENABLE ROW LEVEL SECURITY',tab);
+        EXECUTE format('ALTER TABLE mutex_ai.%I FORCE ROW LEVEL SECURITY',tab);
+        EXECUTE format($p$CREATE POLICY tenant_scope ON mutex_ai.%I USING
+          (tenant_id=nullif(current_setting('mutex_ai.tenant_id',true),'')::uuid)$p$,tab);
     END LOOP;
 END $$;
 COMMIT;

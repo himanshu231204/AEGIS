@@ -1,6 +1,6 @@
 -- Operations only. Apply after 005, before starting the case service.
 BEGIN;
-SET LOCAL search_path=aegis,pg_catalog;
+SET LOCAL search_path=mutex_ai,pg_catalog;
 -- Insert order for correlation. Connectors insert under the tenant lock that the
 -- case service also holds, so a position never skips an uncommitted event.
 ALTER TABLE events ADD COLUMN seq bigint GENERATED ALWAYS AS IDENTITY;
@@ -54,10 +54,10 @@ DO $$
 DECLARE tab text;
 BEGIN
     FOREACH tab IN ARRAY ARRAY['case_scan','case_control','case_inbox'] LOOP
-        EXECUTE format('ALTER TABLE aegis.%I ENABLE ROW LEVEL SECURITY',tab);
-        EXECUTE format('ALTER TABLE aegis.%I FORCE ROW LEVEL SECURITY',tab);
-        EXECUTE format($p$CREATE POLICY tenant_scope ON aegis.%I USING
-          (tenant_id=nullif(current_setting('aegis.tenant_id',true),'')::uuid)$p$,tab);
+        EXECUTE format('ALTER TABLE mutex_ai.%I ENABLE ROW LEVEL SECURITY',tab);
+        EXECUTE format('ALTER TABLE mutex_ai.%I FORCE ROW LEVEL SECURITY',tab);
+        EXECUTE format($p$CREATE POLICY tenant_scope ON mutex_ai.%I USING
+          (tenant_id=nullif(current_setting('mutex_ai.tenant_id',true),'')::uuid)$p$,tab);
     END LOOP;
 END $$;
 COMMIT;

@@ -4,7 +4,7 @@
 
 - Read README.md, docs/development.md, docs/decisions.md and the relevant contract before editing.
 - Use Python 3.12, uv and the checked-in lockfile. Run `make setup` in a trusted checkout. Run `make sync smoke` without installing Git hooks.
-- Keep changes focused. Preserve unrelated edits. Never commit .env, .aegis, private evidence, keys or generated local credentials.
+- Keep changes focused. Preserve unrelated edits. Never commit .env, .mutex-ai, private evidence, keys or generated local credentials.
 
 ## Architecture and safety
 
@@ -21,5 +21,5 @@ Read docs/README.md and docs/production-readiness.md before changing release cla
 ## Verification
 
 1. Run `make check` and `uv run --locked pre-commit run --all-files`. For changed contracts regenerate and review mutex_ai/contracts/generated.
-2. Use `make integration` only with AEGIS_TEST_ADMIN_DSN pointing at a disposable cluster. Include negative tests for denied scope and stale work. Run the A2A probe on dependency changes.
+2. Use `make integration` only with MUTEX_AI_TEST_ADMIN_DSN pointing at a disposable cluster. Include negative tests for denied scope and stale work. Run the A2A probe on dependency changes.
 3. Document decisions and remaining risks. Report exact commands, failures and skipped checks. Keep unverified roadmap gates open.

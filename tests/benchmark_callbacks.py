@@ -20,7 +20,7 @@ def p95(samples):
 
 
 @unittest.skipUnless(
-    os.getenv("AEGIS_BENCHMARK") == "1", "opt in with AEGIS_BENCHMARK=1"
+    os.getenv("MUTEX_AI_BENCHMARK") == "1", "opt in with MUTEX_AI_BENCHMARK=1"
 )
 class CallbackBenchmark(WorkerCase):
     def prepare(self):

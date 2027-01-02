@@ -62,7 +62,7 @@ The proxy URL must be a trusted OpenAI-compatible LiteLLM endpoint. The openai/ 
 
 | Field | mutex-ai rule |
 | --- | --- |
-| name and description | Stable ADK identifier and concise routing guidance. Keep B1 and aegis.b1.v1 as registry ID and A2A skill. |
+| name and description | Stable ADK identifier and concise routing guidance. Keep B1 and mutex_ai.b1.v1 as registry ID and A2A skill. |
 | instruction | Describe evidence scope, allowed behavior, missing-data handling and expected result. Version changes with regression cases. |
 | tools and sub_agents | Expose only registered tools. B1 is a leaf. Native sub_agents build a local delegation tree. mutex-ai uses authorized A2A nodes for peer tasks. |
 | input_schema | ADK input when the agent is called as a tool. Independently validate A2A requests with IO["B1"][0]. |

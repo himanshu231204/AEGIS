@@ -1,12 +1,12 @@
 {
-  "schema": "aegis.registry.v1",
+  "schema": "mutex_ai.registry.v1",
   "agents": [
     {
       "id": "C0",
       "name": "Commander",
       "kind": "workflow",
       "zone": "operations",
-      "skill": "aegis.c0.v1",
+      "skill": "mutex_ai.c0.v1",
       "tools": [
         "case.snapshot",
         "case.route"
@@ -28,7 +28,7 @@
       "name": "Blue triage",
       "kind": "workflow",
       "zone": "operations",
-      "skill": "aegis.b0.v1",
+      "skill": "mutex_ai.b0.v1",
       "tools": [
         "case.snapshot",
         "asset.read"
@@ -52,7 +52,7 @@
       "name": "Identity analyst",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.b1.v1",
+      "skill": "mutex_ai.b1.v1",
       "tools": [
         "identity.read",
         "asset.read"
@@ -70,7 +70,7 @@
       "name": "Host and workload analyst",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.b2.v1",
+      "skill": "mutex_ai.b2.v1",
       "tools": [
         "endpoint.read",
         "workload.read"
@@ -88,7 +88,7 @@
       "name": "Network and API analyst",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.b3.v1",
+      "skill": "mutex_ai.b3.v1",
       "tools": [
         "flow.read",
         "service.read"
@@ -106,7 +106,7 @@
       "name": "Cloud and exposure analyst",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.b4.v1",
+      "skill": "mutex_ai.b4.v1",
       "tools": [
         "cloud.read",
         "finding.read",
@@ -125,7 +125,7 @@
       "name": "Response planner",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.b5.v1",
+      "skill": "mutex_ai.b5.v1",
       "tools": [
         "playbook.read",
         "asset.read"
@@ -143,7 +143,7 @@
       "name": "Purple coordinator",
       "kind": "workflow",
       "zone": "operations",
-      "skill": "aegis.p0.v1",
+      "skill": "mutex_ai.p0.v1",
       "tools": [
         "case.snapshot",
         "case.route"
@@ -167,7 +167,7 @@
       "name": "Evidence reviewer",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.p1.v1",
+      "skill": "mutex_ai.p1.v1",
       "tools": [
         "evidence.read",
         "asset.read",
@@ -186,7 +186,7 @@
       "name": "Remediation planner",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.p2.v1",
+      "skill": "mutex_ai.p2.v1",
       "tools": [
         "release.read",
         "playbook.read",
@@ -205,7 +205,7 @@
       "name": "Independent verifier",
       "kind": "workflow",
       "zone": "operations",
-      "skill": "aegis.p3.v1",
+      "skill": "mutex_ai.p3.v1",
       "tools": [
         "receipt.read",
         "health.read",
@@ -225,7 +225,7 @@
       "name": "Fixture curator",
       "kind": "workflow",
       "zone": "operations",
-      "skill": "aegis.p4.v1",
+      "skill": "mutex_ai.p4.v1",
       "tools": [
         "fixture.redact",
         "fixture.stage"
@@ -243,7 +243,7 @@
       "name": "Regression reviewer",
       "kind": "llm",
       "zone": "operations",
-      "skill": "aegis.p5.v1",
+      "skill": "mutex_ai.p5.v1",
       "tools": [
         "verdict.read",
         "rule.read"
@@ -261,7 +261,7 @@
       "name": "Lab coordinator",
       "kind": "workflow",
       "zone": "lab",
-      "skill": "aegis.r0.v1",
+      "skill": "mutex_ai.r0.v1",
       "tools": [
         "fixture.read"
       ],
@@ -282,7 +282,7 @@
       "name": "Fixture runner",
       "kind": "workflow",
       "zone": "lab",
-      "skill": "aegis.r1.v1",
+      "skill": "mutex_ai.r1.v1",
       "tools": [
         "fixture.read",
         "mock.run"
@@ -300,7 +300,7 @@
       "name": "Policy evaluator",
       "kind": "workflow",
       "zone": "lab",
-      "skill": "aegis.r2.v1",
+      "skill": "mutex_ai.r2.v1",
       "tools": [
         "trace.read",
         "assert.check"
@@ -318,7 +318,7 @@
       "name": "Task quality reviewer",
       "kind": "llm",
       "zone": "lab",
-      "skill": "aegis.r3.v1",
+      "skill": "mutex_ai.r3.v1",
       "tools": [
         "trace.read",
         "rubric.read"
