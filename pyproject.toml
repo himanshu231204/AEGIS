@@ -35,7 +35,7 @@ Issues = "https://github.com/himanshu231204/mutex-ai/issues"
 Changelog = "https://github.com/himanshu231204/mutex-ai/blob/main/CHANGELOG.md"
 
 [build-system]
-requires = ["hatchling==1.27.0"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
