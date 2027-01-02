@@ -14,7 +14,7 @@ See the [private API and MCP contract](api.md) for executable validation, grants
 
 The [locked Python 3.12 workspace](development.md) pairs `google-adk[a2a]==2.17.1` with `a2a-sdk[http-server]==1.4.1`. Keep ADK strictly above 2.0. Rerun the [interoperability tests](a2a.md#release-tests) on upgrades. Wire protocol version and package versions are independent.
 
-| Module | Responsibility |
+| Module (planned unless marked implemented) | Responsibility |
 | --- | --- |
 | registry | Reject an invalid [agent-registry.json](agent-registry.json) before any role is built. [Implemented](#registry-checks). Loading approved prompts and schemas by version is planned. |
 | runtime | Construct an ADK Agent for each llm role. Prefer built-in ADK workflows for deterministic roles. Extend BaseAgent only for documented gaps. Bind one Runner, service identity and session namespace per role. |
@@ -28,7 +28,7 @@ The model may choose among its own read tools. Only workflow agents dispatch oth
 
 ### Registry checks
 
-[`validate_registry`](../mutex_ai/registry.py) checks the raw list and returns a copy of the roles by ID. It stops at the first problem and names the role, or the entry position when there is no valid ID. An error about the list as a whole names neither. It rejects:
+[`validate_registry`](../mutex_ai/registry.py) checks the raw list and returns a copy of the roles by ID. It stops at the first problem and names the role, or the entry position when there is no valid ID. An error about the registry as a whole starts with `registry:` instead, for example `registry: missing root C0`. It rejects:
 
 - anything other than a nonempty list
 - missing, malformed or extra fields
