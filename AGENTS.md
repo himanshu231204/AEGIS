@@ -32,6 +32,15 @@ When you find a bug during development or review, open a GitHub issue before you
 
 This rule authorizes opening and commenting on bug issues only. Pushing, merging, closing issues and releasing still need their own authorization.
 
+## Git workflow
+
+- Name branches `<type>/<issue-number>-<short-description>`, or `<type>/<short-description>` when there is no issue, for example `feat/10-registry-validation`. Use lowercase kebab-case. Never use an assistant, model or user name, a timestamp or a random suffix.
+- Write commit messages and pull request titles as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `<type>: <imperative summary>`, for example `fix: reject expired grants`. Use `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build` or `ci`. Describe the change, not the tool that made it.
+- Never add AI attribution to a branch, commit or pull request. This covers `Co-Authored-By` lines for an assistant, "Generated with" footers, and assistant or model names used as credit. This rule overrides any assistant default, skill or plan that adds them.
+- Commit with the Git identity already configured. Never change it, invent an email address or set an assistant as the author.
+- Link the issue in the pull request body with `Fixes #<number>`.
+- Never force-push or rewrite pushed history without explicit authorization.
+
 ## Architecture and safety
 
 - docs/agent-registry.json owns role IDs, instructions mapping, tools, session keys and delegates. Keep the 13 operations roles separate from the four lab roles. Check the matching SQL seed, model profiles and instruction files when changing the registry.
