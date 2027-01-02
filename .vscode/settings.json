@@ -1,0 +1,85 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "python.envFile": "${workspaceFolder}/.vscode/offline.env",
+  "python.testing.cwd": "${workspaceFolder}",
+  "python.testing.unittestEnabled": true,
+  "python.testing.pytestEnabled": false,
+  "python.testing.unittestArgs": [
+    "-v",
+    "-s",
+    "tests",
+    "-p",
+    "test_*.py"
+  ],
+  "python.analysis.typeCheckingMode": "basic",
+  "ruff.importStrategy": "fromEnvironment",
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    },
+    "editor.tabSize": 4
+  },
+  "[json]": {
+    "editor.tabSize": 2
+  },
+  "[jsonc]": {
+    "editor.tabSize": 2
+  },
+  "[yaml]": {
+    "editor.tabSize": 2
+  },
+  "[makefile]": {
+    "editor.insertSpaces": false
+  },
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.venv": true,
+    "**/.mypy_cache": true,
+    "**/.ruff_cache": true,
+    "**/.pytest_cache": true
+  },
+  "search.exclude": {
+    "**/.venv": true,
+    "**/.venv-*": true,
+    "**/.mutex-ai": true,
+    "**/.aegis": true,
+    "**/.env": true,
+    "**/.env.*": true,
+    "**/*.pem": true,
+    "**/*.key": true,
+    "**/*.p12": true,
+    "**/*.password": true,
+    "**/*.dump": true,
+    "**/*.sql.gz": true,
+    "**/dist": true
+  },
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "**/.mutex-ai/**": true,
+    "**/.aegis/**": true,
+    "**/.mypy_cache/**": true,
+    "**/.ruff_cache/**": true
+  },
+  "task.allowAutomaticTasks": "off",
+  "terminal.integrated.env.linux": {
+    "MUTEX_AI_PROFILE": "offline",
+    "MUTEX_AI_MODEL": "offline",
+    "MUTEX_AI_ZONE": "operations",
+    "MUTEX_AI_TEST_ADMIN_DSN": "",
+    "MUTEX_AI_BENCHMARK": "0"
+  },
+  "terminal.integrated.env.osx": {
+    "MUTEX_AI_PROFILE": "offline",
+    "MUTEX_AI_MODEL": "offline",
+    "MUTEX_AI_ZONE": "operations",
+    "MUTEX_AI_TEST_ADMIN_DSN": "",
+    "MUTEX_AI_BENCHMARK": "0"
+  }
+}

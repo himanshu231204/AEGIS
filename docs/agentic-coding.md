@@ -11,6 +11,8 @@ Use a trusted checkout with the normal Python 3.12 and uv toolchain. Read [AGENT
 
 A skill is a coding procedure, not a grant of tools or external access. Provide issue text manually if GitHub is unavailable. Request reviewer agents explicitly or let the assistant propose their use within its permissions; share the changed paths, diff and evidence with them.
 
+For contributors using Visual Studio Code, see the [VS Code setup](vscode.md).
+
 ## Available skills
 
 Both assistants have matching instructions for these skills.

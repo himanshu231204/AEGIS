@@ -166,7 +166,7 @@ Follow the [roadmap](docs/roadmap.md), [100-task contributor backlog](docs/contr
 
 ## Contributing
 
-Contributions are welcome across agent engineering, backend systems, security controls, testing and documentation. Use the [agentic coding guide](docs/agentic-coding.md) to work with Google Antigravity or Claude Code.
+Contributions are welcome across agent engineering, backend systems, security controls, testing and documentation. Use the [agentic coding guide](docs/agentic-coding.md) to work with Google Antigravity or Claude Code, and the [VS Code setup](docs/vscode.md) for debugging and development tasks.
 
 1. Browse the [good first issues](https://github.com/himanshu231204/mutex-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good%20first%20issue%22) or select a task from the backlog.
 2. Comment on the issue to coordinate work. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).

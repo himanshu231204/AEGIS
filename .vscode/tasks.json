@@ -1,0 +1,292 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "env": {
+      "MUTEX_AI_PROFILE": "offline",
+      "MUTEX_AI_MODEL": "offline",
+      "MUTEX_AI_ZONE": "operations",
+      "MUTEX_AI_TEST_ADMIN_DSN": "",
+      "MUTEX_AI_BENCHMARK": "0"
+    }
+  },
+  "presentation": {
+    "reveal": "always",
+    "panel": "dedicated",
+    "clear": true
+  },
+  "tasks": [
+    {
+      "label": "Setup \u00b7 locked dependencies and hooks",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "setup"
+      ],
+      "detail": "Install from uv.lock and run smoke checks.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Sync \u00b7 locked dependencies",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "sync"
+      ],
+      "detail": "Install and verify the locked development environment.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Check \u00b7 all offline checks",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "check"
+      ],
+      "detail": "Lint, typecheck, validate contracts and run tests; database tests are skipped.",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Test \u00b7 offline unit suite",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "test"
+      ],
+      "detail": "Run the repository unittest suite without a database DSN.",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Smoke \u00b7 ADK and A2A",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "smoke"
+      ],
+      "detail": "Run the offline compatibility probe.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Lint \u00b7 engineering checks",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "lint"
+      ],
+      "detail": "Run documentation, agent config, lock and lint checks.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Format \u00b7 apply Ruff fixes",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "format"
+      ],
+      "detail": "Apply repository formatting and supported lint fixes.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Typecheck \u00b7 mypy",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "typecheck"
+      ],
+      "detail": "Run the repository type checker.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Contracts \u00b7 regenerate and verify",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "contracts"
+      ],
+      "detail": "Generate and check API/MCP contract artifacts.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Docs \u00b7 validate handbook",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "docs"
+      ],
+      "detail": "Validate indexed Markdown and local links.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Agent config \u00b7 validate assistants",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "agent-config"
+      ],
+      "detail": "Validate .agent and .claude configuration.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "IDE config \u00b7 validate VS Code",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "ide-config"
+      ],
+      "detail": "Verify the shared IDE configuration.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Package \u00b7 build and verify",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "package"
+      ],
+      "detail": "Build distributions and verify installability; never publish.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Changelog \u00b7 preview",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "changelog"
+      ],
+      "detail": "Preview the next changelog.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "PostgreSQL \u00b7 start local services",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "up"
+      ],
+      "detail": "Create local credentials and start the two development databases; verify Docker context first.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "PostgreSQL \u00b7 migrate local zones",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "migrate"
+      ],
+      "detail": "Apply ordered migrations to the local operations and lab databases.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "PostgreSQL \u00b7 seed synthetic data",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "seed"
+      ],
+      "detail": "Seed both local databases with synthetic data.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "PostgreSQL \u00b7 migration status",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "status"
+      ],
+      "detail": "Check both local database migration histories.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "PostgreSQL \u00b7 stop local services",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "down"
+      ],
+      "detail": "Stop the local containers without deleting volumes.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    },
+    {
+      "label": "Pre-commit \u00b7 all files",
+      "type": "process",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "pre-commit",
+        "run",
+        "--all-files"
+      ],
+      "detail": "Run the repository's pre-commit hooks.",
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "default"
+      }
+    }
+  ]
+}

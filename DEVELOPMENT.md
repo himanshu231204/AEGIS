@@ -23,6 +23,8 @@ make check
 
 `make setup` installs the locked dependencies and the Git hooks, then runs an offline test. `make check` should pass before you change anything. It skips the database tests, which need the extra step below.
 
+For Visual Studio Code, see the [VS Code development setup](docs/vscode.md). Shared settings, debugger profiles and tasks use this same locked toolchain.
+
 ## Everyday commands
 
 | Command | Use it to |

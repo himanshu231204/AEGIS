@@ -7,6 +7,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 - [Quick development guide](../DEVELOPMENT.md)
 - [mutex-ai development guide](development.md)
 - [Agentic coding setup](agentic-coding.md)
+- [VS Code development setup](vscode.md)
 - [Project governance](governance.md)
 - [Glossary](glossary.md)
 - [Implementation roadmap](roadmap.md)

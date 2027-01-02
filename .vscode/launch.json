@@ -1,0 +1,140 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "mutex-ai: offline configuration check",
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.vscode/offline.env",
+      "env": {
+        "MUTEX_AI_PROFILE": "offline",
+        "MUTEX_AI_MODEL": "offline",
+        "MUTEX_AI_ZONE": "operations",
+        "MUTEX_AI_TEST_ADMIN_DSN": "",
+        "MUTEX_AI_BENCHMARK": "0"
+      },
+      "module": "mutex_ai",
+      "args": [
+        "check"
+      ]
+    },
+    {
+      "name": "ADK + A2A: offline SDK probe",
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.vscode/offline.env",
+      "env": {
+        "MUTEX_AI_PROFILE": "offline",
+        "MUTEX_AI_MODEL": "offline",
+        "MUTEX_AI_ZONE": "operations",
+        "MUTEX_AI_TEST_ADMIN_DSN": "",
+        "MUTEX_AI_BENCHMARK": "0"
+      },
+      "module": "unittest",
+      "args": [
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_adk_a2a.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "ADK: guarded agent workflow tests",
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.vscode/offline.env",
+      "env": {
+        "MUTEX_AI_PROFILE": "offline",
+        "MUTEX_AI_MODEL": "offline",
+        "MUTEX_AI_ZONE": "operations",
+        "MUTEX_AI_TEST_ADMIN_DSN": "",
+        "MUTEX_AI_BENCHMARK": "0"
+      },
+      "module": "unittest",
+      "args": [
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_safety.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "FastAPI: in-process gateway contracts",
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.vscode/offline.env",
+      "env": {
+        "MUTEX_AI_PROFILE": "offline",
+        "MUTEX_AI_MODEL": "offline",
+        "MUTEX_AI_ZONE": "operations",
+        "MUTEX_AI_TEST_ADMIN_DSN": "",
+        "MUTEX_AI_BENCHMARK": "0"
+      },
+      "module": "unittest",
+      "args": [
+        "-v",
+        "mutex_ai.contracts.test_contracts"
+      ]
+    },
+    {
+      "name": "Python: offline unit test suite",
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.vscode/offline.env",
+      "env": {
+        "MUTEX_AI_PROFILE": "offline",
+        "MUTEX_AI_MODEL": "offline",
+        "MUTEX_AI_ZONE": "operations",
+        "MUTEX_AI_TEST_ADMIN_DSN": "",
+        "MUTEX_AI_BENCHMARK": "0"
+      },
+      "module": "unittest",
+      "args": [
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ]
+    },
+    {
+      "name": "Python: Debug Test Explorer selection",
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.vscode/offline.env",
+      "env": {
+        "MUTEX_AI_PROFILE": "offline",
+        "MUTEX_AI_MODEL": "offline",
+        "MUTEX_AI_ZONE": "operations",
+        "MUTEX_AI_TEST_ADMIN_DSN": "",
+        "MUTEX_AI_BENCHMARK": "0"
+      },
+      "purpose": [
+        "debug-test"
+      ]
+    }
+  ]
+}
