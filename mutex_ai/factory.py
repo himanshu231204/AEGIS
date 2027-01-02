@@ -7,17 +7,18 @@ from google.adk.apps.app import App
 from google.adk.runners import Runner
 from google.adk.workflow import Workflow
 
-from .contracts.models import AGENTS
+from .contracts.models import REGISTRY
 from .contracts.tools import TOOLS
 from .paths import DATA
+from .registry import validate_registry
 from .safety import REQUIRED, Authority, Controls, confirmed
 
 PROFILES = json.loads((DATA / "docs/model-routing.json").read_text())["profiles"]
 
 
 async def create(role_id: str, *, zone: str, authority: Authority, builder) -> App:
-    role = AGENTS.get(role_id)
-    if not role or role["zone"] != zone or not set(role["tools"]) <= TOOLS.keys():
+    role = validate_registry(REGISTRY, TOOLS).get(role_id)
+    if not role or role["zone"] != zone:
         raise ValueError("invalid registry binding")
     if not all(
         callable(getattr(authority, k, None)) for k in ("ready", "authorize", "audit")

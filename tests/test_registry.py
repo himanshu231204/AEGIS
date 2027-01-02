@@ -9,9 +9,14 @@ import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest import mock
+
+from google.adk.agents import LlmAgent
+from test_safety import FakeAuthority, LocalModel
 
 from mutex_ai.contracts.models import REGISTRY
 from mutex_ai.contracts.tools import TOOLS
+from mutex_ai.factory import create
 from mutex_ai.paths import PACKAGE
 from mutex_ai.registry import RegistryError, validate_registry
 
@@ -264,6 +269,69 @@ class ImportTests(unittest.TestCase):
     def test_validation_runs_before_the_map_is_built(self):
         # Building the map first would raise KeyError instead.
         self.assert_stopped("mutex_ai.contracts.models", *STRUCTURE_CASES["missing id"])
+
+
+class FactoryTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.authority = FakeAuthority()
+        self.built = []
+
+    def builder(self, *names):
+        def named(name):
+            async def tool():
+                """Return nothing."""
+
+            tool.__name__ = name
+            return tool
+
+        def build(code, text, route):
+            self.built.append(code)
+            return LlmAgent(
+                name=code,
+                model=LocalModel(model=route),
+                instruction=text,
+                tools=[named(name) for name in names],
+            )
+
+        return build
+
+    async def create(self, entries, *names):
+        with mock.patch("mutex_ai.factory.REGISTRY", entries):
+            return await create(
+                "B1",
+                zone="operations",
+                authority=self.authority,
+                builder=self.builder(*names),
+            )
+
+    async def test_invalid_registry_builds_nothing(self):
+        self.authority.ready = mock.AsyncMock(return_value=True)
+        for name, (change, message) in ISSUE_CASES.items():
+            with self.subTest(name):
+                with self.assertRaises(RegistryError) as caught:
+                    await self.create(changed(change), "identity_read")
+                self.assertEqual(str(caught.exception), message)
+        self.assertEqual(self.built, [])
+        self.authority.ready.assert_not_awaited()
+
+    async def test_factory_uses_the_validated_role(self):
+        narrowed = changed(put("B1", "tools", ["identity.read"]))
+        with self.assertRaisesRegex(ValueError, "^unregistered tool$"):
+            await self.create(narrowed, "asset_read")
+        app = await self.create(narrowed, "identity_read")
+        self.assertEqual(app.plugins[0].controls.tools, {"identity.read"})
+
+    async def test_change_during_the_build_is_ignored(self):
+        entries = copy.deepcopy(REGISTRY)
+
+        async def ready(zone, code):
+            role(entries, "B1")["tools"].remove("asset.read")
+            return True
+
+        self.authority.ready = ready
+        app = await self.create(entries, "identity_read", "asset_read")
+        self.assertEqual(role(entries, "B1")["tools"], ["identity.read"])
+        self.assertEqual(app.plugins[0].controls.tools, {"identity.read", "asset.read"})
 
 
 if __name__ == "__main__":
