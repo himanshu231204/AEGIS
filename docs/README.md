@@ -4,6 +4,7 @@ Start with [local development](development.md) and the [contributor backlog](con
 
 ## Contributing and planning
 
+- [Quick development guide](../DEVELOPMENT.md)
 - [mutex-ai development guide](development.md)
 - [Project governance](governance.md)
 - [Glossary](glossary.md)
