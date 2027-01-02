@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0">
+<title>mutex-ai — Architecture Brief (v2 · 64s)</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-subtle: #0f1219;
+    --surface: #121620;
+    --elevated: #171c28;
+    --border: #232a3a;
+    --border-strong: #323c52;
+    --ink: #f4f5f7;
+    --muted: #98a2b3;
+    --soft: #6f7a8f;
+    --crimson: #dc2626;
+    --bright: #ef4444;
+    --rose: #c25962;
+    --ok: #22c55e;
+    --ok-bright: #4ade80;
+    --warn: #d97706;
+    --warn-bright: #fbbf24;
+    --font-sans: 'Liberation Sans', 'DejaVu Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'Liberation Mono', 'DejaVu Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Atmospheric drifting grid & ambient glows */
+  .bg-grid {
+    position: absolute;
+    inset: -64px;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .bg-dots {
+    position: absolute;
+    inset: -192px;
+    background-image: radial-gradient(rgba(220, 38, 38, 0.16) 1.2px, transparent 1.2px);
+    background-size: 192px 192px;
+    opacity: 0.5;
+    pointer-events: none;
+    will-change: transform;
+  }
+  #ambient-motes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .bg-glow {
+    position: absolute;
+    width: 1120px;
+    height: 1120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(220, 38, 38, 0.18) 0%, rgba(220, 38, 38, 0.055) 38%, transparent 68%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    will-change: transform, opacity;
+  }
+  .bg-glow-secondary {
+    position: absolute;
+    width: 840px;
+    height: 840px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.085) 0%, transparent 65%);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    will-change: transform, opacity;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 46%, rgba(4, 6, 10, 0.74) 100%);
+    pointer-events: none;
+  }
+
+  /* Persistent HUD */
+  .hud-top {
+    position: absolute;
+    top: 30px;
+    left: 64px;
+    right: 64px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    color: var(--muted);
+  }
+  .hud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--crimson);
+    box-shadow: 0 0 14px rgba(220, 38, 38, 0.9);
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 1.6px;
+  }
+  .hud-chapter {
+    color: var(--soft);
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgba(18, 22, 32, 0.78);
+  }
+  .hud-chapter strong { color: var(--ink); font-weight: 700; }
+  .hud-time {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 118px;
+    text-align: right;
+  }
+
+  /* Bottom timeline progress bar */
+  .hud-timeline {
+    position: absolute;
+    bottom: 24px;
+    left: 64px;
+    right: 64px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .timeline-track {
+    position: relative;
+    width: 100%;
+    height: 3px;
+    background: rgba(35, 42, 58, 0.9);
+    border-radius: 2px;
+  }
+  .timeline-fill {
+    position: absolute;
+    left: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, #991b1b, #dc2626 70%, #ef4444);
+    border-radius: 2px;
+    width: 0%;
+  }
+  .timeline-head {
+    position: absolute;
+    top: 50%;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--bright);
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.95);
+    transform: translate(-50%, -50%);
+    left: 0%;
+  }
+  .timeline-tick {
+    position: absolute;
+    top: -4px;
+    width: 1px; height: 11px;
+    background: rgba(148, 163, 184, 0.35);
+    transform: translateX(-50%);
+  }
+
+  /* Scene base */
+  .scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity, transform;
+    z-index: 10;
+  }
+
+  /* Shared header block */
+  .scene-header {
+    position: absolute;
+    top: 86px;
+    left: 88px;
+    right: 88px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .scene-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--bright);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .scene-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 24px;
+    height: 2px;
+    background: var(--crimson);
+  }
+  .scene-title {
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -1.1px;
+    color: var(--ink);
+    line-height: 1.08;
+  }
+  .scene-title-wrap {
+    overflow: hidden;
+    display: inline-block;
+  }
+  .scene-accent-line {
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, var(--crimson), rgba(239, 68, 68, 0.1));
+    margin-top: 10px;
+    border-radius: 2px;
+  }
+  .scene-pill {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: var(--ink);
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--elevated);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill-badge.crimson {
+    border-color: rgba(220, 38, 38, 0.45);
+    background: rgba(220, 38, 38, 0.12);
+    color: #fca5a5;
+  }
+  .pill-badge.ok {
+    border-color: rgba(34, 197, 94, 0.4);
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--ok-bright);
+  }
+  .pill-badge.warn {
+    border-color: rgba(217, 119, 6, 0.45);
+    background: rgba(217, 119, 6, 0.12);
+    color: var(--warn-bright);
+  }
+
+  /* ========================================================= */
+  /* SCENE 1: Hook & Identity                                  */
+  /* ========================================================= */
+  #s1-hero {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #s1-lockup {
+    position: relative;
+    width: 1120px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #s1-shield-wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 240px;
+    height: 240px;
+    transform: translate(-50%, -50%);
+    will-change: transform;
+  }
+  #s1-glow-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 2.5px solid var(--bright);
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    box-shadow: 0 0 46px rgba(220, 38, 38, 0.65), inset 0 0 32px rgba(220, 38, 38, 0.28);
+  }
+  #s1-glow-ring-2 {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(252, 165, 165, 0.6);
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+  }
+  #s1-wordmark {
+    position: absolute;
+    left: 332px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    white-space: nowrap;
+  }
+  .wm-title {
+    font-size: 132px;
+    font-weight: 700;
+    letter-spacing: -4.8px;
+    line-height: 0.96;
+  }
+  .wm-sub {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 5.2px;
+    color: #8c96a8;
+    margin-top: 14px;
+    padding-left: 6px;
+  }
+  #s1-scanline {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.9), transparent);
+    box-shadow: 0 0 22px rgba(239, 68, 68, 0.85);
+    top: 0;
+    opacity: 0;
+  }
+  #s1-tagline {
+    margin-top: 40px;
+    font-size: 38px;
+    font-weight: 500;
+    color: #d0d5dd;
+    letter-spacing: -0.5px;
+    text-align: center;
+    opacity: 0;
+  }
+  #s1-tagline em {
+    color: var(--ink);
+    font-style: normal;
+    font-weight: 700;
+    border-bottom: 2.5px solid var(--crimson);
+    padding-bottom: 3px;
+  }
+  #s1-meta {
+    margin-top: 34px;
+    display: flex;
+    gap: 14px;
+    opacity: 0;
+  }
+
+  /* ========================================================= */
+  /* SCENE 2: Split-screen problem                             */
+  /* ========================================================= */
+  .s2-grid {
+    position: absolute;
+    top: 230px; left: 88px; right: 88px;
+    height: 700px;
+    display: grid;
+    grid-template-columns: 1fr 72px 1fr;
+    align-items: stretch;
+  }
+  .s2-panel {
+    position: relative;
+    border-radius: 20px;
+    padding: 36px 40px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .s2-panel-bad {
+    background: linear-gradient(180deg, rgba(40, 14, 18, 0.65), rgba(18, 22, 32, 0.92));
+    border: 1px solid rgba(220, 38, 38, 0.35);
+  }
+  .s2-panel-good {
+    background: linear-gradient(180deg, rgba(16, 28, 24, 0.62), rgba(18, 22, 32, 0.96));
+    border: 1px solid rgba(34, 197, 94, 0.42);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(34, 197, 94, 0.12);
+  }
+  .s2-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .s2-panel-title { font-size: 28px; font-weight: 700; letter-spacing: -0.4px; }
+  .s2-panel-sub { font-family: var(--font-mono); font-size: 13px; color: var(--soft); margin-top: 4px; }
+  .s2-vs {
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--soft); letter-spacing: 2px;
+  }
+  .s2-step-bad {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(15, 18, 25, 0.85);
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    border-radius: 14px; padding: 20px 24px; height: 92px;
+  }
+  .s2-step-good {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(15, 18, 25, 0.9);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px; padding: 18px 24px; height: 102px; margin-bottom: 18px;
+  }
+  .s2-arrow-bad { height: 36px; display: flex; align-items: center; justify-content: center; color: rgba(239, 68, 68, 0.65); font-family: var(--font-mono); font-size: 20px; }
+  .s2-x-stamp {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(220, 38, 38, 0.18); border: 2px solid var(--bright); color: var(--bright);
+    font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .s2-check-stamp {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(34, 197, 94, 0.16); border: 2px solid var(--ok-bright); color: var(--ok-bright);
+    font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .s2-lane-num {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(220, 38, 38, 0.18); border: 1px solid rgba(220, 38, 38, 0.5); color: #fca5a5;
+    font-family: var(--font-mono); font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; margin-right: 16px; flex-shrink: 0;
+  }
+  .s2-lane-title { font-size: 22px; font-weight: 700; color: var(--ink); }
+  .s2-lane-desc { font-size: 15px; color: var(--muted); margin-top: 3px; }
+  .s2-lane-divider { border-top: 1px dashed rgba(148, 163, 184, 0.2); margin: -9px 14px 9px 14px; }
+  .s2-bad-footer {
+    margin-top: auto; font-family: var(--font-mono); font-size: 13px; color: #fca5a5;
+    background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.35);
+    border-radius: 10px; padding: 12px 16px; text-align: center; letter-spacing: 0.6px;
+  }
+  .s2-good-footer {
+    margin-top: auto; font-family: var(--font-mono); font-size: 13px; color: var(--ok-bright);
+    background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 10px; padding: 12px 16px; text-align: center; letter-spacing: 0.6px;
+  }
+
+  /* ========================================================= */
+  /* SCENE 3 (NEW!): How You Use & Integrate mutex-ai          */
+  /* ========================================================= */
+  #s3i-pipeline-wrap {
+    position: absolute;
+    top: 238px;
+    left: 64px;
+    right: 64px;
+    height: 332px;
+    background: rgba(18, 22, 32, 0.62);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  #s3i-d38-wrap {
+    position: absolute;
+    top: 616px;
+    left: 64px;
+    right: 64px;
+    height: 294px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 20px;
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+  .s3i-d38-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .s3i-d38-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .s3i-d38-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    flex: 1;
+  }
+  .s3i-tier {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .s3i-tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s3i-tier-badge {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+  }
+  .s3i-tier-items {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .s3i-tier-desc {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* ========================================================= */
+  /* SCENE 4: 17-role graph                                    */
+  /* ========================================================= */
+  #s4g-canvas-wrap {
+    position: absolute;
+    top: 210px;
+    left: 64px;
+    right: 64px;
+    height: 700px;
+  }
+  #s4g-legend {
+    position: absolute;
+    bottom: 64px;
+    left: 88px;
+    right: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .legend-group { display: flex; align-items: center; gap: 24px; }
+  .legend-item { display: flex; align-items: center; gap: 10px; }
+  .legend-swatch-wf { width: 18px; height: 18px; border-radius: 5px; background: #231317; border: 2px solid var(--crimson); }
+  .legend-swatch-llm { width: 18px; height: 18px; border-radius: 5px; background: var(--elevated); border: 1.5px solid #4c5a75; }
+
+  /* ========================================================= */
+  /* SCENE 5: 6 Mandatory Plugins                              */
+  /* ========================================================= */
+  #s5p-pipeline-wrap {
+    position: absolute;
+    top: 260px; left: 64px; right: 64px; height: 310px;
+  }
+  .s5p-plugins-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 24px;
+    z-index: 2;
+    margin-top: 20px;
+  }
+  .s5p-shield {
+    position: relative;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 18px 24px 18px;
+    height: 226px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    will-change: transform, border-color, box-shadow;
+  }
+  .s5p-num {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--elevated); border: 1.5px solid var(--border-strong);
+    font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+  }
+  .s5p-name { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -0.3px; margin-bottom: 10px; }
+  .s5p-role { font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .s5p-badge {
+    margin-top: auto; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.8px; color: var(--soft); text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+  }
+  .s5p-callouts {
+    position: absolute;
+    top: 616px; left: 64px; right: 64px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  }
+  .s5p-callout {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 26px 26px; height: 196px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .s5p-callout-tag { font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--rose); }
+  .s5p-callout-val { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -0.6px; }
+  .s5p-callout-desc { font-size: 15px; color: var(--muted); line-height: 1.45; }
+  #s5p-denied-toast {
+    position: absolute; top: 525px; left: 50%; transform: translateX(-50%);
+    background: #230d12; border: 2px solid var(--bright);
+    box-shadow: 0 0 38px rgba(239, 68, 68, 0.65);
+    border-radius: 12px; padding: 12px 24px;
+    font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: #fecaca;
+    display: flex; align-items: center; gap: 14px; opacity: 0; z-index: 20;
+  }
+
+  /* ========================================================= */
+  /* SCENE 6: Gateway & Dual PostgreSQL 17                     */
+  /* ========================================================= */
+  #s6g-diagram { position: absolute; top: 220px; left: 88px; right: 88px; height: 530px; }
+  .s6g-checks {
+    position: absolute; top: 786px; left: 88px; right: 88px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px;
+  }
+  .s6g-check-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 18px; display: flex; align-items: center; gap: 12px; height: 82px;
+  }
+  .s6g-check-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(34, 197, 94, 0.14); border: 1.5px solid var(--ok-bright); color: var(--ok-bright);
+    font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .s6g-check-text { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+
+  /* ========================================================= */
+  /* SCENE 7: Honest Preview Status                            */
+  /* ========================================================= */
+  .s7s-grid {
+    position: absolute; top: 242px; left: 88px; right: 88px; height: 676px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 36px;
+  }
+  .s7s-col {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 36px 40px; display: flex; flex-direction: column;
+  }
+  .s7s-col-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--border);
+  }
+  .s7s-col-title { font-family: var(--font-mono); font-size: 20px; font-weight: 700; letter-spacing: 2px; }
+  .s7s-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 17px 20px; border-radius: 12px;
+    background: rgba(11, 13, 18, 0.55); border: 1px solid var(--border);
+    margin-bottom: 14px; height: 76px;
+  }
+  .s7s-item-left { display: flex; align-items: center; gap: 16px; }
+  .s7s-icon-ok {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(34, 197, 94, 0.14); border: 1.5px solid var(--ok); color: var(--ok-bright);
+    font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .s7s-icon-warn {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: rgba(217, 119, 6, 0.14); border: 1.5px solid var(--warn); color: var(--warn-bright);
+    font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .s7s-item-label { font-size: 20px; font-weight: 600; color: var(--ink); }
+  .s7s-item-meta { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--soft); letter-spacing: 0.6px; }
+  .s7s-item.blocked { border-color: rgba(220, 38, 38, 0.55); background: rgba(45, 13, 18, 0.45); }
+
+  /* ========================================================= */
+  /* SCENE 8: Outro                                            */
+  /* ========================================================= */
+  #s8-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #s8-shield-wrap { position: relative; width: 196px; height: 196px; margin-bottom: 24px; }
+  #s8-pulse-ring {
+    position: absolute; inset: -24px; border-radius: 50%;
+    border: 2px solid rgba(239, 68, 68, 0.65);
+    box-shadow: 0 0 54px rgba(220, 38, 38, 0.45);
+    opacity: 0;
+  }
+  #s8-wordmark { text-align: center; margin-bottom: 38px; }
+  .s8-title { font-size: 108px; font-weight: 700; letter-spacing: -3.8px; line-height: 1; }
+  .s8-sub { font-size: 17px; font-weight: 600; letter-spacing: 4.6px; color: #8c96a8; margin-top: 14px; }
+  #s8-terminal {
+    display: inline-flex; align-items: center; gap: 26px;
+    background: var(--surface); border: 1.5px solid var(--border-strong);
+    border-radius: 16px; padding: 20px 36px;
+    font-family: var(--font-mono); font-size: 22px; color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    margin-bottom: 34px;
+  }
+  .term-prompt { color: var(--bright); font-weight: 700; margin-right: 10px; }
+  .term-sep { width: 1px; height: 28px; background: var(--border-strong); }
+  #s8-badges { display: flex; align-items: center; gap: 16px; }
+  #s8-fadeout { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; z-index: 90; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Atmospheric drifting parallax backdrop -->
+  <div class="bg-grid" id="bg-grid"></div>
+  <div class="bg-dots" id="bg-dots"></div>
+  <svg id="ambient-motes" viewBox="0 0 1920 1080" width="1920" height="1080"></svg>
+  <div class="bg-glow" id="bg-glow-1"></div>
+  <div class="bg-glow-secondary" id="bg-glow-2"></div>
+  <div class="vignette"></div>
+
+  <!-- Persistent HUD -->
+  <div class="hud-top">
+    <div class="hud-brand">
+      <div class="hud-dot" id="hud-dot"></div>
+      <span>MUTEX-AI // ARCHITECTURE BRIEF</span>
+    </div>
+    <div class="hud-right">
+      <div class="hud-chapter" id="hud-chapter"><strong>01</strong> · IDENTITY</div>
+      <div class="hud-time" id="hud-time">00:00 / 01:04</div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 1: 0:00–0:06 — Hook & Identity                      -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-1">
+    <div id="s1-scanline"></div>
+    <div id="s1-hero">
+      <div id="s1-lockup">
+        <div id="s1-shield-wrap">
+          <div id="s1-glow-ring"></div>
+          <div id="s1-glow-ring-2"></div>
+          <svg id="s1-shield-svg" viewBox="0 0 128 128" width="240" height="240" aria-label="mutex-ai shield emblem">
+            <g fill="#DC2626">
+              <polygon id="sh-seg-0" points="62,10 62,18 22,34 15,28"/>
+              <polygon id="sh-seg-1" points="66,10 113,28 106,34 66,18"/>
+              <polygon id="sh-seg-2" points="14,32 21,37 25,68 18,71"/>
+              <polygon id="sh-seg-3" points="114,32 110,71 103,68 107,37"/>
+              <path id="sh-seg-4" d="M19,75 L26,72 Q32,93 62,110 L62,118 Q26,99 19,75 Z"/>
+              <path id="sh-seg-5" d="M109,75 Q102,99 66,118 L66,110 Q96,93 102,72 Z"/>
+            </g>
+            <path id="sh-m" fill="#F4F5F7" d="M34,42 L45,42 L64,63 L83,42 L94,42 L94,84 L83,84 L83,59 L64,79 L45,59 L45,84 L34,84 Z"/>
+            <g stroke="#EF4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+              <line id="sh-edge-0" x1="64" y1="36" x2="39" y2="85"/>
+              <line id="sh-edge-1" x1="64" y1="36" x2="89" y2="85"/>
+              <line id="sh-edge-2" x1="39" y1="85" x2="89" y2="85"/>
+            </g>
+            <g fill="#EF4444">
+              <circle id="sh-node-0" cx="64" cy="36" r="7.5"/>
+              <circle id="sh-node-1" cx="39" cy="85" r="7.5"/>
+              <circle id="sh-node-2" cx="89" cy="85" r="7.5"/>
+            </g>
+            <g fill="#0B0D12" opacity="0.22" id="sh-node-holes">
+              <circle cx="64" cy="36" r="2.6"/>
+              <circle cx="39" cy="85" r="2.6"/>
+              <circle cx="89" cy="85" r="2.6"/>
+            </g>
+          </svg>
+        </div>
+        <div id="s1-wordmark">
+          <div class="wm-title">
+            <span style="color:#f4f5f7">mutex</span><span style="color:#dc2626">-</span><span style="color:#c25962">ai</span>
+          </div>
+          <div class="wm-sub">DETERMINISTIC AGENTIC SECURITY RUNTIME</div>
+        </div>
+      </div>
+
+      <div id="s1-tagline">
+        AI investigates security. <em>Never holds the keys.</em>
+      </div>
+
+      <div id="s1-meta">
+        <span class="pill-badge crimson">v0.1.0a1 · Developer Preview</span>
+        <span class="pill-badge">Apache 2.0</span>
+        <span class="pill-badge">Offline &amp; Local Foundation</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 2: 0:06–0:14 — Why Separation Matters               -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-2">
+    <div class="scene-header">
+      <div>
+        <div class="scene-eyebrow">02 · CORE PROBLEM</div>
+        <div class="scene-title-wrap"><h1 class="scene-title" id="s2-title">Why Security Agents Need Separation</h1></div>
+        <div class="scene-accent-line" id="s2-line"></div>
+      </div>
+      <div class="scene-pill">Authority ≠ Evidence ≠ Execution</div>
+    </div>
+
+    <div class="s2-grid">
+      <div class="s2-panel s2-panel-bad" id="s2-bad-panel">
+        <div class="s2-panel-head">
+          <div>
+            <div class="s2-panel-title" style="color:#fca5a5;">Unchecked AI Agent</div>
+            <div class="s2-panel-sub">Single trust boundary · No isolation</div>
+          </div>
+          <span class="pill-badge crimson">UNSAFE</span>
+        </div>
+
+        <div class="s2-step-bad" id="s2-bad-0">
+          <div><div class="s2-lane-title" style="color:#e4e7ec;">Raw Logs &amp; Credentials</div><div class="s2-lane-desc">Unredacted provider payloads sent straight to prompt</div></div>
+          <div class="s2-x-stamp" id="s2-x-0">✕</div>
+        </div>
+        <div class="s2-arrow-bad">↓</div>
+        <div class="s2-step-bad" id="s2-bad-1">
+          <div><div class="s2-lane-title" style="color:#e4e7ec;">Untrusted LLM Context</div><div class="s2-lane-desc">Prompt injection can hijack control flow</div></div>
+          <div class="s2-x-stamp" id="s2-x-1">✕</div>
+        </div>
+        <div class="s2-arrow-bad">↓</div>
+        <div class="s2-step-bad" id="s2-bad-2">
+          <div><div class="s2-lane-title" style="color:#e4e7ec;">Self-Approves Action</div><div class="s2-lane-desc">Same model invents plan and grants permission</div></div>
+          <div class="s2-x-stamp" id="s2-x-2">✕</div>
+        </div>
+        <div class="s2-arrow-bad">↓</div>
+        <div class="s2-step-bad" id="s2-bad-3">
+          <div><div class="s2-lane-title" style="color:#e4e7ec;">Direct Shell Execution</div><div class="s2-lane-desc">Irreversible side effects, no audit-before-return</div></div>
+          <div class="s2-x-stamp" id="s2-x-3">✕</div>
+        </div>
+
+        <div class="s2-bad-footer">SINGLE FAILURE = CREDENTIAL LEAK OR UNAUTHORIZED ACTION</div>
+      </div>
+
+      <div class="s2-vs">VS</div>
+
+      <div class="s2-panel s2-panel-good" id="s2-good-panel">
+        <div class="s2-panel-head">
+          <div>
+            <div class="s2-panel-title" style="color:#f4f5f7;">mutex-ai Separation</div>
+            <div class="s2-panel-sub">4 isolated, independently enforced lanes</div>
+          </div>
+          <span class="pill-badge ok">ENFORCED</span>
+        </div>
+
+        <div class="s2-step-good" id="s2-good-0">
+          <div style="display:flex;align-items:center;"><div class="s2-lane-num">1</div><div><div class="s2-lane-title">Evidence</div><div class="s2-lane-desc">Normalized Sighting refs · zero raw provider text</div></div></div>
+          <div class="s2-check-stamp" id="s2-c-0">✓</div>
+        </div>
+        <div class="s2-lane-divider"></div>
+
+        <div class="s2-step-good" id="s2-good-1">
+          <div style="display:flex;align-items:center;"><div class="s2-lane-num">2</div><div><div class="s2-lane-title">Proposal</div><div class="s2-lane-desc">Bounded LLM analysis inside guarded ADK runtime</div></div></div>
+          <div class="s2-check-stamp" id="s2-c-1">✓</div>
+        </div>
+        <div class="s2-lane-divider"></div>
+
+        <div class="s2-step-good" id="s2-good-2">
+          <div style="display:flex;align-items:center;"><div class="s2-lane-num">3</div><div><div class="s2-lane-title">Authorization</div><div class="s2-lane-desc">Independent PostgreSQL policy, grants &amp; budgets</div></div></div>
+          <div class="s2-check-stamp" id="s2-c-2">✓</div>
+        </div>
+        <div class="s2-lane-divider"></div>
+
+        <div class="s2-step-good" id="s2-good-3">
+          <div style="display:flex;align-items:center;"><div class="s2-lane-num">4</div><div><div class="s2-lane-title">Verification</div><div class="s2-lane-desc">Fenced receipts, independent P3 check &amp; audit trail</div></div></div>
+          <div class="s2-check-stamp" id="s2-c-3">✓</div>
+        </div>
+
+        <div class="s2-good-footer">TEST VERDICTS IN LAB CAN NEVER TRIGGER LIVE ACTIONS</div>
+        <div id="s2-pulse" style="position:absolute;left:58px;top:148px;width:14px;height:14px;border-radius:50%;background:#4ade80;box-shadow:0 0 22px rgba(74,222,128,0.95);opacity:0;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 3: 0:14–0:23 — How You Use & Integrate mutex-ai     -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-3">
+    <div class="scene-header">
+      <div>
+        <div class="scene-eyebrow">03 · INTEGRATION &amp; USAGE</div>
+        <div class="scene-title-wrap"><h1 class="scene-title" id="s3i-title">How You Use &amp; Integrate mutex-ai</h1></div>
+        <div class="scene-accent-line" id="s3i-line"></div>
+      </div>
+      <div class="scene-pill" style="border-color:rgba(34,197,94,0.45);color:#4ade80;">Separate Service — No App SDK or Host Agent Needed</div>
+    </div>
+
+    <!-- Horizontal end-to-end integration pipeline -->
+    <div id="s3i-pipeline-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;letter-spacing:2px;color:#fca5a5;">CURRENT LOCAL READ-ONLY CONNECTOR FLOW</span>
+        <span class="pill-badge ok" style="padding:4px 12px;font-size:12px;">IMPLEMENTED · connectors.py + cases.py</span>
+      </div>
+
+      <svg id="s3i-svg" viewBox="0 0 1736 248" width="1736" height="248">
+        <defs>
+          <filter id="s3i-glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g id="s3i-edges"></g>
+        <g id="s3i-packets"></g>
+        <g id="s3i-nodes"></g>
+      </svg>
+    </div>
+
+    <!-- Proposed Integration Platform (D38 · Design Only) -->
+    <div id="s3i-d38-wrap">
+      <div class="s3i-d38-head">
+        <div>
+          <div class="s3i-d38-title">Proposed Integration Platform <span style="color:var(--soft);font-family:var(--font-mono);font-size:18px;font-weight:600;margin-left:8px;">(D38)</span></div>
+        </div>
+        <span class="pill-badge warn">DESIGN ONLY · NOT YET BUILT</span>
+      </div>
+      <div class="s3i-d38-grid">
+        <div class="s3i-tier" id="s3i-t0">
+          <div class="s3i-tier-head">
+            <span class="s3i-tier-badge" style="background:rgba(220,38,38,0.16);border:1px solid rgba(220,38,38,0.45);color:#fca5a5;">P0 · CORE</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--soft);">FIRST WAVE</span>
+          </div>
+          <div class="s3i-tier-items">SDK · REST · CLI · Compose</div>
+          <div class="s3i-tier-desc">Drop-in local and containerized service interfaces</div>
+        </div>
+        <div class="s3i-tier" id="s3i-t1">
+          <div class="s3i-tier-head">
+            <span class="s3i-tier-badge" style="background:rgba(217,119,6,0.16);border:1px solid rgba(217,119,6,0.45);color:#fbbf24;">P1 · ECOSYSTEM</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--soft);">SECOND WAVE</span>
+          </div>
+          <div class="s3i-tier-items">Webhooks · Connectors · CI/CD · OTel</div>
+          <div class="s3i-tier-desc">Signed telemetry ingestion &amp; observability export</div>
+        </div>
+        <div class="s3i-tier" id="s3i-t2">
+          <div class="s3i-tier-head">
+            <span class="s3i-tier-badge" style="background:rgba(148,163,184,0.12);border:1px solid #46546e;color:#d0d5dd;">P2 · SCALE</span>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--soft);">LATER WAVE</span>
+          </div>
+          <div class="s3i-tier-items">External A2A / MCP · K8s / Helm</div>
+          <div class="s3i-tier-desc">Cluster deployment &amp; federated agent protocols</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 4: 0:23–0:33 — The 17-Role Architecture             -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-4">
+    <div class="scene-header">
+      <div>
+        <div class="scene-eyebrow">04 · AGENT REGISTRY</div>
+        <div class="scene-title-wrap"><h1 class="scene-title" id="s4g-title">17 Roles · Two Isolated Zones</h1></div>
+        <div class="scene-accent-line" id="s4g-line"></div>
+      </div>
+      <div class="scene-pill">
+        <span style="color:#fca5a5;">8 Deterministic Workflow</span>
+        <span style="color:var(--soft);">·</span>
+        <span style="color:#d0d5dd;">9 LLM Roles</span>
+      </div>
+    </div>
+
+    <div id="s4g-canvas-wrap">
+      <svg id="s4g-svg" viewBox="0 0 1792 700" width="1792" height="700">
+        <defs>
+          <filter id="glow-red" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow-amber" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <rect id="s4g-ops-box" x="12" y="16" width="1216" height="668" rx="20" fill="rgba(18,22,32,0.72)" stroke="#232a3a" stroke-width="1.5"/>
+        <text x="42" y="56" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" letter-spacing="2.2" fill="#f4f5f7">OPERATIONS · 13 ROLES</text>
+        <rect x="272" y="37" width="96" height="26" rx="13" fill="rgba(220,38,38,0.16)" stroke="rgba(220,38,38,0.45)"/>
+        <text x="320" y="55" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#fca5a5">:55431</text>
+
+        <rect id="s4g-lab-box" x="1316" y="16" width="464" height="668" rx="20" fill="rgba(18,22,32,0.72)" stroke="#232a3a" stroke-width="1.5"/>
+        <text x="1346" y="56" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" letter-spacing="2.2" fill="#f4f5f7">LAB · 4 ROLES</text>
+        <rect x="1498" y="37" width="96" height="26" rx="13" fill="rgba(217,119,6,0.16)" stroke="rgba(217,119,6,0.45)"/>
+        <text x="1546" y="55" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#fbbf24">:55432</text>
+
+        <!-- Beat-synced halo rings behind C0 and R0 -->
+        <rect id="s4g-c0-halo" x="524" y="82" width="184" height="76" rx="16" fill="none" stroke="#ef4444" stroke-width="2" opacity="0"/>
+        <rect id="s4g-r0-halo" x="1454" y="158" width="188" height="76" rx="16" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0"/>
+
+        <line id="s4g-wall" x1="1272" y1="8" x2="1272" y2="692" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 8" opacity="0.85"/>
+        <g id="s4g-wall-label" transform="translate(1272, 350) rotate(-90)">
+          <rect x="-176" y="-16" width="352" height="32" rx="16" fill="#0b0d12" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="0" y="5" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" letter-spacing="1.6" fill="#fca5a5">HARD BOUNDARY · NO DIRECT PEER CALLS</text>
+        </g>
+
+        <text x="1548" y="646" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" letter-spacing="1.2" fill="#6f7a8f">SYNTHETIC FIXTURES ONLY · NO LIVE ACTIONS</text>
+
+        <g id="s4g-edges"></g>
+        <g id="s4g-packets"></g>
+        <g id="s4g-nodes"></g>
+
+        <!-- Sub-zone pill badges above edges -->
+        <g>
+          <rect x="200" y="180" width="230" height="26" rx="13" fill="#0f1219" stroke="#232a3a" stroke-width="1"/>
+          <text x="315" y="197" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#98a2b3">BLUE TRIAGE &amp; ANALYSIS</text>
+        </g>
+        <g>
+          <rect x="805" y="180" width="230" height="26" rx="13" fill="#0f1219" stroke="#232a3a" stroke-width="1"/>
+          <text x="920" y="197" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#98a2b3">PURPLE REVIEW &amp; VERIFY</text>
+        </g>
+      </svg>
+    </div>
+
+    <div id="s4g-legend">
+      <div class="legend-group">
+        <div class="legend-item"><div class="legend-swatch-wf"></div><span>Deterministic Workflow (8): C0, B0, P0, P3, P4, R0, R1, R2</span></div>
+        <div class="legend-item"><div class="legend-swatch-llm"></div><span>LLM Role (9): B1–B5, P1, P2, P5, R3</span></div>
+      </div>
+      <div class="legend-item" style="color:#fca5a5;">Intra-zone handoffs: A2A 1.0 HTTP+JSON · schema: mutex_ai.registry.v1</div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 5: 0:33–0:43 — Guarded ADK 2.17.1 (6 Plugins)       -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-5">
+    <div class="scene-header">
+      <div>
+        <div class="scene-eyebrow">05 · RUNTIME ENFORCEMENT</div>
+        <div class="scene-title-wrap"><h1 class="scene-title" id="s5p-title">Guarded Google ADK 2.17.1 · 6 Plugins</h1></div>
+        <div class="scene-accent-line" id="s5p-line"></div>
+      </div>
+      <div class="scene-pill">Exact REQUIRED Tuple Order · factory.validate()</div>
+    </div>
+
+    <div id="s5p-pipeline-wrap">
+      <svg style="position:absolute;top:110px;left:0;width:100%;height:60px;z-index:1;" viewBox="0 0 1792 60">
+        <line x1="80" y1="30" x2="1712" y2="30" stroke="#232a3a" stroke-width="4" stroke-linecap="round"/>
+        <line id="s5p-progress-line" x1="80" y1="30" x2="80" y2="30" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+        <circle id="s5p-pulse-dot" cx="80" cy="30" r="11" fill="#ef4444" opacity="0" style="filter:drop-shadow(0 0 14px rgba(239,68,68,0.95));"/>
+      </svg>
+
+      <div class="s5p-plugins-row">
+        <div class="s5p-shield" id="s5p-p0">
+          <div class="s5p-num" id="s5p-n0">1</div>
+          <div class="s5p-name">ScopePlugin</div>
+          <div class="s5p-role">Enforces tenant, zone, grant &amp; session expiry before execution</div>
+          <div class="s5p-badge">PRE-CHECK</div>
+        </div>
+        <div class="s5p-shield" id="s5p-p1">
+          <div class="s5p-num" id="s5p-n1">2</div>
+          <div class="s5p-name">ModelGuardPlugin</div>
+          <div class="s5p-role">Secret scan, payload cap &amp; approved model routing</div>
+          <div class="s5p-badge">MODEL GATE</div>
+        </div>
+        <div class="s5p-shield" id="s5p-p2">
+          <div class="s5p-num" id="s5p-n2">3</div>
+          <div class="s5p-name">ToolGuardPlugin</div>
+          <div class="s5p-role">Typed allowlist, denial cap &amp; gateway delegation</div>
+          <div class="s5p-badge">TOOL GATE</div>
+        </div>
+        <div class="s5p-shield" id="s5p-p3">
+          <div class="s5p-num" id="s5p-n3">4</div>
+          <div class="s5p-name">EventGuardPlugin</div>
+          <div class="s5p-role">Validates state_delta ⊆ session_keys; blocks via Controls.check()</div>
+          <div class="s5p-badge">EVENT GATE</div>
+        </div>
+        <div class="s5p-shield" id="s5p-p4">
+          <div class="s5p-num" id="s5p-n4">5</div>
+          <div class="s5p-name">RecoveryPlugin</div>
+          <div class="s5p-role">Bounded failure handling &amp; safe stop semantics</div>
+          <div class="s5p-badge">RESILIENCE</div>
+        </div>
+        <div class="s5p-shield" id="s5p-p5">
+          <div class="s5p-num" id="s5p-n5">6</div>
+          <div class="s5p-name">MetricsPlugin</div>
+          <div class="s5p-role">Runs controls.check() on agent.finished / run.finished</div>
+          <div class="s5p-badge">COMPLETION</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s5p-denied-toast">
+      <span style="color:#ef4444;">⛔ DENIED (3/3)</span>
+      <span style="color:#6f7a8f;">→</span>
+      <span>{"error": "tool_denied"}</span>
+    </div>
+
+    <div class="s5p-callouts">
+      <div class="s5p-callout" id="s5p-c0">
+        <div class="s5p-callout-tag">Secret Scanner</div>
+        <div class="s5p-callout-val">contains_secret</div>
+        <div class="s5p-callout-desc">Blocks API keys, tokens &amp; credentials from reaching models or events</div>
+      </div>
+      <div class="s5p-callout" id="s5p-c1">
+        <div class="s5p-callout-tag">Payload Ceiling</div>
+        <div class="s5p-callout-val">65,536 B</div>
+        <div class="s5p-callout-desc">Hard byte limit prevents oversized context or tool-response injection</div>
+      </div>
+      <div class="s5p-callout" id="s5p-c2">
+        <div class="s5p-callout-tag">Fail-Closed Audit</div>
+        <div class="s5p-callout-val">Audit-Before-Return</div>
+        <div class="s5p-callout-desc">If audit persistence fails, <code style="font-family:var(--font-mono);color:#fca5a5;">audit_unavailable</code> blocks return</div>
+      </div>
+      <div class="s5p-callout" id="s5p-c3">
+        <div class="s5p-callout-tag">Denial Circuit Breaker</div>
+        <div class="s5p-callout-val">MAX_DENIALS = 3</div>
+        <div class="s5p-callout-desc">Recoverable tool denials return <code style="font-family:var(--font-mono);color:#fca5a5;">{"error": "tool_denied"}</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 6: 0:43–0:52 — Independent Gateway & Dual PG 17     -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-6">
+    <div class="scene-header">
+      <div>
+        <div class="scene-eyebrow">06 · POLICY &amp; PERSISTENCE</div>
+        <div class="scene-title-wrap"><h1 class="scene-title" id="s6g-title">Independent Gateway &amp; Dual PostgreSQL 17</h1></div>
+        <div class="scene-accent-line" id="s6g-line"></div>
+      </div>
+      <div class="scene-pill">search_path = mutex_ai, pg_catalog</div>
+    </div>
+
+    <div id="s6g-diagram">
+      <svg id="s6g-svg" viewBox="0 0 1744 530" width="1744" height="530">
+        <defs>
+          <linearGradient id="cyl-ops-body" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stop-color="#1e1318"/><stop offset="50%" stop-color="#2a161d"/><stop offset="100%" stop-color="#181014"/>
+          </linearGradient>
+          <linearGradient id="cyl-lab-body" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stop-color="#1c1914"/><stop offset="50%" stop-color="#292116"/><stop offset="100%" stop-color="#171410"/>
+          </linearGradient>
+        </defs>
+
+        <g id="s6g-jwt" transform="translate(24, 52)">
+          <rect width="460" height="148" rx="18" fill="#121620" stroke="#323c52" stroke-width="1.5"/>
+          <rect x="24" y="22" width="136" height="28" rx="14" fill="rgba(220,38,38,0.16)" stroke="rgba(220,38,38,0.5)"/>
+          <text x="92" y="40" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="12" font-weight="700" fill="#fca5a5">RS256 JWT</text>
+          <text x="176" y="41" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="14" font-weight="700" fill="#f4f5f7">TTL ≤ 300s</text>
+          <text x="24" y="84" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#98a2b3">aud: <tspan fill="#f4f5f7">mutex_ai:{zone}:{service}</tspan></text>
+          <text x="24" y="114" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" fill="#6f7a8f">Strict exp · iat · nbf · iss · explicit scope &amp; zone match</text>
+        </g>
+
+        <line x1="484" y1="126" x2="626" y2="126" stroke="#dc2626" stroke-width="3" stroke-dasharray="8 6"/>
+        <polygon points="622,118 640,126 622,134" fill="#ef4444"/>
+        <circle id="s6g-tok-1" cx="500" cy="126" r="7.5" fill="#ef4444" filter="url(#glow-red)"/>
+
+        <g id="s6g-gw" transform="translate(642, 26)">
+          <rect width="580" height="200" rx="20" fill="#171c28" stroke="#dc2626" stroke-width="2"/>
+          <text x="290" y="48" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="13" font-weight="700" letter-spacing="2.2" fill="#fca5a5">INDEPENDENT POLICY GATEWAY</text>
+          <text x="290" y="92" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="34" font-weight="700" fill="#f4f5f7">Typed MCP Gateway</text>
+          <rect x="48" y="118" width="150" height="52" rx="12" fill="rgba(18,22,32,0.9)" stroke="#323c52"/>
+          <text x="123" y="142" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="22" font-weight="700" fill="#f4f5f7">25</text>
+          <text x="123" y="160" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="11" fill="#6f7a8f">TYPED TOOLS</text>
+          <rect x="215" y="118" width="150" height="52" rx="12" fill="rgba(34,197,94,0.1)" stroke="rgba(34,197,94,0.4)"/>
+          <text x="290" y="142" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="22" font-weight="700" fill="#4ade80">21</text>
+          <text x="290" y="160" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="11" fill="#86efac">READ-ONLY</text>
+          <rect x="382" y="118" width="150" height="52" rx="12" fill="rgba(217,119,6,0.1)" stroke="rgba(217,119,6,0.45)"/>
+          <text x="457" y="142" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="22" font-weight="700" fill="#fbbf24">4</text>
+          <text x="457" y="160" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="11" fill="#fcd34d">WRITE TOOLS</text>
+        </g>
+
+        <g id="s6g-hints" transform="translate(1272, 62)">
+          <rect width="448" height="128" rx="16" fill="#121620" stroke="#232a3a" stroke-width="1.5"/>
+          <text x="26" y="38" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="13" font-weight="700" fill="#98a2b3">EVERY TOOL DECLARATION</text>
+          <text x="26" y="72" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" fill="#4ade80">destructive_hint = False</text>
+          <text x="26" y="102" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="17" font-weight="700" fill="#4ade80">open_world_hint  = False</text>
+        </g>
+
+        <path id="s6g-branch-ops" d="M 800 226 L 800 264 L 510 264 L 510 302" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        <path id="s6g-branch-lab" d="M 1064 226 L 1064 264 L 1234 264 L 1234 302" fill="none" stroke="#d97706" stroke-width="2.5"/>
+        <circle id="s6g-tok-ops" cx="800" cy="226" r="6.5" fill="#ef4444" filter="url(#glow-red)"/>
+        <circle id="s6g-tok-lab" cx="1064" cy="226" r="6.5" fill="#fbbf24" filter="url(#glow-amber)"/>
+
+        <line x1="872" y1="308" x2="872" y2="508" stroke="#323c52" stroke-width="2" stroke-dasharray="6 6"/>
+        <rect x="780" y="392" width="184" height="32" rx="16" fill="#0b0d12" stroke="#323c52"/>
+        <text x="872" y="413" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="11" font-weight="700" letter-spacing="1.2" fill="#6f7a8f">NO SHARED CLUSTER</text>
+
+        <g id="s6g-pg-ops" transform="translate(230, 306)">
+          <path d="M 0 32 L 0 162 A 280 32 0 0 0 560 162 L 560 32 Z" fill="url(#cyl-ops-body)" stroke="#dc2626" stroke-width="2"/>
+          <ellipse cx="280" cy="32" rx="280" ry="32" fill="#321820" stroke="#dc2626" stroke-width="2"/>
+          <text x="280" y="96" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="25" font-weight="700" fill="#f4f5f7">mutex_ai_operations</text>
+          <text x="280" y="130" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#fca5a5">PostgreSQL 17 · :55431</text>
+          <text x="280" y="160" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" fill="#98a2b3">Cases · Grants · Leases · Policy Stops · Audit Trail</text>
+        </g>
+
+        <g id="s6g-pg-lab" transform="translate(954, 306)">
+          <path d="M 0 32 L 0 162 A 280 32 0 0 0 560 162 L 560 32 Z" fill="url(#cyl-lab-body)" stroke="#d97706" stroke-width="2"/>
+          <ellipse cx="280" cy="32" rx="280" ry="32" fill="#312516" stroke="#d97706" stroke-width="2"/>
+          <text x="280" y="96" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="25" font-weight="700" fill="#f4f5f7">mutex_ai_lab</text>
+          <text x="280" y="130" text-anchor="middle" font-family="Liberation Mono, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#fbbf24">PostgreSQL 17 · :55432</text>
+          <text x="280" y="160" text-anchor="middle" font-family="Liberation Sans, DejaVu Sans, sans-serif" font-size="15" fill="#98a2b3">Synthetic Fixtures · Traces · Verdicts · Rubrics</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="s6g-checks">
+      <div class="s6g-check-card" id="s6g-chk-0"><div class="s6g-check-icon">✓</div><div class="s6g-check-text">pg_advisory_xact_lock</div></div>
+      <div class="s6g-check-card" id="s6g-chk-1"><div class="s6g-check-icon">✓</div><div class="s6g-check-text">Live Grants &amp; Revocation</div></div>
+      <div class="s6g-check-card" id="s6g-chk-2"><div class="s6g-check-icon">✓</div><div class="s6g-check-text">Shared Budgets (3/6/8/8/2)</div></div>
+      <div class="s6g-check-card" id="s6g-chk-3"><div class="s6g-check-icon">✓</div><div class="s6g-check-text">Fenced Effects &amp; Leases</div></div>
+      <div class="s6g-check-card" id="s6g-chk-4"><div class="s6g-check-icon">✓</div><div class="s6g-check-text">2s Fail-Closed Timeout</div></div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 7: 0:52–0:58 — Honest Preview Status                -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-7">
+    <div class="scene-header">
+      <div>
+        <div class="scene-eyebrow">07 · ENGINEERING STATUS</div>
+        <div class="scene-title-wrap"><h1 class="scene-title" id="s7s-title">v0.1.0a1 Developer Preview</h1></div>
+        <div class="scene-accent-line" id="s7s-line"></div>
+      </div>
+      <div class="scene-pill" style="border-color:rgba(217,119,6,0.5);color:#fbbf24;">Offline &amp; Local Only · Honest Status</div>
+    </div>
+
+    <div class="s7s-grid">
+      <div class="s7s-col" id="s7s-left">
+        <div class="s7s-col-head">
+          <div class="s7s-col-title" style="color:var(--ok-bright);">IMPLEMENTED</div>
+          <span class="pill-badge ok">LOCAL FOUNDATION</span>
+        </div>
+        <div class="s7s-item" id="s7s-ok-0"><div class="s7s-item-left"><div class="s7s-icon-ok">✓</div><div class="s7s-item-label">Guarded ADK factory &amp; 6 plugins</div></div><div class="s7s-item-meta">safety.py</div></div>
+        <div class="s7s-item" id="s7s-ok-1"><div class="s7s-item-left"><div class="s7s-icon-ok">✓</div><div class="s7s-item-label">Policy, supervisor &amp; cancellation</div></div><div class="s7s-item-meta">policy.py</div></div>
+        <div class="s7s-item" id="s7s-ok-2"><div class="s7s-item-left"><div class="s7s-icon-ok">✓</div><div class="s7s-item-label">Fenced transactional effects</div></div><div class="s7s-item-meta">effects.py</div></div>
+        <div class="s7s-item" id="s7s-ok-3"><div class="s7s-item-left"><div class="s7s-icon-ok">✓</div><div class="s7s-item-label">SignedFile read-only connector</div></div><div class="s7s-item-meta">connectors.py</div></div>
+        <div class="s7s-item" id="s7s-ok-4"><div class="s7s-item-left"><div class="s7s-icon-ok">✓</div><div class="s7s-item-label">7 SQL migrations + RLS tests</div></div><div class="s7s-item-meta">db/</div></div>
+        <div class="s7s-item" id="s7s-ok-5"><div class="s7s-item-left"><div class="s7s-icon-ok">✓</div><div class="s7s-item-label">Offline ADK / A2A probe &amp; CI</div></div><div class="s7s-item-meta">unittest</div></div>
+      </div>
+
+      <div class="s7s-col" id="s7s-right">
+        <div class="s7s-col-head">
+          <div class="s7s-col-title" style="color:var(--warn-bright);">PLANNED / OPEN</div>
+          <span class="pill-badge warn">NOT YET SHIPPED</span>
+        </div>
+        <div class="s7s-item" id="s7s-pl-0"><div class="s7s-item-left"><div class="s7s-icon-warn">◷</div><div class="s7s-item-label">Full role builders &amp; workflows</div></div><div class="s7s-item-meta">M01–M08</div></div>
+        <div class="s7s-item" id="s7s-pl-1"><div class="s7s-item-left"><div class="s7s-icon-warn">◷</div><div class="s7s-item-label">Native ADK DatabaseSessionService</div></div><div class="s7s-item-meta">PLANNED</div></div>
+        <div class="s7s-item" id="s7s-pl-2"><div class="s7s-item-left"><div class="s7s-icon-warn">◷</div><div class="s7s-item-label">Live authenticated A2A &amp; LiteLLM</div></div><div class="s7s-item-meta">PLANNED</div></div>
+        <div class="s7s-item" id="s7s-pl-3"><div class="s7s-item-left"><div class="s7s-icon-warn">◷</div><div class="s7s-item-label">Eval, Langfuse &amp; Jev shadow pilot</div></div><div class="s7s-item-meta">M09</div></div>
+        <div class="s7s-item" id="s7s-pl-4"><div class="s7s-item-left"><div class="s7s-icon-warn">◷</div><div class="s7s-item-label">Integration Platform</div></div><div class="s7s-item-meta">D38</div></div>
+        <div class="s7s-item blocked" id="s7s-pl-5"><div class="s7s-item-left"><div class="s7s-icon-warn" style="border-color:var(--bright);color:var(--bright);background:rgba(220,38,38,0.16);">!</div><div class="s7s-item-label">Production Release Gates G1–G7</div></div><span class="pill-badge crimson" style="padding:5px 12px;font-size:12px;">BLOCKED</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SCENE 8: 0:58–1:04 — Outro / Try It Locally               -->
+  <!-- ========================================================= -->
+  <section class="scene" id="scene-8">
+    <div id="s8-center">
+      <div id="s8-shield-wrap">
+        <div id="s8-pulse-ring"></div>
+        <svg viewBox="0 0 128 128" width="196" height="196" aria-label="mutex-ai shield emblem">
+          <g fill="#DC2626">
+            <polygon points="62,10 62,18 22,34 15,28"/>
+            <polygon points="66,10 113,28 106,34 66,18"/>
+            <polygon points="14,32 21,37 25,68 18,71"/>
+            <polygon points="114,32 110,71 103,68 107,37"/>
+            <path d="M19,75 L26,72 Q32,93 62,110 L62,118 Q26,99 19,75 Z"/>
+            <path d="M109,75 Q102,99 66,118 L66,110 Q96,93 102,72 Z"/>
+          </g>
+          <path fill="#F4F5F7" d="M34,42 L45,42 L64,63 L83,42 L94,42 L94,84 L83,84 L83,59 L64,79 L45,59 L45,84 L34,84 Z"/>
+          <g stroke="#EF4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <line x1="64" y1="36" x2="39" y2="85"/>
+            <line x1="64" y1="36" x2="89" y2="85"/>
+            <line x1="39" y1="85" x2="89" y2="85"/>
+          </g>
+          <g fill="#EF4444">
+            <circle cx="64" cy="36" r="7.5"/>
+            <circle cx="39" cy="85" r="7.5"/>
+            <circle cx="89" cy="85" r="7.5"/>
+          </g>
+          <g fill="#0B0D12" opacity="0.2">
+            <circle cx="64" cy="36" r="2.6"/>
+            <circle cx="39" cy="85" r="2.6"/>
+            <circle cx="89" cy="85" r="2.6"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="s8-wordmark">
+        <div class="s8-title">
+          <span style="color:#f4f5f7">mutex</span><span style="color:#dc2626">-</span><span style="color:#c25962">ai</span>
+        </div>
+        <div class="s8-sub">DETERMINISTIC AGENTIC SECURITY RUNTIME</div>
+      </div>
+
+      <div id="s8-terminal">
+        <div><span class="term-prompt">$</span>make setup &amp;&amp; make docs &amp;&amp; make smoke</div>
+        <div class="term-sep"></div>
+        <div><span class="term-prompt">$</span>make dev</div>
+      </div>
+
+      <div id="s8-badges">
+        <span class="pill-badge">Apache 2.0</span>
+        <span class="pill-badge">Python 3.12 + uv</span>
+        <span class="pill-badge">Google ADK &gt; 2.0</span>
+        <span class="pill-badge crimson">github.com/himanshu231204/mutex-ai</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final fade-to-obsidian -->
+  <div id="s8-fadeout"></div>
+
+  <!-- Bottom timeline progress bar (8 scene ticks at 0,6,14,23,33,43,52,58,64) -->
+  <div class="hud-timeline">
+    <div class="timeline-track">
+      <div class="timeline-fill" id="timeline-fill"></div>
+      <div class="timeline-head" id="timeline-head"></div>
+      <div class="timeline-tick" style="left:0%"></div>
+      <div class="timeline-tick" style="left:9.375%"></div>
+      <div class="timeline-tick" style="left:21.875%"></div>
+      <div class="timeline-tick" style="left:35.9375%"></div>
+      <div class="timeline-tick" style="left:51.5625%"></div>
+      <div class="timeline-tick" style="left:67.1875%"></div>
+      <div class="timeline-tick" style="left:81.25%"></div>
+      <div class="timeline-tick" style="left:90.625%"></div>
+      <div class="timeline-tick" style="left:100%"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const DURATION = 64.0;
+  const FPS = 30;
+  const BEAT = 60.0 / 132.0; // ~0.4545s per beat
+  window.VIDEO_DURATION = DURATION;
+  window.VIDEO_FPS = FPS;
+
+  // Snappy motion curves
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function prog(t, start, end) {
+    if (end <= start) return t >= start ? 1 : 0;
+    return clamp((t - start) / (end - start), 0, 1);
+  }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function easeOutCubic(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeOutExpo(p) { return p === 1 ? 1 : 1 - Math.pow(2, -10 * p); }
+  function easeInOutQuart(p) { return p < 0.5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2; }
+  function easeOutBack(p) {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    const c1 = 1.95;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+  }
+  function beatPulse(t) {
+    const phase = (t % BEAT) / BEAT;
+    return Math.exp(-phase * 5.2);
+  }
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(sec + 0.0001));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  const SCENES = [
+    { id: "scene-1", start: 0,  end: 6,  label: "IDENTITY",     num: "01" },
+    { id: "scene-2", start: 6,  end: 14, label: "PROBLEM",      num: "02" },
+    { id: "scene-3", start: 14, end: 23, label: "INTEGRATION",  num: "03" },
+    { id: "scene-4", start: 23, end: 33, label: "17 ROLES",     num: "04" },
+    { id: "scene-5", start: 33, end: 43, label: "6 PLUGINS",    num: "05" },
+    { id: "scene-6", start: 43, end: 52, label: "GATEWAY & PG", num: "06" },
+    { id: "scene-7", start: 52, end: 58, label: "STATUS",       num: "07" },
+    { id: "scene-8", start: 58, end: 64, label: "TRY LOCALLY",  num: "08" }
+  ];
+  const FADE = 0.36;
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, parent) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) el.setAttribute(k, String(attrs[k]));
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+
+  // Deterministic floating ambient motes (no Math.random!)
+  const motesSvg = document.getElementById("ambient-motes");
+  const MOTES = [];
+  for (let i = 0; i < 24; i++) {
+    const seed = (i * 137.508) % 360;
+    const x0 = ((i * 211 + 87) % 1840) + 40;
+    const y0 = ((i * 149 + 53) % 980) + 50;
+    const r = 1.6 + (i % 3) * 0.9;
+    const isRed = i % 3 === 0;
+    const el = svgEl("circle", {
+      cx: x0, cy: y0, r,
+      fill: isRed ? "#ef4444" : "#98a2b3",
+      opacity: isRed ? 0.24 : 0.14
+    }, motesSvg);
+    MOTES.push({ el, x0, y0, r, seed, speed: 0.28 + (i % 5) * 0.08, ampX: 18 + (i % 4) * 10, ampY: 16 + (i % 3) * 12, isRed });
+  }
+
+  // Build Scene 3 (NEW!) Horizontal Integration Pipeline
+  const I_STAGES = [
+    { id: "i0", title: "Your App / IdP",   sub: "Auth & app events",    tag: "SOURCE",    accent: "#64748b", fill: "#141923" },
+    { id: "i1", title: "SignedFile",       sub: "HMAC-SHA256",          meta: "≤262KB · ≤100 ev", tag: "SIGNED", accent: "#d97706", fill: "#211911" },
+    { id: "i2", title: "ConnectorManager", sub: "Strips usernames/",    meta: "secrets · signin.*", tag: "NORMALIZE", accent: "#dc2626", fill: "#221318" },
+    { id: "i3", title: "Ops DB :55431",    sub: "PostgreSQL 17",        meta: "mutex_ai_operations", tag: "PERSIST", accent: "#dc2626", fill: "#221318" },
+    { id: "i4", title: "CaseService",      sub: "Deterministic",        meta: "case state machine", tag: "CASE", accent: "#dc2626", fill: "#221318" },
+    { id: "i5", title: "C0→B0→B1",         sub: "Intra-zone A2A 1.0",   meta: "guarded runtime", tag: "AGENTS", accent: "#dc2626", fill: "#221318" },
+    { id: "i6", title: "Advisory Finding", sub: "Human Review",         meta: "no auto-execution", tag: "OUTPUT", accent: "#22c55e", fill: "#112018" }
+  ];
+  const iEdgesG = document.getElementById("s3i-edges");
+  const iPktsG = document.getElementById("s3i-packets");
+  const iNodesG = document.getElementById("s3i-nodes");
+  const I_W = 212, I_H = 148, I_GAP = 42, I_Y = 50;
+  const iNodeEls = [];
+  const iEdgeObjs = [];
+
+  I_STAGES.forEach((st, idx) => {
+    const x = idx * (I_W + I_GAP);
+    const g = svgEl("g", { transform: `translate(${x}, ${I_Y})`, opacity: 0 }, iNodesG);
+    svgEl("rect", {
+      width: I_W, height: I_H, rx: 16,
+      fill: st.fill, stroke: st.accent, "stroke-width": 2
+    }, g);
+    // Tag badge
+    svgEl("rect", {
+      x: 16, y: 16, width: 92, height: 24, rx: 12,
+      fill: "rgba(11,13,18,0.65)", stroke: st.accent, "stroke-width": 1
+    }, g);
+    const tBadge = svgEl("text", {
+      x: 62, y: 32, "text-anchor": "middle",
+      "font-family": "Liberation Mono, DejaVu Sans Mono, monospace",
+      "font-size": 10.5, "font-weight": 700, "letter-spacing": 1, fill: st.accent === "#64748b" ? "#cbd5e1" : (st.accent === "#22c55e" ? "#4ade80" : (st.accent === "#d97706" ? "#fbbf24" : "#fca5a5"))
+    }, g);
+    tBadge.textContent = st.tag;
+
+    const tTitle = svgEl("text", {
+      x: 16, y: 74,
+      "font-family": "Liberation Sans, DejaVu Sans, sans-serif",
+      "font-size": 18, "font-weight": 700, fill: "#f4f5f7"
+    }, g);
+    tTitle.textContent = st.title;
+
+    const tSub = svgEl("text", {
+      x: 16, y: 100,
+      "font-family": "Liberation Mono, DejaVu Sans Mono, monospace",
+      "font-size": 12.5, fill: "#cbd5e1"
+    }, g);
+    tSub.textContent = st.sub;
+
+    if (st.meta) {
+      const tMeta = svgEl("text", {
+        x: 16, y: 122,
+        "font-family": "Liberation Mono, DejaVu Sans Mono, monospace",
+        "font-size": 11.5, fill: "#8c96a8"
+      }, g);
+      tMeta.textContent = st.meta;
+    }
+
+    iNodeEls.push({ g, x, y: I_Y, tIn: 14.35 + idx * 0.34 });
+
+    if (idx < I_STAGES.length - 1) {
+      const x1 = x + I_W, x2 = x + I_W + I_GAP;
+      const cy = I_Y + I_H / 2;
+      const ln = svgEl("line", {
+        x1, y1: cy, x2: x2 - 6, y2: cy,
+        stroke: idx === 5 ? "#22c55e" : "#dc2626", "stroke-width": 3,
+        "stroke-dasharray": "36", "stroke-dashoffset": "36"
+      }, iEdgesG);
+      const arr = svgEl("polygon", {
+        points: `${x2 - 10},${cy - 6} ${x2},${cy} ${x2 - 10},${cy + 6}`,
+        fill: idx === 5 ? "#4ade80" : "#ef4444", opacity: 0
+      }, iEdgesG);
+      const pkt = svgEl("circle", {
+        cx: x1, cy, r: 5.5,
+        fill: idx === 5 ? "#4ade80" : "#ef4444", opacity: 0, filter: "url(#s3i-glow)"
+      }, iPktsG);
+      iEdgeObjs.push({ ln, arr, pkt, x1, x2, cy, tIn: 14.6 + idx * 0.34 });
+    }
+  });
+
+  // Build Scene 4 17-role SVG graph
+  const ROLES = [
+    { id: "C0", name: "Commander",   type: "wf",  zone: "ops", x: 616, y: 120, w: 172, h: 64, tIn: 23.3 },
+    { id: "B0", name: "Blue Triage", type: "wf",  zone: "ops", x: 315, y: 248, w: 168, h: 62, tIn: 23.65 },
+    { id: "B1", name: "Identity",    type: "llm", zone: "ops", x: 112, y: 408, w: 146, h: 58, tIn: 24.05 },
+    { id: "B2", name: "Host",        type: "llm", zone: "ops", x: 274, y: 408, w: 146, h: 58, tIn: 24.25 },
+    { id: "B3", name: "Network",     type: "llm", zone: "ops", x: 436, y: 408, w: 146, h: 58, tIn: 24.45 },
+    { id: "B4", name: "Cloud",       type: "llm", zone: "ops", x: 192, y: 538, w: 150, h: 58, tIn: 24.65 },
+    { id: "B5", name: "Response",    type: "llm", zone: "ops", x: 368, y: 538, w: 150, h: 58, tIn: 24.85 },
+    { id: "P0", name: "Purple Coord",type: "wf",  zone: "ops", x: 920, y: 248, w: 174, h: 62, tIn: 23.85 },
+    { id: "P1", name: "Evidence",    type: "llm", zone: "ops", x: 716, y: 408, w: 146, h: 58, tIn: 25.05 },
+    { id: "P2", name: "Remediation", type: "llm", zone: "ops", x: 878, y: 408, w: 154, h: 58, tIn: 25.25 },
+    { id: "P3", name: "Verifier",    type: "wf",  zone: "ops", x: 1044,y: 408, w: 146, h: 58, tIn: 25.45 },
+    { id: "P4", name: "Fixture",     type: "wf",  zone: "ops", x: 802, y: 538, w: 150, h: 58, tIn: 25.65 },
+    { id: "P5", name: "Regression",  type: "llm", zone: "ops", x: 978, y: 538, w: 150, h: 58, tIn: 25.85 },
+    { id: "R0", name: "Lab Coord",   type: "wf",  zone: "lab", x: 1548,y: 196, w: 176, h: 64, tIn: 26.25 },
+    { id: "R1", name: "Runner",      type: "wf",  zone: "lab", x: 1548,y: 332, w: 176, h: 60, tIn: 26.55 },
+    { id: "R2", name: "Evaluator",   type: "wf",  zone: "lab", x: 1548,y: 454, w: 176, h: 60, tIn: 26.85 },
+    { id: "R3", name: "Quality",     type: "llm", zone: "lab", x: 1548,y: 572, w: 176, h: 60, tIn: 27.15 }
+  ];
+  const ROLE_MAP = {};
+  ROLES.forEach(r => ROLE_MAP[r.id] = r);
+  const EDGES = [
+    ["C0","B0",23.5],["C0","P0",23.7],
+    ["B0","B1",23.95],["B0","B2",24.1],["B0","B3",24.25],["B0","B4",24.45],["B0","B5",24.65],
+    ["P0","P1",24.9],["P0","P2",25.05],["P0","P3",25.25],["P0","P4",25.45],["P0","P5",25.65],
+    ["R0","R1",26.4],["R0","R2",26.7],["R0","R3",27.0]
+  ];
+  const edgesG = document.getElementById("s4g-edges");
+  const pktsG = document.getElementById("s4g-packets");
+  const nodesG = document.getElementById("s4g-nodes");
+  const edgeObjs = [];
+
+  EDGES.forEach((e, idx) => {
+    const a = ROLE_MAP[e[0]], b = ROLE_MAP[e[1]];
+    const isLab = a.zone === "lab";
+    let d;
+    if (isLab && e[0] === "R0" && (e[1] === "R2" || e[1] === "R3")) {
+      const side = e[1] === "R2" ? 1388 : 1708;
+      d = `M ${e[1]==='R2' ? a.x - a.w/2 : a.x + a.w/2} ${a.y} C ${side} ${a.y}, ${side} ${b.y}, ${e[1]==='R2' ? b.x - b.w/2 : b.x + b.w/2} ${b.y}`;
+    } else {
+      const y1 = a.y + a.h/2, y2 = b.y - b.h/2, my = (y1 + y2) / 2;
+      d = `M ${a.x} ${y1} C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${y2}`;
+    }
+    const path = svgEl("path", { d, fill: "none", stroke: isLab ? "rgba(217,119,6,0.58)" : "rgba(220,38,38,0.55)", "stroke-width": 2.4 }, edgesG);
+    const len = path.getTotalLength();
+    path.setAttribute("stroke-dasharray", String(len));
+    path.setAttribute("stroke-dashoffset", String(len));
+    const packet = svgEl("circle", { r: 5.4, fill: isLab ? "#fbbf24" : "#ef4444", opacity: 0, filter: isLab ? "url(#glow-amber)" : "url(#glow-red)" }, pktsG);
+    edgeObjs.push({ path, len, packet, tIn: e[2], speed: 0.72 + (idx % 3) * 0.16, phase: (idx * 0.29) % 1 });
+  });
+
+  const nodeEls = {};
+  ROLES.forEach(r => {
+    const g = svgEl("g", { transform: `translate(${r.x}, ${r.y})`, opacity: 0 }, nodesG);
+    const isWf = r.type === "wf", isLab = r.zone === "lab";
+    svgEl("rect", {
+      x: -r.w/2, y: -r.h/2, width: r.w, height: r.h, rx: 12,
+      fill: isWf ? (isLab ? "#221a11" : "#221318") : "#171c28",
+      stroke: isWf ? (isLab ? "#d97706" : "#dc2626") : "#46546e",
+      "stroke-width": isWf ? 2.2 : 1.5
+    }, g);
+    svgEl("rect", {
+      x: -r.w/2 + 10, y: -13, width: 34, height: 26, rx: 7,
+      fill: isWf ? (isLab ? "rgba(217,119,6,0.25)" : "rgba(220,38,38,0.28)") : "rgba(148,163,184,0.14)"
+    }, g);
+    svgEl("text", {
+      x: -r.w/2 + 27, y: 5, "text-anchor": "middle",
+      "font-family": "Liberation Mono, DejaVu Sans Mono, monospace",
+      "font-size": 13, "font-weight": 700,
+      fill: isWf ? (isLab ? "#fbbf24" : "#fca5a5") : "#d0d5dd"
+    }, g).textContent = r.id;
+    svgEl("text", {
+      x: -r.w/2 + 52, y: -2,
+      "font-family": "Liberation Sans, DejaVu Sans, sans-serif",
+      "font-size": 14, "font-weight": 700, fill: "#f4f5f7"
+    }, g).textContent = r.name;
+    svgEl("text", {
+      x: -r.w/2 + 52, y: 15,
+      "font-family": "Liberation Mono, DejaVu Sans Mono, monospace",
+      "font-size": 10, "font-weight": 700, "letter-spacing": 0.8,
+      fill: isWf ? (isLab ? "#fcd34d" : "#fda4af") : "#8c96a8"
+    }, g).textContent = isWf ? "WORKFLOW" : "LLM";
+    nodeEls[r.id] = { g, role: r };
+  });
+
+  // Scene 1 shield segment offsets
+  const SEG_OFFSETS = [
+    { id: "sh-seg-0", dx: -76, dy: -70, rot: -20 },
+    { id: "sh-seg-1", dx:  76, dy: -70, rot:  20 },
+    { id: "sh-seg-2", dx: -88, dy:   6, rot: -14 },
+    { id: "sh-seg-3", dx:  88, dy:   6, rot:  14 },
+    { id: "sh-seg-4", dx: -66, dy:  78, rot:  18 },
+    { id: "sh-seg-5", dx:  66, dy:  78, rot: -18 }
+  ];
+  const SH_EDGES = ["sh-edge-0","sh-edge-1","sh-edge-2"].map(id => {
+    const el = document.getElementById(id);
+    const len = Math.hypot(parseFloat(el.getAttribute("x2")) - parseFloat(el.getAttribute("x1")), parseFloat(el.getAttribute("y2")) - parseFloat(el.getAttribute("y1")));
+    el.setAttribute("stroke-dasharray", String(len));
+    return { el, len };
+  });
+
+  // Scene 6 branch path lengths
+  const s6BranchOps = document.getElementById("s6g-branch-ops");
+  const s6BranchLab = document.getElementById("s6g-branch-lab");
+  const s6OpsLen = s6BranchOps.getTotalLength();
+  const s6LabLen = s6BranchLab.getTotalLength();
+  s6BranchOps.setAttribute("stroke-dasharray", String(s6OpsLen));
+  s6BranchLab.setAttribute("stroke-dasharray", String(s6LabLen));
+
+  // Helper for sleek clip-path header wipe & accent line
+  function animHeader(titleId, lineId, t, start) {
+    const tp = easeOutExpo(prog(t, start, start + 0.55));
+    const lp = easeOutExpo(prog(t, start + 0.15, start + 0.75));
+    document.getElementById(titleId).style.clipPath = `inset(0 ${((1 - tp) * 100).toFixed(1)}% 0 0)`;
+    document.getElementById(lineId).style.width = (lp * 180).toFixed(1) + "px";
+  }
+
+  // Main deterministic seek function
+  window.seek = function(rawT) {
+    const t = clamp(Number(rawT) || 0, 0, DURATION);
+    const bp = beatPulse(t);
+
+    // Drifting parallax tech grid
+    document.getElementById("bg-grid").style.transform = `translate(${((t * 10) % 64).toFixed(1)}px, ${((t * 6) % 64).toFixed(1)}px)`;
+    document.getElementById("bg-dots").style.transform = `translate(${((t * 16) % 192).toFixed(1)}px, ${((t * 9) % 192).toFixed(1)}px)`;
+
+    // Ambient floating motes
+    MOTES.forEach(m => {
+      const cx = m.x0 + Math.sin(t * m.speed + m.seed) * m.ampX;
+      const cy = m.y0 + Math.cos(t * m.speed * 0.85 + m.seed) * m.ampY;
+      m.el.setAttribute("cx", cx.toFixed(1));
+      m.el.setAttribute("cy", cy.toFixed(1));
+      m.el.setAttribute("opacity", (m.isRed ? 0.18 + bp * 0.18 : 0.12 + bp * 0.06).toFixed(3));
+    });
+
+    // Ambient glows
+    const g1 = document.getElementById("bg-glow-1");
+    const g2 = document.getElementById("bg-glow-2");
+    g1.style.left = (960 + Math.sin(t * 0.22) * 280) + "px";
+    g1.style.top  = (500 + Math.cos(t * 0.18) * 150) + "px";
+    g1.style.opacity = String(0.62 + bp * 0.26);
+    g2.style.left = (1380 + Math.cos(t * 0.2) * 210) + "px";
+    g2.style.top  = (320 + Math.sin(t * 0.24) * 140) + "px";
+
+    // Beat-synced HUD dot
+    const hudDot = document.getElementById("hud-dot");
+    hudDot.style.opacity = String(0.55 + bp * 0.45);
+    hudDot.style.transform = `scale(${(1 + bp * 0.28).toFixed(3)})`;
+
+    // Bottom timeline
+    const pct = (t / DURATION) * 100;
+    document.getElementById("timeline-fill").style.width = pct + "%";
+    document.getElementById("timeline-head").style.left = pct + "%";
+    document.getElementById("hud-time").textContent = fmtTime(t) + " / 01:04";
+
+    // Scene cross-dissolves
+    let activeScene = SCENES[0];
+    SCENES.forEach((sc, idx) => {
+      if (t >= sc.start && (t < sc.end || idx === SCENES.length - 1)) activeScene = sc;
+      const el = document.getElementById(sc.id);
+      let op = 0;
+      if (idx === 0) {
+        op = t < sc.end - FADE ? 1 : (t < sc.end + FADE * 0.35 ? 1 - easeInOutQuart(prog(t, sc.end - FADE, sc.end + FADE * 0.35)) : 0);
+      } else if (idx === SCENES.length - 1) {
+        op = t < sc.start - FADE * 0.35 ? 0 : (t < sc.start + FADE ? easeInOutQuart(prog(t, sc.start - FADE * 0.35, sc.start + FADE)) : 1);
+      } else {
+        const fin = prog(t, sc.start - FADE * 0.35, sc.start + FADE);
+        const fout = prog(t, sc.end - FADE, sc.end + FADE * 0.35);
+        op = easeInOutQuart(fin) * (1 - easeInOutQuart(fout));
+      }
+      el.style.opacity = String(op);
+      el.style.visibility = op > 0.004 ? "visible" : "hidden";
+    });
+    document.getElementById("hud-chapter").innerHTML = `<strong>${activeScene.num}</strong> · ${activeScene.label}`;
+
+    // SCENE 1 (0–6s): Snappy shield snap at 1.0s
+    if (t < 6.5) {
+      const snapP = easeOutBack(prog(t, 0.12, 1.0));
+      SEG_OFFSETS.forEach(seg => {
+        const el = document.getElementById(seg.id);
+        el.setAttribute("transform", `translate(${lerp(seg.dx, 0, snapP).toFixed(2)}, ${lerp(seg.dy, 0, snapP).toFixed(2)}) rotate(${lerp(seg.rot, 0, snapP).toFixed(2)} 64 64)`);
+        el.setAttribute("opacity", String(clamp(prog(t, 0.05, 0.35), 0, 1)));
+      });
+      const scanP = prog(t, 0.12, 1.0);
+      const scanEl = document.getElementById("s1-scanline");
+      scanEl.style.top = (scanP * 1080) + "px";
+      scanEl.style.opacity = String(scanP > 0 && scanP < 1 ? Math.sin(scanP * Math.PI) * 0.65 : 0);
+
+      const ringP = prog(t, 0.98, 1.9);
+      const ringEl = document.getElementById("s1-glow-ring");
+      ringEl.style.transform = `translate(-50%, -50%) scale(${lerp(0.6, 2.05, easeOutExpo(ringP))})`;
+      ringEl.style.opacity = String(ringP > 0 && ringP < 1 ? (1 - ringP) * 0.95 : 0);
+
+      const r2P = prog(t, 1.08, 2.15);
+      const r2El = document.getElementById("s1-glow-ring-2");
+      r2El.style.transform = `translate(-50%, -50%) scale(${lerp(0.55, 2.35, easeOutExpo(r2P))})`;
+      r2El.style.opacity = String(r2P > 0 && r2P < 1 ? (1 - r2P) * 0.55 : 0);
+
+      document.getElementById("sh-m").setAttribute("opacity", String(easeOutCubic(prog(t, 0.85, 1.25))));
+      SH_EDGES.forEach((ed, i) => {
+        const ep = easeOutExpo(prog(t, 0.95 + i * 0.06, 1.4 + i * 0.06));
+        ed.el.setAttribute("stroke-dashoffset", String(ed.len * (1 - ep)));
+      });
+      ["sh-node-0","sh-node-1","sh-node-2"].forEach((id, i) => {
+        const np = easeOutBack(prog(t, 0.92 + i * 0.07, 1.32 + i * 0.07));
+        document.getElementById(id).setAttribute("r", String(7.5 * np));
+      });
+      document.getElementById("sh-node-holes").setAttribute("opacity", String(0.22 * prog(t, 1.15, 1.45)));
+
+      const slideP = easeInOutQuart(prog(t, 1.45, 2.2));
+      document.getElementById("s1-shield-wrap").style.transform = `translate(${lerp(-120, -496, slideP)}px, -50%) scale(${lerp(1.24, 0.96, slideP)})`;
+
+      const wmP = easeOutExpo(prog(t, 1.75, 2.45));
+      const wmEl = document.getElementById("s1-wordmark");
+      wmEl.style.opacity = String(wmP);
+      wmEl.style.transform = `translateY(-50%) translateX(${lerp(36, 0, wmP)}px)`;
+
+      const tagP = easeOutExpo(prog(t, 2.35, 3.05));
+      const tagEl = document.getElementById("s1-tagline");
+      tagEl.style.opacity = String(tagP);
+      tagEl.style.transform = `translateY(${lerp(24, 0, tagP)}px)`;
+
+      const metaP = easeOutExpo(prog(t, 2.85, 3.45));
+      const metaEl = document.getElementById("s1-meta");
+      metaEl.style.opacity = String(metaP);
+      metaEl.style.transform = `translateY(${lerp(18, 0, metaP)}px)`;
+    }
+
+    // SCENE 2 (6–14s): Problem vs Separation
+    if (t > 5.5 && t < 14.5) {
+      animHeader("s2-title", "s2-line", t, 6.05);
+      const bpnl = easeOutExpo(prog(t, 6.1, 6.65));
+      document.getElementById("s2-bad-panel").style.transform = `translateX(${lerp(-48, 0, bpnl)}px)`;
+      document.getElementById("s2-bad-panel").style.opacity = String(bpnl);
+
+      const gpnl = easeOutExpo(prog(t, 6.4, 6.95));
+      document.getElementById("s2-good-panel").style.transform = `translateX(${lerp(48, 0, gpnl)}px)`;
+      document.getElementById("s2-good-panel").style.opacity = String(gpnl);
+
+      for (let i = 0; i < 4; i++) {
+        const sp = easeOutExpo(prog(t, 6.45 + i * 0.36, 6.85 + i * 0.36));
+        const bEl = document.getElementById("s2-bad-" + i);
+        bEl.style.opacity = String(sp);
+        bEl.style.transform = `translateY(${lerp(16, 0, sp)}px)`;
+
+        const xp = easeOutBack(prog(t, 6.75 + i * 0.4, 7.1 + i * 0.4));
+        const xEl = document.getElementById("s2-x-" + i);
+        xEl.style.transform = `scale(${xp})`;
+        xEl.style.opacity = String(clamp(xp, 0, 1));
+
+        const lP = easeOutExpo(prog(t, 7.8 + i * 0.5, 8.25 + i * 0.5));
+        const gEl = document.getElementById("s2-good-" + i);
+        gEl.style.opacity = String(lP);
+        gEl.style.transform = `translateY(${lerp(18, 0, lP)}px)`;
+
+        const cp = easeOutBack(prog(t, 8.1 + i * 0.5, 8.48 + i * 0.5));
+        const cEl = document.getElementById("s2-c-" + i);
+        cEl.style.transform = `scale(${cp})`;
+        cEl.style.opacity = String(clamp(cp, 0, 1));
+      }
+
+      const pulseEl = document.getElementById("s2-pulse");
+      if (t > 8.4) {
+        const cyc = ((t - 8.4) * 0.68) % 1;
+        pulseEl.style.top = lerp(164, 526, cyc) + "px";
+        pulseEl.style.opacity = String(Math.sin(cyc * Math.PI) * 0.95);
+      } else {
+        pulseEl.style.opacity = "0";
+      }
+    }
+
+    // SCENE 3 (14–23s): How You Use & Integrate mutex-ai (NEW!)
+    if (t > 13.5 && t < 23.5) {
+      animHeader("s3i-title", "s3i-line", t, 14.05);
+
+      iNodeEls.forEach(n => {
+        const np = easeOutBack(prog(t, n.tIn, n.tIn + 0.45));
+        n.g.setAttribute("opacity", String(clamp(np, 0, 1)));
+        n.g.setAttribute("transform", `translate(${n.x}, ${(n.y + lerp(22, 0, clamp(np, 0, 1))).toFixed(1)}) scale(${lerp(0.88, 1, clamp(np, 0, 1)).toFixed(3)})`);
+      });
+
+      iEdgeObjs.forEach((eo, idx) => {
+        const ep = easeOutExpo(prog(t, eo.tIn, eo.tIn + 0.35));
+        eo.ln.setAttribute("stroke-dashoffset", String(36 * (1 - ep)));
+        eo.arr.setAttribute("opacity", String(ep));
+        if (t > eo.tIn + 0.35) {
+          const pp = ((t - eo.tIn) * 1.15 + idx * 0.19) % 1;
+          eo.pkt.setAttribute("cx", lerp(eo.x1, eo.x2 - 6, pp).toFixed(1));
+          eo.pkt.setAttribute("opacity", String(Math.sin(pp * Math.PI) * 0.95));
+        } else {
+          eo.pkt.setAttribute("opacity", "0");
+        }
+      });
+
+      // D38 proposed roadmap strip
+      const dWrap = document.getElementById("s3i-d38-wrap");
+      const dp = easeOutExpo(prog(t, 17.6, 18.25));
+      dWrap.style.opacity = String(dp);
+      dWrap.style.transform = `translateY(${lerp(24, 0, dp)}px)`;
+      for (let i = 0; i < 3; i++) {
+        const tp = easeOutBack(prog(t, 18.1 + i * 0.42, 18.55 + i * 0.42));
+        const el = document.getElementById("s3i-t" + i);
+        el.style.opacity = String(clamp(tp, 0, 1));
+        el.style.transform = `translateY(${lerp(18, 0, clamp(tp, 0, 1))}px)`;
+      }
+    }
+
+    // SCENE 4 (23–33s): 17-Role Architecture Graph
+    if (t > 22.5 && t < 33.5) {
+      animHeader("s4g-title", "s4g-line", t, 23.05);
+      document.getElementById("s4g-ops-box").setAttribute("opacity", String(easeOutExpo(prog(t, 23.0, 23.55))));
+      document.getElementById("s4g-lab-box").setAttribute("opacity", String(easeOutExpo(prog(t, 25.8, 26.35))));
+      document.getElementById("s4g-wall").setAttribute("opacity", String(0.85 * easeOutExpo(prog(t, 25.5, 26.1))));
+      document.getElementById("s4g-wall-label").setAttribute("opacity", String(easeOutExpo(prog(t, 25.7, 26.25))));
+
+      // Beat-synced subtle halos on C0 & R0
+      document.getElementById("s4g-c0-halo").setAttribute("opacity", (t > 23.9 ? bp * 0.55 : 0).toFixed(3));
+      document.getElementById("s4g-r0-halo").setAttribute("opacity", (t > 26.8 ? bp * 0.55 : 0).toFixed(3));
+
+      ROLES.forEach(r => {
+        const np = easeOutBack(prog(t, r.tIn, r.tIn + 0.42));
+        const obj = nodeEls[r.id];
+        obj.g.setAttribute("opacity", String(clamp(np, 0, 1)));
+        obj.g.setAttribute("transform", `translate(${r.x}, ${r.y}) scale(${lerp(0.8, 1, np).toFixed(3)})`);
+      });
+
+      edgeObjs.forEach(eo => {
+        const ep = easeOutExpo(prog(t, eo.tIn, eo.tIn + 0.4));
+        eo.path.setAttribute("stroke-dashoffset", String(eo.len * (1 - ep)));
+        if (t > eo.tIn + 0.4) {
+          const pp = ((t - eo.tIn) * eo.speed + eo.phase) % 1;
+          const pt = eo.path.getPointAtLength(eo.len * pp);
+          eo.packet.setAttribute("cx", pt.x.toFixed(1));
+          eo.packet.setAttribute("cy", pt.y.toFixed(1));
+          eo.packet.setAttribute("opacity", String(Math.sin(pp * Math.PI) * 0.98));
+        } else {
+          eo.packet.setAttribute("opacity", "0");
+        }
+      });
+    }
+
+    // SCENE 5 (33–43s): Guarded ADK 2.17.1 (6 Plugins)
+    if (t > 32.5 && t < 43.5) {
+      animHeader("s5p-title", "s5p-line", t, 33.05);
+      // Synced exactly to audio-composer v2 ascending pings (34.2 .. 39.6s)
+      const PING_T = [34.2, 35.28, 36.36, 37.44, 38.52, 39.6];
+      const lineP = prog(t, 33.7, 39.6);
+      const pulseX = lerp(80, 1712, clamp(lineP, 0, 1));
+      document.getElementById("s5p-progress-line").setAttribute("x2", String(pulseX));
+      const dotEl = document.getElementById("s5p-pulse-dot");
+      dotEl.setAttribute("cx", String(pulseX));
+      dotEl.setAttribute("opacity", String(t >= 33.7 && t <= 40.0 ? 1 : 0));
+
+      for (let i = 0; i < 6; i++) {
+        const el = document.getElementById("s5p-p" + i);
+        const num = document.getElementById("s5p-n" + i);
+        const inP = easeOutBack(prog(t, 33.2 + i * 0.1, 33.65 + i * 0.1));
+        const activeP = easeOutCubic(prog(t, PING_T[i] - 0.12, PING_T[i] + 0.25));
+        const glowBoost = Math.max(0, 1 - Math.abs(t - PING_T[i]) / 0.48);
+
+        el.style.opacity = String(clamp(inP, 0, 1));
+        el.style.transform = `translateY(${lerp(26, 0, clamp(inP, 0, 1)) - glowBoost * 14}px)`;
+        if (activeP > 0.05) {
+          el.style.borderColor = glowBoost > 0.15 ? "#ef4444" : "rgba(220,38,38,0.68)";
+          el.style.boxShadow = `0 18px 42px rgba(0,0,0,0.4), 0 0 ${18 + glowBoost * 32}px rgba(220,38,38,${0.2 + glowBoost * 0.42})`;
+          num.style.background = "rgba(220,38,38,0.24)";
+          num.style.borderColor = "#ef4444";
+          num.style.color = "#fecaca";
+        } else {
+          el.style.borderColor = "#232a3a";
+          el.style.boxShadow = "0 18px 42px rgba(0,0,0,0.35)";
+          num.style.background = "#171c28";
+          num.style.borderColor = "#323c52";
+          num.style.color = "#98a2b3";
+        }
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const cp = easeOutBack(prog(t, 34.8 + i * 0.85, 35.35 + i * 0.85));
+        const cEl = document.getElementById("s5p-c" + i);
+        cEl.style.opacity = String(clamp(cp, 0, 1));
+        cEl.style.transform = `translateY(${lerp(22, 0, clamp(cp, 0, 1))}px)`;
+      }
+
+      // Denied toast bounce right at 40.5s matching audio double-blip
+      const toast = document.getElementById("s5p-denied-toast");
+      const dtIn = easeOutBack(prog(t, 40.25, 40.55));
+      const dtOut = prog(t, 42.1, 42.55);
+      const shake = (t > 40.4 && t < 40.95) ? Math.sin((t - 40.4) * 46) * 10 * (1 - prog(t, 40.4, 40.95)) : 0;
+      toast.style.opacity = String(clamp(dtIn * (1 - dtOut), 0, 1));
+      toast.style.transform = `translateX(calc(-50% + ${shake.toFixed(1)}px)) scale(${lerp(0.84, 1, clamp(dtIn, 0, 1)).toFixed(3)})`;
+    }
+
+    // SCENE 6 (43–52s): Independent Gateway & Dual PG 17
+    if (t > 42.5 && t < 52.5) {
+      animHeader("s6g-title", "s6g-line", t, 43.05);
+      document.getElementById("s6g-jwt").setAttribute("opacity", String(easeOutExpo(prog(t, 43.1, 43.65))));
+      document.getElementById("s6g-gw").setAttribute("opacity", String(clamp(easeOutBack(prog(t, 43.5, 44.05)), 0, 1)));
+      document.getElementById("s6g-hints").setAttribute("opacity", String(easeOutExpo(prog(t, 44.0, 44.55))));
+
+      const tok1 = document.getElementById("s6g-tok-1");
+      if (t > 43.7) {
+        const p1 = ((t - 43.7) * 1.1) % 1;
+        tok1.setAttribute("cx", String(lerp(488, 636, p1)));
+        tok1.setAttribute("opacity", String(Math.sin(p1 * Math.PI)));
+      } else { tok1.setAttribute("opacity", "0"); }
+
+      const brP = easeOutExpo(prog(t, 44.3, 45.0));
+      s6BranchOps.setAttribute("stroke-dashoffset", String(s6OpsLen * (1 - brP)));
+      s6BranchLab.setAttribute("stroke-dashoffset", String(s6LabLen * (1 - brP)));
+      document.getElementById("s6g-pg-ops").setAttribute("opacity", String(easeOutExpo(prog(t, 44.65, 45.2))));
+      document.getElementById("s6g-pg-lab").setAttribute("opacity", String(easeOutExpo(prog(t, 44.95, 45.5))));
+
+      const toOps = document.getElementById("s6g-tok-ops");
+      const toLab = document.getElementById("s6g-tok-lab");
+      if (t > 45.1) {
+        const po = ((t - 45.1) * 0.9) % 1;
+        const pto = s6BranchOps.getPointAtLength(s6OpsLen * po);
+        toOps.setAttribute("cx", pto.x.toFixed(1)); toOps.setAttribute("cy", pto.y.toFixed(1));
+        toOps.setAttribute("opacity", String(Math.sin(po * Math.PI)));
+        const pl = ((t - 45.1) * 0.78 + 0.35) % 1;
+        const ptl = s6BranchLab.getPointAtLength(s6LabLen * pl);
+        toLab.setAttribute("cx", ptl.x.toFixed(1)); toLab.setAttribute("cy", ptl.y.toFixed(1));
+        toLab.setAttribute("opacity", String(Math.sin(pl * Math.PI)));
+      } else { toOps.setAttribute("opacity", "0"); toLab.setAttribute("opacity", "0"); }
+
+      for (let i = 0; i < 5; i++) {
+        const cp = easeOutBack(prog(t, 46.0 + i * 0.55, 46.45 + i * 0.55));
+        const el = document.getElementById("s6g-chk-" + i);
+        el.style.opacity = String(clamp(cp, 0, 1));
+        el.style.transform = `translateY(${lerp(20, 0, clamp(cp, 0, 1))}px)`;
+        el.style.borderColor = cp > 0.5 ? "rgba(34,197,94,0.45)" : "#232a3a";
+      }
+    }
+
+    // SCENE 7 (52–58s): Honest Preview Status
+    if (t > 51.5 && t < 58.5) {
+      animHeader("s7s-title", "s7s-line", t, 52.05);
+      const lp = easeOutExpo(prog(t, 52.1, 52.6));
+      const rp = easeOutExpo(prog(t, 52.3, 52.8));
+      document.getElementById("s7s-left").style.opacity = String(lp);
+      document.getElementById("s7s-left").style.transform = `translateY(${lerp(24, 0, lp)}px)`;
+      document.getElementById("s7s-right").style.opacity = String(rp);
+      document.getElementById("s7s-right").style.transform = `translateY(${lerp(24, 0, rp)}px)`;
+
+      for (let i = 0; i < 6; i++) {
+        const okP = easeOutExpo(prog(t, 52.45 + i * 0.22, 52.85 + i * 0.22));
+        const okEl = document.getElementById("s7s-ok-" + i);
+        okEl.style.opacity = String(okP);
+        okEl.style.transform = `translateX(${lerp(-16, 0, okP)}px)`;
+
+        const plP = easeOutExpo(prog(t, 53.05 + i * 0.22, 53.45 + i * 0.22));
+        const plEl = document.getElementById("s7s-pl-" + i);
+        plEl.style.opacity = String(plP);
+        plEl.style.transform = `translateX(${lerp(16, 0, plP)}px)`;
+      }
+    }
+
+    // SCENE 8 (58–64s): Outro / Try It Locally
+    if (t > 57.5) {
+      const sp = easeOutBack(prog(t, 58.15, 58.85));
+      const shWrap = document.getElementById("s8-shield-wrap");
+      shWrap.style.opacity = String(clamp(sp, 0, 1));
+      shWrap.style.transform = `scale(${lerp(0.78, 1, clamp(sp, 0, 1)).toFixed(3)})`;
+
+      // Resolved chime ring right at 58.2s
+      const prP = prog(t, 58.2, 60.0);
+      const prEl = document.getElementById("s8-pulse-ring");
+      prEl.style.transform = `scale(${lerp(0.82, 1.95, easeOutExpo(prP))})`;
+      prEl.style.opacity = String(prP > 0 && prP < 1 ? (1 - prP) * 0.85 : 0);
+
+      const wmP = easeOutExpo(prog(t, 58.55, 59.2));
+      document.getElementById("s8-wordmark").style.opacity = String(wmP);
+      document.getElementById("s8-wordmark").style.transform = `translateY(${lerp(20, 0, wmP)}px)`;
+
+      const tmP = easeOutBack(prog(t, 59.15, 59.75));
+      document.getElementById("s8-terminal").style.opacity = String(clamp(tmP, 0, 1));
+      document.getElementById("s8-terminal").style.transform = `translateY(${lerp(18, 0, clamp(tmP, 0, 1))}px)`;
+
+      const bdP = easeOutExpo(prog(t, 59.65, 60.2));
+      document.getElementById("s8-badges").style.opacity = String(bdP);
+      document.getElementById("s8-badges").style.transform = `translateY(${lerp(14, 0, bdP)}px)`;
+
+      // Smooth fade to pure obsidian 63.2 -> 64.0s
+      document.getElementById("s8-fadeout").style.opacity = String(easeInOutQuart(prog(t, 63.2, 63.95)));
+    } else {
+      document.getElementById("s8-fadeout").style.opacity = "0";
+    }
+  };
+
+  window.seek(0);
+
+  if (new URLSearchParams(window.location.search).get("play") === "1") {
+    const startTs = performance.now();
+    function tick(now) {
+      window.seek(((now - startTs) / 1000) % DURATION);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>
