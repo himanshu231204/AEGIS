@@ -9,4 +9,4 @@ Follow AGENTS.md, the relevant handbook contracts, and the assigned issue. Resol
 - Keep migrations append-only and integration tests restricted to disposable databases.
 - Verify positive and negative behavior. Update the relevant handbook, issue acceptance criteria (report discrepancies rather than changing them without approval), and changelog fragment. Report actual test results, not assumed success.
 - When you find a bug, open a detailed GitHub issue with a proposed solution before fixing it, as AGENTS.md describes under "Bugs found during work". Report sensitive security bugs through SECURITY.md instead.
-- Except for those bug issues, do not push, create tags, publish packages, or make other external changes without explicit authorization. Never perform destructive repository/database operations as routine cleanup.
+- Do not push, create tags, publish packages, or make other external changes without explicit authorization. Opening or commenting on a bug issue as described above is already authorized, but it does not authorize any other external change. Never perform destructive repository/database operations as routine cleanup.
