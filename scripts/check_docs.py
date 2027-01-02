@@ -5,7 +5,7 @@ import posixpath
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,7 +64,7 @@ def parse(name: str, content: str, errors: list[str]):
 
 def check_links(pages: dict[str, str], files: set[str], errors: list[str]) -> set[str]:
     parsed = {name: parse(name, body, errors) for name, body in pages.items()}
-    directories = {str(p) for name in files for p in Path(name).parents}
+    directories = {str(p) for name in files for p in PurePosixPath(name).parents}
     indexed = set()
     for name, (_, links) in parsed.items():
         for line, raw in links:
