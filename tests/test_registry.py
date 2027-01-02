@@ -139,6 +139,15 @@ GRAPH_CASES = {
         add("B0", "delegates", "B9"),
         "registry role B0: unknown delegate B9",
     ),
+    # Rules run in table order, each over the whole registry. C0 comes before B0.
+    "unknown delegate before cross-zone": (
+        both(add("C0", "delegates", "R1"), add("B0", "delegates", "B9")),
+        "registry role B0: unknown delegate B9",
+    ),
+    "unknown tool before unknown delegate": (
+        both(add("B1", "tools", "account.disable"), add("B0", "delegates", "B9")),
+        "registry role B1: unknown tool account.disable",
+    ),
     "self delegate": (
         add("B1", "delegates", "B1"),
         "registry role B1: delegation cycle B1 > B1",
@@ -315,11 +324,17 @@ class FactoryTests(unittest.IsolatedAsyncioTestCase):
         self.authority.ready.assert_not_awaited()
 
     async def test_factory_uses_the_validated_role(self):
-        narrowed = changed(put("B1", "tools", ["identity.read"]))
+        narrowed = changed(
+            both(
+                put("B1", "tools", ["identity.read"]),
+                put("B1", "session_keys", ["signin_refs"]),
+            )
+        )
         with self.assertRaisesRegex(ValueError, "^unregistered tool$"):
             await self.create(narrowed, "asset_read")
         app = await self.create(narrowed, "identity_read")
         self.assertEqual(app.plugins[0].controls.tools, {"identity.read"})
+        self.assertEqual(app.plugins[0].controls.session_keys, {"signin_refs"})
 
     async def test_change_during_the_build_is_ignored(self):
         entries = copy.deepcopy(REGISTRY)

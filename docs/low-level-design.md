@@ -14,7 +14,7 @@ See the [private API and MCP contract](api.md) for executable validation, grants
 
 The [locked Python 3.12 workspace](development.md) pairs `google-adk[a2a]==2.17.1` with `a2a-sdk[http-server]==1.4.1`. Keep ADK strictly above 2.0. Rerun the [interoperability tests](a2a.md#release-tests) on upgrades. Wire protocol version and package versions are independent.
 
-| Module planned | Responsibility |
+| Module | Responsibility |
 | --- | --- |
 | registry | Reject an invalid [agent-registry.json](agent-registry.json) before any role is built. [Implemented](#registry-checks). Loading approved prompts and schemas by version is planned. |
 | runtime | Construct an ADK Agent for each llm role. Prefer built-in ADK workflows for deterministic roles. Extend BaseAgent only for documented gaps. Bind one Runner, service identity and session namespace per role. |
@@ -28,15 +28,16 @@ The model may choose among its own read tools. Only workflow agents dispatch oth
 
 ### Registry checks
 
-[`validate_registry`](../mutex_ai/registry.py) checks the raw list and returns a copy of the roles by ID. It stops at the first problem and names the role, or the entry position when there is no valid ID. It rejects:
+[`validate_registry`](../mutex_ai/registry.py) checks the raw list and returns a copy of the roles by ID. It stops at the first problem and names the role, or the entry position when there is no valid ID. An error about the list as a whole names neither. It rejects:
 
+- anything other than a nonempty list
 - missing, malformed or extra fields
 - duplicate role IDs or skills, and repeated tools, session keys or delegates within a role
 - unknown tools and delegates
 - cross-zone edges and delegation cycles
-- a missing or misplaced C0 or R0, and any other role without exactly one caller
+- a missing C0 or R0, a root in the wrong zone or with a caller, and any other role without exactly one caller
 
-The checks run when the contracts are imported, so one bad entry stops every service in both zones. The factory runs them again and builds each App from the role it just validated. There is no override. Correct the registry file and restart.
+The checks run when the contracts are imported, so one bad entry stops every process that imports them, in both zones. Commands such as `python -m mutex_ai check` do not import the contracts, so they do not check the registry. The factory runs them again and builds each App from the role it just validated. There is no override. Correct the registry file and restart.
 
 ## 2. Exact role grants
 

@@ -167,6 +167,9 @@ tool(
     {"traceRef": Ref, "rubricRef": Ref},
     {"outcome": Outcome, "checkCodes": Refs},
 )
+
+# Stop the import if a role names an unknown tool. models.py cannot check this
+# because this module imports it.
 validate_registry(REGISTRY, TOOLS)
 
 

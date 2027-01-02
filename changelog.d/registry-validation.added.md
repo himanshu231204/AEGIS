@@ -1,1 +1,1 @@
-Services now refuse to start when the role registry has duplicate roles or skills, unknown tools, delegation cycles, cross-zone edges or malformed entries. The error names the role or entry to correct. (#10) (@himanshu231204)
+Services now refuse to start when the role registry has duplicate roles or skills, unknown tools, delegation cycles, cross-zone edges or malformed entries. Where one can be identified, the error names the role or entry to correct. (#10) (@himanshu231204)
