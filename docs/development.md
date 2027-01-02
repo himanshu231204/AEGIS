@@ -42,10 +42,19 @@ The default offline profile accepts no DSN, issuer, audience or peers. Optionall
 
 The CLI emits JSON events with zone, operation, outcome, trace ID and span ID to stderr. The process-local OpenTelemetry provider has no default exporter. Tests inject an in-memory exporter and verify that exception text is absent. Never log raw arguments, evidence, credentials or untrusted messages.
 
+## Documentation checks
+
+Use one top-level heading on each guide, ATX headings and relative Markdown links. Add every new guide under docs to the [handbook](README.md). Stage new files before running `make docs`. The checker reads tracked paths and working tree contents. In a pre-commit run the hook framework hides unstaged changes. Deleting or renaming a linked non-Markdown file also requires updating its links.
+
+The [offline validator](../scripts/check_docs.py) checks required pages, handbook inclusion, inline link and image destinations, reference definitions, simple heading fragments and fenced code blocks. It compares annotated Settings field names with the runtime table in the [configuration reference](configuration-reference.md). Keep the table format and document test-only variables separately.
+
+Use simple heading text for anchors. This is a repository-specific check, not a full Markdown renderer. Manually review external URLs, HTML, complex anchors, configuration defaults, diagrams and operational claims. Run `uv run --locked python -m unittest discover -s tests -p test_docs.py -v` when changing validation.
+
 ## Verification
 
 | Command | Coverage |
 | --- | --- |
+| `make docs` | Offline handbook, local links, headings and configuration names |
 | `make format` | Apply Ruff fixes and formatting |
 | `make check` | Lock and compatibility files, Ruff, strict mypy on foundation modules, contract regeneration and unittest discovery |
 | `make smoke` | Version, configuration and offline A2A exchange |

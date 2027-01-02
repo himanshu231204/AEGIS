@@ -90,6 +90,10 @@ Use [uv and a checked-in lockfile](development.md) for Python 3.12. Independentl
 
 Use two local PostgreSQL clusters to exercise isolation. Record SQL checksums transactionally and reject unmanaged schemas. Provider credentials and telemetry exporters remain disabled by default.
 
+## 2027-01-02 · D26 · Documentation and qualification
+
+Keep the [handbook](README.md) next to the code and validate tracked local references and setting names offline. An external documentation service would introduce credentials and network dependencies into contributor checks. Review external references and operational claims manually. [Release evidence](production-readiness.md) stays separate from the documentation check. A passing check cannot approve deployment.
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |

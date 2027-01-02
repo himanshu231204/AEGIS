@@ -4,9 +4,9 @@ PY := $(RUN) python
 COMPOSE ?= docker compose
 SOURCES := aegis_runtime contracts tests scripts
 
-.PHONY: help setup sync hooks smoke check lint format typecheck contracts test integration benchmark dev up migrate seed status down ci
+.PHONY: docs help setup sync hooks smoke check lint format typecheck contracts test integration benchmark dev up migrate seed status down ci
 help:
-	@echo 'make setup | dev | check | integration | benchmark | format | migrate | status | down'
+	@echo 'make setup | dev | docs | check | integration | benchmark | format | migrate | status | down'
 sync:
 	uv sync --locked
 	uv pip check
@@ -18,7 +18,9 @@ smoke:
 	$(RUN) adk --version
 	$(PY) -m aegis_runtime check
 	$(PY) -m unittest discover -s tests -p test_adk_a2a.py -v
-lint:
+docs:
+	$(PY) scripts/check_docs.py
+lint: docs
 	$(PY) scripts/check_project.py
 	uv lock --check
 	$(RUN) ruff check $(SOURCES)

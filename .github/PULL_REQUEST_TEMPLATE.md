@@ -6,6 +6,8 @@ Link the issue and explain the behavior change.
 
 List commands, results and any checks skipped. Use synthetic examples only.
 
+For documentation changes include `make docs` results. Identify any release gates affected and distinguish verified behavior from planned capabilities.
+
 ## Risk and recovery
 
 Describe authorization, data handling, compatibility, migrations and rollback where relevant.

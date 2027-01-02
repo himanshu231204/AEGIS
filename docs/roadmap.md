@@ -15,6 +15,18 @@ The [development foundation](development.md) includes a locked Python 3.12 works
 | Pull requests | CI checks the lock, formatting, scoped type safety, generated contracts, all PostgreSQL tests, SQL isolation and the callback benchmark |
 | Next runtime work | Build authenticated C0 → B0 → B1 handoffs with durable ADK sessions, bound Agent Cards, deadlines and restart recovery |
 
+## Phase 0.5 · Production documentation and engineering standards
+
+**Delivered for contributors. Production qualification remains open.** The [handbook](README.md) indexes the architecture and operating guides. The offline documentation gate runs in pre-commit, `make check` and CI. [Documentation rules](development.md#documentation-checks) describe its scope.
+
+| Workstream | Next acceptance evidence |
+| --- | --- |
+| M01–M05 | Guarded ADK roles, authenticated A2A, persistent sessions and the first reproducible read-only investigation |
+| M06–M09 | Authorized source qualification, independent verification, isolated lab evaluation and reviewed decision quality |
+| M10 | [Release gates](production-readiness.md), measured [recovery](disaster-recovery.md), reviewed [objectives](slo-sla.md) and a revision-specific [qualification report](https://github.com/himanshu231204/AEGIS/issues/109) |
+
+The documentation standard does not close runtime or release issues. Complete the [deployment decisions](decisions.md#unresolved-before-deployment) before live use.
+
 ## Product milestones
 
 Stage 1 has a [read-only connector and coverage manager](connector-manager.md). Live source qualification remains open. Start with one authorized service and a named owner.

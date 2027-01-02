@@ -14,6 +14,10 @@
 - Enforce tenant, revision, grant, lease, resource, budget and audit checks independently at the gateway. Do not weaken these to pass a test. Use typed MCP tools. Keep test fixtures synthetic and never send live data to models.
 - Keep SQL migrations append-only. Extend the ordered migration plan, test both profiles and document recovery. Never reset a database or run integration tests against an operational DSN.
 
+## Documentation
+
+Read docs/README.md and docs/production-readiness.md before changing release claims. Update the handbook index and affected runbooks with new guides. Stage new paths and run `make docs`. Keep supported local commands distinct from planned deployment steps.
+
 ## Verification
 
 1. Run `make check` and `uv run --locked pre-commit run --all-files`. For changed contracts regenerate and review contracts/generated.

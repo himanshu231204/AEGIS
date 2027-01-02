@@ -18,6 +18,12 @@ repos:
         entry: uv run --locked ruff format --check
         language: system
         types: [python]
+      - id: docs
+        name: Validate handbook, local links and configuration keys
+        entry: uv run --locked python scripts/check_docs.py
+        language: system
+        always_run: true
+        pass_filenames: false
       - id: registry
         name: Check all 17 ADK roles and A2A routes
         entry: uv run --locked python -m unittest discover -s tests -p test_registry_docs.py

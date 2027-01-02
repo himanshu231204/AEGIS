@@ -8,6 +8,8 @@ Start with the [development guide](docs/development.md) and [code of conduct](CO
 4. Run `make format`, `make check` and `uv run --locked pre-commit run --all-files`. Use the disposable integration suite for database or runtime changes. State what you could not run.
 5. Open a focused pull request with the issue link, rationale, tests, migration impact and rollback plan. Address review before merging.
 
+Read the [handbook](docs/README.md) and [review responsibilities](docs/governance.md). Stage new guides, add them to the handbook and run `make docs`. Flag planned behavior explicitly. Link operational changes to the relevant [release gate](docs/production-readiness.md) and keep unverified results open.
+
 Use `uv add` or `uv lock --upgrade-package NAME` for dependency changes. Keep the compatibility requirements files synchronized with the direct runtime pins. Review lockfile changes and run the ADK/A2A probe. Do not edit generated schemas by hand.
 
 Contributions are submitted under the repository's [Apache License 2.0](LICENSE).
