@@ -9,7 +9,7 @@ This page has the versioning rules and the steps to publish the `mutex-ai` packa
 | Package | `mutex-ai` on PyPI, imported as `mutex_ai`. Python 3.12 only |
 | Files | One wheel, one source archive and `SHA256SUMS` |
 | Notes | A dated section in [CHANGELOG.md](CHANGELOG.md) and a GitHub Release |
-| Tag | `v` followed by the exact version, such as `v0.1.0a1` |
+| Tag | `v` followed by the exact version, such as `v0.1.0a1`, with the release notes as its message |
 
 ## Versioning rules
 
@@ -62,7 +62,7 @@ A new migration is at least a minor release. Contract IDs such as `mutex_ai.regi
 Complete this before the first tag:
 
 1. On PyPI, add a pending Trusted Publisher with owner `himanshu231204`, repository `mutex-ai`, workflow `release.yml` and environment `pypi`.
-2. On GitHub, create the `pypi` environment and add a required reviewer. Without this, GitHub creates the environment on first use with no approval step, and the upload starts as soon as the checks pass.
+2. On GitHub, create the `pypi` environment and limit it to `v*` tags. It has no required reviewer, so a release needs no approval after the tag is pushed. To add that step back, set a required reviewer on the environment.
 
 ## Release steps
 
@@ -104,23 +104,26 @@ Open a pull request from `release/0.2.0` into `main`. Include the version, scope
 
 ### 4. Tag
 
-Pushing the tag starts publishing, so only an authorized maintainer does this.
+Pushing the tag publishes the package with no further confirmation, so only an authorized maintainer does this. Check the version and the commit first. An upload cannot be undone. The tag message holds the release notes.
 
 ```bash
 git switch main
 git pull --ff-only
-git tag -a v0.2.0 -m "mutex-ai 0.2.0"
+mkdir -p dist
+uv run --locked python scripts/release_notes.py 0.2.0 > dist/notes.md
+git tag -a v0.2.0 --cleanup=whitespace -F dist/notes.md
 git push origin v0.2.0
 ```
 
-Tag the merged release commit. If other changes reached `main` after it, tag that commit by its ID.
+Keep `--cleanup=whitespace`. Without it Git removes the headings, because they start with `#`. Tag the merged release commit. If other changes reached `main` after it, add that commit's ID to the end of the `git tag` command.
 
-The [workflow](.github/workflows/release.yml) then:
+The [release workflow](.github/workflows/release.yml) then does the rest:
 
 1. Runs all CI jobs, including the database tests
-2. Confirms that the commit is on `main` and the tag matches the version
-3. Waits for approval if the `pypi` environment requires it
-4. Uploads to PyPI, then creates the GitHub Release with checksums
+2. Confirms that the commit is on `main`, the tag matches the version and the release notes exist
+3. Uploads to PyPI, then creates the GitHub Release with the release notes and checksums
+
+Nothing is uploaded if a check fails. To stop a mistaken release, cancel the run in the Actions tab before the `publish` job starts.
 
 It marks every version with a suffix as a prerelease.
 

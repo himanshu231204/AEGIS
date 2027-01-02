@@ -1,0 +1,1 @@
+Pushing a `v*` tag now publishes to PyPI without a separate approval once all checks pass. GitHub Releases start with the changelog notes for the version, and `scripts/release_notes.py` prints the same notes for the tag message. (@himanshu231204)

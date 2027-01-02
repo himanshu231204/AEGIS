@@ -6,7 +6,7 @@ Guarded runtime for scoped, multi-agent security investigations, built on Google
 
 The package contains the guarded ADK application factory and safety plugins, the PostgreSQL policy service, supervisor and case service, remote cancellation, a signed sign-in connector, typed contracts and SQL migrations.
 
-After this version is published to PyPI:
+Install this exact version:
 
 ```bash
 pip install mutex-ai==0.1.0a1

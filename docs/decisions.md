@@ -142,6 +142,12 @@ The existing migrations were edited in place. This is a one-time exception to th
 
 The trade-off is that migration checksums change. A database created before this change has no upgrade path and must be recreated. Local databases already start empty under D35. A signed connector export or token issued with the old IDs must be reissued. Affected documents: [configuration](configuration-reference.md), [database](database.md), [development](development.md) and [A2A](a2a.md).
 
+## 2027-01-02 · D37 · Tag push starts the release
+
+Pushing a `v*` tag is the single action that starts a release. Starting it when a release pull request merges was rejected, because publishing should be a separate, deliberate step and merge access should not create tags. The changelog section is used for both the tag message and the GitHub Release, so the notes are reviewed in the release pull request.
+
+The `pypi` environment has no required reviewer, so a pushed tag publishes once the checks pass. The full CI run, the version match, the commit on main and the release notes are all checked first, and only `v*` tags can use the environment. The trade-off is that anyone who can push a tag can publish, and a mistaken tag can only be stopped by canceling the run. Add a required reviewer before granting write access to more people. Affected documents: [release process](release-process.md) and [RELEASE.md](../RELEASE.md).
+
 ## Unresolved before deployment
 
 | Decision | Owner role | Needed by |
